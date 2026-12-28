@@ -10,6 +10,7 @@ import * as Cat from './catalogue.js';
 import * as Carb from './carburants.js';
 import * as Tuto from './tutoriels.js';
 import * as Pcs from './pieces.js';
+import * as Iti from './itineraire.js';
 
 /* ---------- Outils ---------- */
 const $ = id => document.getElementById(id);
@@ -157,7 +158,7 @@ const blocCampagnes = v => {
 const bandeauCampagnes = l => { const x = l.map(v => ({v, c: Camp.campagnes(v)})).filter(({c}) => c.fiable && c.liste.length); return x.length ? `<div class="liste z1">${x.map(({v, c}) => `<a class="row" href="#v-${esc(v.id)}" data-vers="campagnes"><span class="tuile alerte">${ic(I.alerte, 28)}</span><div class="mi"><b>${pl(c.liste.length, 'rappel')} constructeur à vérifier</b><span class="sous">${esc(nomV(v))}</span></div>${ic(I.suite)}</a>`).join('')}</div>` : ''; };
 
 /* ---------- Pages ---------- */
-const F = {q: '', v: '', type: '', par: '', qp: '', vp: '', vd: '', vue: 'liste', pleins: false, campagnes: false, ov: '', carb: '', rayon: '10', tri: 'prix', ville: '', tkm: '', tar: '', tc: '', tp: '', tpeage: '', tn: '1'};
+const F = {q: '', v: '', type: '', par: '', qp: '', vp: '', vd: '', vue: 'liste', pleins: false, campagnes: false, ov: '', carb: '', rayon: '10', tri: 'prix', ville: '', tde: '', ta: '', tsans: '', tcl: '', tkm: '', tar: '', tc: '', tp: '', tpeage: '', tn: '1'};
 const chips = (cle, l, tous = true) => `<div class="rail chips" id="chips">${tous ? `<button class="chip${F[cle] ? '' : ' on'}" data-do="filtre" data-c="${cle}" data-id="">Tous</button>` : ''}${l.map(v => `<button class="chip${F[cle] === v.id ? ' on' : ''}" data-do="filtre" data-c="${cle}" data-id="${esc(v.id)}">${image(v, true)}${esc(nomV(v))}</button>`).join('')}</div>`;
 const trouve = (q, ...champs) => { const t = plat(champs.join(' ')); return plat(q).split(/\s+/).every(m => t.includes(m)); };
 const filtres = () => recents(D.entretiens).filter(e => (!F.v || e.vehiculeId === F.v) && (!F.type || e.type === F.type) && (!F.par || (F.par === 'moi' ? e.par !== 'garage' : F.par === 'garage' ? e.par === 'garage' : e.garageId === F.par)) && trouve(F.q, e.titre, e.notes, e.type, auteur(e), nomV(parId('vehicules', e.vehiculeId)), ...(e.pieces || []).flatMap(p => [p.nom, p.ref])));
@@ -179,12 +180,19 @@ const listes = {
     return `${nums([[`€ le litre, au moins cher`, fprix(bas)], ['€ le litre, en moyenne', fprix(Carb.moyenne())]])}<section>${tt2(`${nom} ${ou}`, `<span class="dim">${pl(l.length, 'station')}</span>`)}<div class="liste">${l.map(x => `<a class="row" href="https://www.google.com/maps/dir/?api=1&amp;destination=${x.lat},${x.lon}" target="_blank" rel="noopener noreferrer"><span class="prix-l${x.prix === bas ? ' mieux' : ''}">${fprix(x.prix)}<small>€/L</small></span><div class="mi"><b>${esc(x.enseigne || x.adresse || 'Adresse non précisée')}</b><span class="sous">${[x.enseigne && x.adresse, x.ville, x.km.toLocaleString('fr-FR', {maximumFractionDigits: 1}) + ' km', quandPrix(x.le), x.auto && 'automate 24h/24'].filter(Boolean).map(esc).join('\u00a0· ')}</span></div>${ic(I.suite)}</a>`).join('')}</div>${R.total > 100 ? '<p class="credit">Seules les 100 stations les moins chères sont montrées.</p>' : ''}</section><p class="credit">Touchez une station pour ouvrir l’itinéraire. Distances à vol d’oiseau. Quand l’enseigne n’est pas connue avec certitude, l’adresse la remplace. Prix : <a href="https://data.economie.gouv.fr/explore/dataset/prix-des-carburants-en-france-flux-instantane-v2/" target="_blank" rel="noopener noreferrer">data.economie.gouv.fr</a>, Licence Ouverte 2.0. Enseignes : © les contributeurs d’<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>, ODbL. <a href="enseignes/LICENCE.md" target="_blank" rel="noopener">Sources</a></p>`;
   },
   trajet: () => {
-    const v = outilV(), d = trajetDe(v), n = (k, defaut = null) => { const x = lire(F[k]); return x == null ? defaut : x; }, km = n('tkm'), c = n('tc', d.c), prix = n('tp', d.prix), peage = n('tpeage', 0), nb = n('tn', 1);
+    const v = outilV(), d = trajetDe(v), n = (k, defaut = null) => { const x = lire(F[k]); return x == null ? defaut : x; }, {T} = Iti, r = T.etat === 'ok' ? T.r : null;
+    if (T.etat === 'attente') return '<p class="dim" role="status">Calcul de la route, des péages et du prix du carburant…</p>';
+    const pe = r && Iti.peages(+classeDe(v)), km = n('tkm', r?.km), c = n('tc', d.c), prix = n('tp', d.prix), peage = n('tpeage', pe ? pe.total : 0), nb = n('tn', 1), err = T.etat === 'erreur' ? `<p class="err" role="alert">${esc(T.message)}</p>` : '';
     if ([km, c, prix, peage, nb].some(Number.isNaN)) return '<p class="err" role="alert">Entrez des nombres valides.</p>';
-    if (!km) return '<p class="dim">Indiquez la distance pour voir le coût.</p>';
-    if (!c || !prix) return `<p class="dim">Indiquez ${[!c && 'la consommation', !prix && 'le prix'].filter(Boolean).join(' et ')} pour voir le coût.</p>`;
-    const t = trajet(v, {km, retour: F.tar === 'oui', c, prix, peage, n: nb}), q = x => x.toLocaleString('fr-FR', {maximumFractionDigits: 1});
-    return `${nums([['pour le trajet', feur(t.total)], ...(t.chacun ? [['par personne', feur(t.chacun)]] : [])])}<div class="carte"><dl><div><dt>Distance</dt><dd>${q(t.km)} km</dd></div>${t.energies.map(x => `<div><dt>${x.u === 'kWh' ? 'Électricité' : 'Carburant'}</dt><dd>${q(x.q)} ${x.u}, ${feur(x.s)}</dd></div>`).join('')}${t.peage ? `<div><dt>Péages</dt><dd>${feur(t.peage)}</dd></div>` : ''}</dl></div>`;
+    if (!km) return err || (T.de && !T.a && F.ta || T.a && !T.de && F.tde ? '<p class="dim">Touchez une adresse dans la liste pour la choisir.</p>' : '');
+    if (!c || !prix) return `${err}<p class="dim">Indiquez ${[!c && 'la consommation', !prix && 'le prix'].filter(Boolean).join(' et ')} pour voir le coût.</p>`;
+    const t = trajet(v, {km, retour: F.tar === 'oui', c, prix, peage, n: nb}), q = (x, m = 1) => x.toLocaleString('fr-FR', {maximumFractionDigits: m}), x2 = F.tar === 'oui' ? 2 : 1, est = '<em class="est">estimé</em>';
+    const lg = (dt, dd, sous = '') => `<div class="lg"><dt>${dt}${sous ? `<small>${sous}</small>` : ''}</dt><dd>${dd}</dd></div>`, duree = m => { const h = Math.floor(m / 60), x = Math.round(m % 60); return h ? `${h} h${x ? ' ' + String(x).padStart(2, '0') : ''}` : `${x} min`; };
+    const main = k => F[k].trim() ? 'corrigé par vous' : '', etr = pe?.etranger.filter(x => x.km > 1 && Iti.PAYS[x.c]).map(x => Iti.PAYS[x.c]) || [], vig = pe?.vignettes.map(x => Iti.PAYS[x]) || [];
+    const notes = r ? [r.secours && 'Le service qui connaît les péages ne répond pas : la distance vient de l’IGN et les péages ne sont pas comptés. Réessayez plus tard, ou écrivez leur montant plus bas.', !r.secours && !pe && 'Les péages n’ont pas pu être calculés. Réessayez, ou écrivez leur montant plus bas.', pe?.inconnus && `${pl(pe.inconnus, 'péage')} au prix inconnu sur la route : non compté${pe.inconnus > 1 ? 's' : ''}.`, etr.length && `Péages non comptés hors de France : ${etr.join(', ')}. Ajoutez-les plus bas si vous connaissez leur montant.`, vig.length && `Vignette d’autoroute à prévoir, non comptée : ${vig.join(', ')}.`, r.bac && 'La route prend un ferry ou un train : son billet n’est pas compté.'].filter(Boolean) : [];
+    const detail = pe && !F.tpeage.trim() && pe.lignes.length ? `<details class="dpeages"><summary>Détail des péages de l’aller</summary><dl>${pe.lignes.map(l => lg(esc(l.nom) + (l.estime ? ` ${est}` : ''), feur(l.p), [l.estime && `${q(l.km, 0)} km comptés au prix moyen du kilomètre`, l.note && esc(l.note[0].toUpperCase() + l.note.slice(1))].filter(Boolean).join('. '))).join('')}</dl></details>` : '';
+    const lp = r || t.peage ? lg('Péages' + (pe?.estime && !F.tpeage.trim() ? ` ${est}` : ''), r && !pe && !F.tpeage.trim() ? 'Non comptés' : pe && !t.peage && !pe.inconnus ? 'Aucun' : feur(t.peage), main('tpeage') || (pe ? [`Tarifs officiels 2026, ${CLASSES[+classeDe(v)][1].toLowerCase()}`, pe.estime && `dont ${feur(pe.estime * x2)} estimés`].filter(Boolean).join(', ') : '')) : '';
+    return `${err}${nums([['pour le trajet', feur(t.total)], ...(t.chacun ? [['par personne', feur(t.chacun)]] : [])])}<div class="carte"><dl>${lg('Distance', `${q(t.km, t.km < 100 ? 1 : 0)} km`, main('tkm') || (r ? `${duree(r.min * x2)} de route sans bouchon${x2 > 1 ? ', aller et retour' : ''}` : ''))}${t.energies.map((x, i) => lg((x.u === 'kWh' ? 'Électricité' : 'Carburant') + (!i && (!F.tc.trim() && d.cEst || !F.tp.trim() && d.pEst) ? ` ${est}` : ''), feur(x.s), i ? `${q(x.q)} ${x.u}` : `${q(x.q)} ${x.u} à ${q(prix, 3)} €. ${F.tc.trim() ? `${q(c)} ${d.u} aux 100 km, corrigé par vous` : d.cEst ? `${q(c)} ${d.u} aux 100 km : moyenne courante, à corriger plus bas` : `${q(c)} ${d.u} aux 100 km : votre moyenne`}. Prix : ${F.tp.trim() ? 'corrigé par vous' : d.source}.`)).join('')}${lp}</dl>${detail}</div>${notes.map(x => `<p class="avis">${esc(x)}</p>`).join('')}`;
   },
   entretiens: () => {
     const l = filtres(); if (!l.length) return D.entretiens.length ? vide('Aucun entretien ne correspond à cette recherche.') : vide('Aucun entretien pour l’instant. Notez le premier : date, travaux, pièces et facture.', '<button class="btn" data-do="entretien">Ajouter un entretien</button>');
@@ -197,8 +205,21 @@ const listes = {
       : vide(F.qp || F.vp ? 'Aucune pièce ne correspond.' : 'Les pièces notées dans vos entretiens apparaîtront ici, avec leur référence et leur prix.');
   }
 };
-/* valeurs proposées : moyenne mesurée, puis dernier prix payé, sinon prix moyen des stations déjà cherchées */
-const trajetDe = v => { const u = v.energie === 'Électrique' ? 'kWh' : 'L', {R} = Carb, st = u === 'L' && R.carburant === Carb.pour(v) ? Carb.moyenne() : null, p = dernierPrix(v.id, u); return {u, c: conso(v.id).find(x => x.u === u)?.moyenne ?? null, prix: p ?? st, source: p ? 'au dernier plein' : 'en moyenne dans les stations trouvées'}; };
+/* classe de péage : la hauteur compte, elle se corrige dans la page */
+const CLASSES = [['0', 'Moins de 2 m de haut (classe 1)'], ['1', 'De 2 à 3 m de haut, ou caravane (classe 2)'], ['2', 'Moto ou side-car (classe 5)']];
+const classeDe = v => F.tcl || (v.forme === 'moto' ? '2' : '0');
+/* consommations courantes, seulement en attendant deux pleins complets : toujours affichées comme estimées */
+const consoType = v => { const m = v.forme === 'moto', u = v.forme === 'utilitaire'; return v.energie === 'Électrique' ? (m ? 6 : u ? 25 : 18) : m ? (/(^|\D)(50|125)(\D|$)/.test(`${v.modele} ${v.version || ''}`) ? 3 : 5) : ({Diesel: u ? 8.5 : 6, Hybride: 5.5, GPL: 9, 'Éthanol E85': 9}[v.energie] || (u ? 9 : 7)); };
+/* valeurs proposées : consommation mesurée, sinon courante ; prix du jour autour du départ, sinon dernier prix payé, sinon stations déjà cherchées */
+const trajetDe = v => {
+  const u = v.energie === 'Électrique' ? 'kWh' : 'L', {R} = Carb, k = Carb.pour(v), jourP = u === 'L' && Iti.T.r?.prix?.carburant === k ? Iti.T.r.prix : null, st = u === 'L' && R.carburant === k ? Carb.moyenne() : null, p = dernierPrix(v.id, u), mes = conso(v.id).find(x => x.u === u)?.moyenne ?? null;
+  const [prix, source, pEst] = jourP ? [jourP.prix, `moyenne du jour, ${Carb.CARBURANTS.find(c => c[0] === k)[1]}, ${pl(jourP.n, 'station')} à moins de ${jourP.rayon} km du départ`] : p ? [p, 'votre dernier plein'] : st ? [st, 'moyenne des stations trouvées'] : u === 'kWh' ? [.2, 'environ celui d’une recharge à domicile ; une borne rapide coûte deux à trois fois plus', true] : [null, ''];
+  return {u, c: mes ?? consoType(v), cEst: mes == null, prix, source, pEst};
+};
+/* une adresse choisie de chaque côté : le calcul part tout seul */
+const lancerTrajet = () => { const v = outilV(); if (v && Iti.T.de && Iti.T.a) Iti.calculerTrajet({carburant: v.energie === 'Électrique' ? null : Carb.pour(v), moto: v.forme === 'moto', sans: F.tsans === 'oui'}); };
+const propsTrajet = c => { const {T} = Iti; return T.champ !== c ? '' : T.props.length ? `<div class="liste">${T.props.map((x, i) => `<button type="button" class="row" data-do="adresse" data-i="${i}">${ic(I.lieu, 22)}<span class="mi">${esc(x.nom)}</span></button>`).join('')}</div>` : T.vide ? `<p class="dim" role="status">${esc(T.vide)}</p>` : ''; };
+const majProps = () => { for (const c of ['de', 'a']) if ($('props-' + c)) $('props-' + c).innerHTML = propsTrajet(c); };
 const pastille = r => r && r.etat < 2 ? `<span class="pastille${r.etat ? '' : ' tard'}">${r.etat ? 'Bientôt' : 'En retard'}</span>` : '';
 const carteV = v => {
   const k = kmDe(v.id), r = rappels(v.id)[0];
@@ -258,8 +279,11 @@ const pages = {
     <div class="filtres trois">${[['carb', 'Carburant', Carb.CARBURANTS, carburant()], ['rayon', 'Distance', Carb.RAYONS.map(r => [String(r), `${r} km`]), F.rayon], ['tri', 'Trier par', [['prix', 'Prix'], ['km', 'Distance']], F.tri]].map(([k, t, o, x]) => `<label>${t}<select id="f-${k}" data-f="${k}">${o.map(([a, b]) => `<option value="${a}" ${a === x ? 'selected' : ''}>${b}</option>`).join('')}</select></label>`).join('')}</div><div id="liste">${listes.stations()}</div><p class="credit">Votre position, arrondie à un kilomètre environ, ou la ville écrite, est envoyée au service de l’État seulement quand vous cherchez. Carask ne la garde pas.</p></div>`,
   trajet: () => {
     const v = outilV(); if (!v) return `<div class="wrap page">${vide('Ajoutez un véhicule pour calculer le coût d’un trajet.', '<button class="btn" data-do="vehicule">Ajouter un véhicule</button>')}</div>`;
-    const puces = choixOutil(), d = trajetDe(v), f = (n, m) => n.toLocaleString('fr-FR', {maximumFractionDigits: m}), c = (k, lab, at, aide) => `<label class="c">${lab}<input id="f-${k}" data-f="${k}" value="${esc(F[k])}" ${at}>${aide ? `<small>${aide}</small>` : ''}</label>`;
-    return `<div class="wrap page etroit">${puces}<div class="champs">${c('tkm', 'Distance de l’aller (km)', EU)}<label class="c">Trajet<select id="f-tar" data-f="tar"><option value="">Aller simple</option><option value="oui" ${F.tar ? 'selected' : ''}>Aller-retour</option></select></label></div><div id="liste">${listes.trajet()}</div><div class="champs">${c('tc', `Consommation (${d.u} aux 100 km)`, EU, d.c ? `Laissez vide pour votre moyenne : ${f(d.c, 1)}` : 'Elle se remplira seule après deux pleins complets notés.')}${c('tp', `Prix (€ par ${d.u})`, EU, d.prix ? `Laissez vide pour ${f(d.prix, 3)} €, ${d.source}` : d.u === 'L' ? '<a href="#stations">Voir les prix des stations</a>' : 'Celui de votre contrat ou de la borne')}${c('tpeage', 'Péages de l’aller (€)', EU, 'Facultatif')}${c('tn', 'Personnes qui partagent', KM)}</div></div>`;
+    const puces = choixOutil(), d = trajetDe(v), sel = (k, lab, o, x) => `<label class="c">${lab}<select id="f-${k}" data-f="${k}">${o.map(([a, b]) => `<option value="${a}" ${a === x ? 'selected' : ''}>${b}</option>`).join('')}</select></label>`, c = (k, lab, at, aide) => `<label class="c">${lab}<input id="f-${k}" data-f="${k}" value="${esc(F[k])}" ${at}>${aide ? `<small>${aide}</small>` : ''}</label>`;
+    const adr = (k, x, lab, ex) => `<div class="adr"><label class="c" for="f-${k}">${lab}</label><div class="recherche">${ic(I.lieu, 22)}<input id="f-${k}" data-adr="${x}" type="search" enterkeyhint="search" autocomplete="off" maxlength="120" placeholder="${ex}" value="${esc(F[k])}">${x === 'de' ? `<button type="button" class="rond" data-do="partir" aria-label="Partir de ma position">${ic(I.ici, 22)}</button>` : `<button type="button" class="rond" data-do="inverser" aria-label="Inverser le départ et l’arrivée">${ic(ECHANGE, 22)}</button>`}</div><div id="props-${x}" class="props">${propsTrajet(x)}</div></div>`;
+    return `<div class="wrap page etroit">${puces}<form id="f-trajet" class="pile-s">${adr('tde', 'de', 'Départ', 'Adresse, ville ou lieu')}${adr('ta', 'a', 'Arrivée', 'Adresse, ville ou lieu')}<div class="champs">${sel('tar', 'Trajet', [['', 'Aller simple'], ['oui', 'Aller-retour']], F.tar)}${sel('tsans', 'Itinéraire', [['', 'Le plus rapide'], ['oui', 'Sans péage']], F.tsans)}</div><button hidden></button></form><div id="liste" class="pile-s" aria-live="polite">${listes.trajet()}</div>
+    <section>${tt2('Corriger ou compléter')}<p class="dim intro-s">Laissez vide pour garder les valeurs trouvées. Sans adresse, écrivez la distance.</p><div class="champs">${c('tkm', 'Distance de l’aller (km)', EU)}${c('tc', `Consommation (${d.u} aux 100 km)`, EU, d.cEst ? 'Elle deviendra la vôtre après deux pleins complets notés.' : '')}${c('tp', `Prix (€ par ${d.u})`, EU, d.u === 'L' ? '<a href="#stations">Voir les prix des stations</a>' : 'Celui de votre contrat ou de la borne')}${c('tpeage', 'Péages de l’aller (€)', EU)}${sel('tcl', 'Véhicule au péage', CLASSES, classeDe(v))}${c('tn', 'Personnes qui partagent', KM)}</div></section>
+    <p class="credit">Les adresses que vous écrivez sont envoyées à l’IGN, et les deux points choisis au serveur d’itinéraire de FOSSGIS ; le départ, arrondi à un kilomètre environ, sert à chercher le prix du carburant. Carask ne les garde pas. Adresses : <a href="https://geoservices.ign.fr/" target="_blank" rel="noopener noreferrer">IGN, Géoplateforme</a>. Route : <a href="https://valhalla.openstreetmap.de/" target="_blank" rel="noopener noreferrer">Valhalla, FOSSGIS</a>, © les contributeurs d’<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> (<a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer">signaler une erreur de carte</a>). Péages : grilles officielles 2026 des sociétés d’autoroute, sans les abonnements ni les réductions. <a href="peages/LICENCES.md" target="_blank" rel="noopener">Sources</a></p></div>`;
   },
   tutos: () => {
     const v = outilV(); if (!v) return `<div class="wrap page">${vide('Ajoutez un véhicule pour voir les tutoriels de son modèle.', '<button class="btn" data-do="vehicule">Ajouter un véhicule</button>')}</div>`;
@@ -268,6 +292,7 @@ const pages = {
   },
   garages: () => `<div class="wrap page">${D.garages.length ? `<div class="liste">${[...D.garages].sort((a, b) => a.nom.localeCompare(b.nom, 'fr')).map(g => { const l = D.entretiens.filter(e => e.par === 'garage' && e.garageId === g.id); return `<div class="row"><span class="tuile rev lettre">${esc(g.nom.trim()[0]?.toUpperCase())}</span><div class="mi"><b>${esc(g.nom)}</b><span class="sous">${l.length ? `${pl(l.length, 'intervention')} · ${feur(depense(l))}` : 'Aucune intervention enregistrée'}</span>${g.adresse ? `<span class="sous">${esc(g.adresse)}</span>` : ''}${g.notes ? `<span class="sous note">${esc(g.notes)}</span>` : ''}<div class="liens">${g.tel ? `<a class="lien" href="tel:${esc(g.tel.replace(/[^\d+]/g, ''))}">${esc(g.tel)}</a>` : ''}${l.length ? `<button class="lien" data-do="voirg" data-id="${esc(g.id)}">Interventions</button>` : ''}<button class="lien" data-do="garage" data-id="${esc(g.id)}">Modifier</button></div></div></div>`; }).join('')}</div>` : vide('Aucun garage. Ajoutez-en un ici, ou directement en notant un entretien.', '<button class="btn" data-do="garage">Ajouter un garage</button>')}</div>`
 };
+const ECHANGE = '<path d="M8 4v15M4.500 15.500 8 19l3.500-3.500M16 20V5M12.500 8.500 16 5l3.500 3.500"/>';
 const GOOGLE = '<svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#EA4335" d="M24 9.500c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.15-3.090-.38-4.550H24v9.020h12.940c-.58 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.48-1.450-.76-2.990-.76-4.590s.27-3.140.76-4.590l-7.980-6.190C.92 16.460 0 20.120 0 24c0 3.880.92 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg>';
 const TITRES = {vehicules: 'Carask', entretiens: 'Entretiens', planning: 'Planning', pieces: 'Pièces', garages: 'Garages', depenses: 'Dépenses', stations: 'Carburants', trajet: 'Coût d’un trajet', tutos: 'Tutoriels', compte: 'Mon compte'};
 /* sous le titre, sur la photo */
@@ -297,7 +322,7 @@ const rendre = (haut) => {
   if (haut) F.campagnes = F.pleins = false;
   if (haut) { $('chips')?.querySelector('.on')?.scrollIntoView({inline: 'center', block: 'nearest'}); scrollTo(0, 0); } else RAILS.forEach((r, i) => { if ($(r)) $(r).scrollLeft = gauche[i]; });
 };
-let attente; const plusTard = () => { clearTimeout(attente); attente = setTimeout(() => { if (route()[0] !== 'compte') rendre(); }, 60); }; Ph.observer(plusTard); Camp.observer(plusTard); Carb.observer(() => { if (route()[0] === 'stations' && $('liste')) $('liste').innerHTML = listes.stations(); });
+let attente; const plusTard = () => { clearTimeout(attente); attente = setTimeout(() => { if (route()[0] !== 'compte') rendre(); }, 60); }; Ph.observer(plusTard); Camp.observer(plusTard); Iti.observer(q => { if (route()[0] !== 'trajet') return; majProps(); if ($('liste')) $('liste').innerHTML = listes.trajet(); if (q !== 'props' && Iti.T.etat === 'ok' && innerWidth < 700) $('liste')?.scrollIntoView({block: 'nearest', behavior: 'smooth'}); }); Carb.observer(() => { if (route()[0] === 'stations' && $('liste')) $('liste').innerHTML = listes.stations(); });
 
 /* ---------- Formulaires ---------- */
 let S = null; /* formulaire ouvert : {genre, id, pieces, factures, retirees, rappelDe} ; fichiers à part */
@@ -699,8 +724,11 @@ const actions = {
   km: () => { const act = D.vehicules.filter(v => !v.archive); act.length === 1 ? ouvrir('releve', {vehiculeId: act[0].id}) : ouvrir('releve', {choix: true}); },
   outil: d => { if (d.v) F.ov = d.v; F.carb = ''; location.hash = d.p; },
   ici: () => { F.ville = ''; $('f-ville').value = ''; Carb.chercherIci(carburant(), +F.rayon); },
+  adresse: d => { const c = Iti.T.champ, x = Iti.choisir(d.i); if (!x) return; const k = c === 'de' ? 'tde' : 'ta', autre = c === 'de' ? 'a' : 'de'; F[k] = x.nom; F.tkm = F.tpeage = ''; $('f-' + k).value = x.nom; $('f-tkm').value = $('f-tpeage').value = ''; majProps(); if (Iti.T[autre]) { $('f-' + k).blur(); lancerTrajet(); } else $(autre === 'a' ? 'f-ta' : 'f-tde').focus(); },
+  partir: async (d, b) => { b.disabled = true; Iti.fermer(); majProps(); try { const x = await Iti.ici(); Iti.T.de = x; F.tde = x.nom; F.tkm = F.tpeage = ''; if (route()[0] === 'trajet') { rendre(); lancerTrajet(); } } catch (e) { toast(String(e)); } b.disabled = false; },
+  inverser: () => { Iti.fermer(); Iti.inverser(); [F.tde, F.ta] = [F.ta, F.tde]; F.tkm = F.tpeage = ''; rendre(); lancerTrajet(); },
   commune: d => Carb.chercherLieu(Carb.R.choix[d.i], carburant(), +F.rayon),
-  filtre: d => { F[d.c] = d.id; rendre(); },
+  filtre: d => { F[d.c] = d.id; if (d.c === 'ov') F.tcl = F.tc = F.tp = ''; rendre(); if (route()[0] === 'trajet') lancerTrajet(); },
   photo: d => ouvrirPhoto(parId('vehicules', d.id)),
   phchoix: async d => { const x = S.trouvees[d.i]; await mettrePhoto({u: x.u, p: x.p, a: x.a, l: x.l}); },
   phdessin: () => mettrePhoto({dessin: true}),
@@ -738,6 +766,7 @@ document.addEventListener('toggle', ev => { const fa = ev.target.dataset?.famill
 document.addEventListener('input', ev => {
   const t = ev.target;
   if (t.dataset.f) { F[t.dataset.f] = t.value; if (t.tagName === 'SELECT' && ['type', 'par'].includes(t.dataset.f)) t.classList.toggle('on', !!t.value); $('liste').innerHTML = listes[route()[0]](); }
+  if (t.dataset.adr) { F[t.id.slice(2)] = t.value; Iti.saisir(t.dataset.adr, t.value); $('liste').innerHTML = listes.trajet(); return; }
   if (t.dataset.p) S.pieces[t.dataset.i][t.dataset.p] = t.value;
   if (t.id.startsWith('x-fait-')) S.faitMain = true;
   if (t.id === 'lp-q') { S.qPiece = t.value; dessineListe(); return; }
@@ -748,6 +777,7 @@ document.addEventListener('input', ev => {
 });
 document.addEventListener('change', ev => {
   if (ev.target.id === 'x-type' || ev.target.id === 'x-date') { majRevision(); majForm(); }
+  if (ev.target.id === 'f-tsans') lancerTrajet();
   if (['f-carb', 'f-rayon'].includes(ev.target.id) && Carb.R.lieu && Carb.R.etat !== 'choix') Carb.chercherLieu(Carb.R.lieu, carburant(), +F.rayon);
   if (S?.genre === 'entretien' && ev.target.id === 'x-vehiculeId') { dessineListe(); dessinePieces(); }
   if (S?.genre === 'plein' && ev.target.id === 'x-vehiculeId') $('x-unite').value = parId('vehicules', ev.target.value)?.energie === 'Électrique' ? 'kWh' : 'L';
@@ -768,6 +798,7 @@ document.addEventListener('submit', ev => { ev.preventDefault();
     await P[ev.submitter?.value === 'inscription' ? 'inscription' : 'connexion']($('c-mail').value, mdp);
   });
   if (ev.target.id === 'f-stations') { $('f-ville').blur(); if (F.ville.trim()) Carb.chercherTexte(F.ville, carburant(), +F.rayon); return; }
+  if (ev.target.id === 'f-trajet') { const p = document.querySelector('.props [data-do=adresse]'); if (p) actions.adresse(p.dataset); else lancerTrajet(); return; }
   if (ev.target.id === 'f-choix') { const p = $('cx-l').querySelector('[data-do=choix]'); if (S.q.trim() && p) choisir(p.dataset); return; }
   if (ev.target.id === 'f-photo') { $('ph-q').blur(); return chercherPhotos(); }
   const g = S.genre; travailler(enreg[g], 'Enregistré.'); });

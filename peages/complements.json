@@ -1,0 +1,78 @@
+{
+ "_": "Tarifs absents des grilles reprises par fabriquer.py. Prix en euros TTC : classe 1, classe 2, classe 5. Source de chaque ligne dans LICENCES.md.",
+ "deplace": {
+  "PARIS (LA FOLIE BESSIN)": [48.5536, 1.9303],
+  "POUILLY-EN-AUXOIS": [47.2524, 4.5612],
+  "LE HAVRE / A131": [49.5517, 0.3357],
+  "ST-ROMAIN-DE-COLBOSC": [49.5480, 0.3480],
+  "YVETOT / A150": [49.5482, 0.9217],
+  "SAINTE-MARIE-AUX-CHÊNES": [49.1984, 5.9235]
+ },
+ "fixes": [
+  ["Buchelay (A13)", [[48.9909, 1.6433], [49.0043, 1.6036]], [3, 4.9, 1.8]],
+  ["Heudebouville (A13)", [[49.1951, 1.2300]], [4.5, 7.1, 2.8]],
+  ["Beuzeville (A13)", [[49.3380, 0.3678]], [6.3, 9.3, 3.3]],
+  ["Dozulé (A13)", [[49.2285, -0.0812]], [4.2, 6.1, 2.9]],
+  ["Bourneville (A131)", [[49.3850, 0.6038]], [3.4, 5.5, 2.3]],
+  ["Montesson (A14)", [[48.9143, 2.1511]], [10.8, 20.8, 5.5], "moins cher aux heures creuses en semaine ; gratuit en semaine dans le sens Paris-Province pendant les travaux du tunnel de Saint-Cloud, commencés le 16 novembre 2026"],
+  ["Duplex A86", [[48.8699, 2.1581], [48.8714, 2.1568]], [9.9, 9.9, 9.9], "de 2 à 14,90 € selon l’heure ; interdit aux véhicules de plus de 2 m et aux motos"],
+  ["Pont de Tancarville", [[49.4637, 0.4740]], [2.9, 3.7, 0]],
+  ["Pont de Normandie", [[49.4500, 0.2714]], [6.1, 7.1, 0]],
+  ["Bouville (A150)", [[49.5482, 0.9217]], [4.2, 6.7, 2.5], "", true],
+  ["Ronai (A88)", [[48.8163, -0.1295]], [4.6, 7.9, 2.3]],
+  ["Sées (A88)", [[48.6330, 0.1909]], [4.1, 7.7, 2.3]],
+  ["Deux-Chaises (A79)", [[46.3703, 3.0278]], [0.2, 0.4, 0.1]],
+  ["Saugnacq-et-Muret (A63)", [[44.3470, -0.8602]], [4.4, 6.6, 2.2]],
+  ["Castets (A63)", [[43.8352, -1.1803]], [4.4, 6.6, 2.2]],
+  ["Nangy (A40)", [[46.1528, 6.2950]], [2.2, 3.9, 1.3]],
+  ["Cluses (A40)", [[46.0467, 6.5965]], [4.8, 8.6, 2.8]],
+  ["Scionzier (A40)", [[46.0683, 6.5541]], [2.3, 4.3, 1.4]],
+  ["Bonneville Est (A40)", [[46.0707, 6.4251]], [1.7, 3.1, 1]],
+  ["Bonneville Ouest (A40)", [[46.0732, 6.3827]], [1.3, 2.3, 0.9]],
+  ["Tunnel du Mont-Blanc", [[45.9011, 6.8607]], [55.8, 73.4, 36.7], "aller simple ; l’aller-retour dans les 7 jours est moins cher (69,20 € pour une voiture)"],
+  ["Tunnel du Fréjus", [[45.1944, 6.6740]], [55.8, 73.4, 36.7], "aller simple ; l’aller-retour dans les 7 jours est moins cher (69,20 € pour une voiture)"],
+  ["Tunnel Maurice-Lemaire", [[48.2900, 7.1111]], [6.8, 10.7, 4.1]],
+  ["Tunnel du Puymorens", [[42.5396, 1.8240]], [7.8, 16.1, 4.6]],
+  ["Tunnel Prado-Carénage (Marseille)", [[43.2824, 5.3938]], [3.3, 3.3, 3.3]],
+  ["Périphérique nord de Lyon", [[45.7881, 4.8620]], [2.6, 3.9, 1.3]],
+  ["Antibes (A8)", [[43.6026, 7.0783], [43.6046, 7.0665]], [3.5, 5.2, 2.1]],
+  ["Antibes Est (A8)", [[43.6030, 7.0840]], [1.7, 2.5, 1]],
+  ["Cagnes Ouest (A8)", [[43.6433, 7.1340], [43.6480, 7.1390]], [0.8, 1.2, 0.6]],
+  ["Cagnes Est (A8)", [[43.6592, 7.1489]], [0.7, 1, 0.4]],
+  ["Nice Saint-Isidore (A8)", [[43.7016, 7.1884], [43.7077, 7.1912]], [1.5, 2.5, 0.9]],
+  ["La Turbie (A8)", [[43.7440, 7.3781]], [3.4, 4.9, 2]],
+  ["Monaco (A500)", [[43.7450, 7.3728]], [2.4, 3.6, 1.6]],
+  ["La Ciotat, barrière (A50)", [[43.2050, 5.5906]], [2.6, 4.4, 1.8]],
+  ["La Ciotat, échangeur (A50)", [[43.2019, 5.5943]], [1.4, 2.2, 0.9]],
+  ["Cassis (A50)", [[43.2262, 5.5833]], [1.1, 1.8, 0.8]],
+  ["Bandol, barrière (A50)", [[43.1464, 5.7719]], [2.6, 4.2, 1.6]],
+  ["Bandol, échangeur (A50)", [[43.1444, 5.7685]], [1.4, 2, 1]]
+ ],
+ "groupes": [
+  ["Viaduc de Millau", [[44.1340, 3.0254, 11.3, 17, 6.8]], [11.3, 17, 6.8], "", [13.8, 20.7, 6.8]],
+  ["Contournement de Strasbourg (A355)", [[48.5998, 7.6206, 4.4, 6.8, 2.6]], [4.4, 6.8, 2.6], "de 2,40 à 5,40 € selon l’heure pour une voiture ; tarif de la mi-journée en semaine retenu"],
+  ["Le Montet (A79)", [[46.3892, 3.0331, 0.4, 0.7, 0.2], [46.4174, 3.1072, 1.1, 1.7, 0.6]], [1.2, 2, 0.7]],
+  ["Montbeugny (A79)", [[46.5044, 3.4262, 1.1, 1.7, 0.6], [46.5164, 3.4690, 1, 1.6, 0.5]], [1.9, 2.8, 1]],
+  ["Molinet (A79)", [[46.5074, 3.7686, 1.2, 1.7, 0.5], [46.4563, 3.9042, 1.3, 2, 0.8], [46.4633, 3.9773, 0, 0, 0]], [1.3, 2, 0.8]],
+  ["Toulouse – Castres (A69)", [[43.6019, 1.7588, 2, 3, 1.2], [43.5527, 2.0354, 1.9, 2.9, 1.1], [43.5938, 2.1905, 1.8, 2.7, 1.1]], [8.5, 12.9, 5.1], "", null, 3]
+ ],
+ "escota": {
+  "ORIGINE A8": [43.4833, 5.5384], "MANDELIEU": [43.4686, 6.7292], "AUBAGNE EST": [43.3241, 5.5986], "ORIGINE A57 TOULON": [43.2578, 6.1228],
+  "AIX": [43.6612, 5.5036], "LA SAULCE": [44.4404, 6.0289], "PAS DE TRETS": [43.3866, 5.6010], "POURRIERES": [43.4786, 5.7565], "AURIOL": [43.3670, 5.6436],
+  "SAINT MAXIMIN": [43.4497, 5.8776], "BRIGNOLES": [43.4186, 6.0644], "CANNET DES MAURES": [43.3935, 6.3521], "LE MUY": [43.4606, 6.5511], "PUGET SUR ARGENS": [43.4569, 6.6896],
+  "LES ADRETS": [43.5445, 6.8116], "CARNOULES": [43.2935, 6.2005], "PERTUIS": [43.6618, 5.5004], "ST PAUL LEZ DURANCES": [43.7025, 5.7348], "MANOSQUE": [43.8076, 5.8133],
+  "LA BRILLANNE": [43.9239, 5.8938], "PEYRUIS": [44.0389, 5.9632], "AUBIGNOSC": [44.1248, 5.9815], "SISTERON SUD": [44.1716, 5.9555], "SISTERON NORD": [44.2233, 5.9160]
+ },
+ "alienor": {
+  "gares": {"LANGON": null, "BAZAS": "BAZAS", "CAPTIEUX": "CAPTIEUX", "ROQUEFORT": "ROQUEFORT", "MONT-DE-MARSAN": "LE CALOY", "AIRE-SUR-L'ADOUR NORD": "AIRE SUR ADOUR NORD", "AIRE-SUR-L'ADOUR SUD": "AIRE SUR ADOUR SUD", "GARLIN": "GARLIN", "THÈZE": "THEZE", "PAU": null},
+  "c1": [[2], [5.7, 3], [11.5, 7.6, 4.6], [13.7, 9.5, 6.5, 1.8], [19.1, 13.7, 10.8, 6.1, 4.4], [19.8, 14.6, 11.7, 7.1, 5.3, null], [19.9, 16.3, 13.4, 8.8, 7, 2.6, null], [25, 18.4, 15.5, 10.9, 9.1, 4.8, null, 2.1], [28.9, 22.7, 18.9, 15.8, 15.2, 9.7, null, 6.4, 3.8]],
+  "c2": [[3.5], [10, 5.1], [20, 13.2, 8], [23.9, 17.6, 11.2, 3], [33.4, 24, 18.8, 10.7, 7.6], [34.2, 24.9, 19.9, 12.2, 9.3, null], [34.3, 27.7, 22.7, 15.3, 12.2, 4.6, null], [43.6, 31.2, 26.2, 18.9, 15.8, 10.2, null, 3.7], [50.3, 38.3, 33, 30.3, 26.4, 16.9, null, 11.2, 6.7]],
+  "c5": [[1.2], [3.4, 1.8], [6.9, 4.5, 2.7], [8.2, 5.6, 3.8, 1], [11.5, 8.2, 6.5, 3.7, 2.6], [11.9, 8.8, 7, 4.3, 3.2, null], [12, 9.8, 8, 5.3, 4.2, 1.6, null], [15, 11.1, 9.3, 6.5, 5.5, 2.9, null, 1.3], [17.3, 14.3, 11.2, 9.6, 9.1, 5.8, null, 3.3, 2.3]]
+ },
+ "paires": [["VIRY", "ELOISE", 4.4, 7.5, 2.9], ["VIRY", "BELLEGARDE", 5.8, 10, 3.9], ["BELLEGARDE", "ELOISE", 1.4, 2.5, 1]],
+ "ouverts": {
+  "GERZAT-VILLE": [1.4, 1.7, 1.1], "VILLEFRANCHE-VILLE": [2.8, 4.2, 1.8], "LA BOISSE": [2.4, 3.9, 1.5], "DORDIVES": [6, 9, 3.7], "LE TOURNEAU": [3.8, 5.8, 2.5], "MYENNES": [4.2, 6, 2.8],
+  "QUINCIEUX BARRIERE": [3.6, 5.6, 2.3], "GENAY": [1.7, 2.5, 1], "MIONNAY": [1, 1.5, 0.5], "FONTAINE LARIVIERE": [3.1, 4.9, 1.9], "CROTTET": [0.8, 1.2, 0.4], "VICHY": [1.2, 1.9, 0.7],
+  "CURSEILLES EST OUEST A410": [3.2, 4.9, 1.4], "CURSEILLES EST OUEST A41N": [8, 14.9, 4.4], "COPPONEX": [2.9, 5.4, 1.8], "CHIGNIN BRETELLE": [1, 1.6, 0.5], "LE CROZET": [4.5, 7.1, 2], "SAINT EXUPERY": [2.3, 3.6, 1.1], "CHESNES": [2.3, 3.6, 1.1], "PEAGE DE BIRIATOU": [2, 3.1, 1.1]
+ }
+}

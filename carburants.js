@@ -53,4 +53,9 @@ export const chercherIci = (carburant, rayon) => essayer(async () => {
   const c = await new Promise((ok, non) => navigator.geolocation.getCurrentPosition(p => ok(p.coords), e => non({texte: e.code === 1 ? 'La position est refusée pour ce site. Écrivez une ville, ou autorisez-la dans les réglages du navigateur.' : 'Position introuvable. Écrivez une ville.'}), {timeout: 15000, maximumAge: 300000}));
   return autour({nom: '', lat: c.latitude, lon: c.longitude}, carburant, rayon);
 });
+/* prix moyen à moins de 10 km d'un lieu, puis 30 s'il n'y a pas de station ; ne touche pas à la page des stations */
+export const prixAutour = async (lieu, carburant) => {
+  for (const rayon of [10, 30]) { const {liste} = await autour(lieu, carburant, rayon); if (liste.length) return {prix: liste.reduce((s, x) => s + x.prix, 0) / liste.length, n: liste.length, rayon}; }
+  return null;
+};
 export const moyenne = () => R.liste.length ? R.liste.reduce((s, x) => s + x.prix, 0) / R.liste.length : null;
