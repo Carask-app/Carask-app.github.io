@@ -32,10 +32,12 @@ const essayer = async f => {
   try { const o = await f(); if (t === tour) etat(o); }
   catch (e) { if (t === tour) etat({etat: 'erreur', message: e?.texte || 'Le service des prix ne répond pas. Réessayez dans un instant.'}); }
 };
+/* enseignes par numéro officiel, livrées avec l'appli ; sans elles, l'adresse suffit */
+let noms; const enseignes = () => noms ||= fetch('enseignes/enseignes.json').then(r => r.ok ? r.json() : Promise.reject()).then(j => new Map(Object.entries(j).flatMap(([n, l]) => l.map(i => [i, n])))).catch(() => { noms = null; return new Map(); });
 const autour = async (lieu, carburant, rayon) => {
   const p = `${carburant}_prix`, m = `${carburant}_maj`, a = n => n.toFixed(2);
-  const j = await demander({select: `id,adresse,ville,cp,geom,${p},${m},horaires_automate_24_24`, where: `within_distance(geom,geom'POINT(${a(lieu.lon)} ${a(lieu.lat)})',${rayon + 1}km) and ${p} is not null and ${m}>=date'${ajoute(jour(), {jours: -30})}'`, order_by: p, limit: 100});
-  const liste = j.results.filter(x => x.geom && x[p] > 0).map(x => ({id: x.id, adresse: joli(x.adresse), ville: joli(x.ville), lat: +x.geom.lat, lon: +x.geom.lon, prix: x[p], le: String(x[m] || '').slice(0, 10), auto: x.horaires_automate_24_24 === 'Oui', km: distance(lieu, x.geom)})).filter(x => x.km <= rayon);
+  const [j, nom] = await Promise.all([demander({select: `id,adresse,ville,cp,geom,${p},${m},horaires_automate_24_24`, where: `within_distance(geom,geom'POINT(${a(lieu.lon)} ${a(lieu.lat)})',${rayon + 1}km) and ${p} is not null and ${m}>=date'${ajoute(jour(), {jours: -30})}'`, order_by: p, limit: 100}), enseignes()]);
+  const liste = j.results.filter(x => x.geom && x[p] > 0).map(x => ({id: x.id, enseigne: nom.get(+x.id) || '', adresse: joli(x.adresse), ville: joli(x.ville), lat: +x.geom.lat, lon: +x.geom.lon, prix: x[p], le: String(x[m] || '').slice(0, 10), auto: x.horaires_automate_24_24 === 'Oui', km: distance(lieu, x.geom)})).filter(x => x.km <= rayon);
   return {etat: 'ok', lieu, carburant, rayon, liste, total: j.total_count};
 };
 export const chercherLieu = (lieu, carburant, rayon) => essayer(() => autour(lieu, carburant, rayon));
