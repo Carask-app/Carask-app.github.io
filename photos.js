@@ -1,5 +1,6 @@
 /* Photos des véhicules : celle de la personne, sinon une photo libre du modèle sur Wikimedia Commons, sinon le dessin. */
 import {factures} from './plateforme.js';
+import {anneeDe} from './calculs.js';
 
 const API = 'https://commons.wikimedia.org/w/api.php', IMG = /^https:\/\/(upload|thumb)\.wikimedia\.org\//, PAGE = 'https://commons.wikimedia.org/';
 const CACHE = 'photos-carask', PRE = 'al-ph:', SEMAINE = 6048e5;
@@ -32,7 +33,9 @@ const note = (x, an) => { const t = mots(x.t); return (/front|vorne|avant/.test(
 const classer = (l, an) => l.map((x, i) => ({x, n: note(x, an) - i / 10})).sort((a, b) => b.n - a.n).map(o => o.x);
 /* « RENAULT clio » s'écrit « Renault Clio » dans les noms de fichiers, « BMW » reste « BMW » */
 const casse = s => String(s || '').trim().replace(/[^\s-]+/g, m => m.length > 3 && m === m.toUpperCase() && !/\d/.test(m) ? m[0] + m.slice(1).toLowerCase() : m[0].toUpperCase() + m.slice(1));
-export const requete = v => [v.marque, v.modele, (v.dateFab || v.dateCirc || '').slice(0, 4)].filter(Boolean).join(' ').trim();
+/* Commons nomme « 3 Series » et « A-Class » ce que l'on appelle ici Série 3 et Classe A */
+const anglais = m => String(m || '').replace(/^s[ée]rie (\d)$/i, '$1 Series').replace(/^classe (\w+).*$/i, '$1-Class');
+export const requete = v => [v.marque, anglais(v.modele), anneeDe(v)].filter(Boolean).join(' ').trim();
 export const chercher = async q => {
   const an = q.match(/\b(19|20)\d\d\b/)?.[0] || '', nom = casse(q.replace(an, ' ').replace(/\s+/g, ' '));
   const l = await parMots(q).catch(async e => { const r = [...(an ? await parNom(`${an} ${nom}`) : []), ...await parNom(nom)]; if (!r.length) throw e; return r; });
@@ -40,7 +43,7 @@ export const chercher = async q => {
   return classer(net.length >= 4 ? net : l, an);
 };
 const auto = async v => {
-  const marque = mots(v.marque), modele = mots(v.modele), an = (v.dateFab || v.dateCirc || '').slice(0, 4), nom = casse(v.marque + ' ' + v.modele);
+  const marque = mots(v.marque), modele = mots(anglais(v.modele)), an = anneeDe(v), nom = casse(v.marque + ' ' + anglais(v.modele));
   const bon = l => classer(l.filter(x => { const t = mots(x.t); return contient(t, modele) && contient(t, marque) && !DETAIL.test(t); }), an)[0];
   const x = (an && bon(await parNom(`${an} ${nom}`))) || bon(await parMots(`${nom} ${an}`.trim()).catch(() => parNom(nom))) || (an && bon(await parMots(nom)));
   return x ? {u: x.u, p: x.p, a: x.a, l: x.l} : null;

@@ -1,5 +1,5 @@
 /* Carask : garde l'appli de côté pour l'ouvrir sans connexion. En ligne, c'est toujours la dernière version du site qui sert. */
-const N = 'carask-7', F = ['./', 'app.js', 'photos.js', 'dessin.js', 'calculs.js', 'pdf.js', 'facture.js', 'campagnes.js', 'plateforme.js', 'config.js', 'style.css', 'manifest.json', 'icone-192.png', 'icone.png'];
+const N = 'carask-8', F = ['./', 'app.js', 'photos.js', 'dessin.js', 'calculs.js', 'pdf.js', 'facture.js', 'campagnes.js', 'catalogue.js', 'catalogue/catalogue.json', 'plateforme.js', 'config.js', 'style.css', 'manifest.json', 'icone-192.png', 'icone.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(N).then(c => c.addAll(F)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(n => n.startsWith('carask-') && n !== N).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

@@ -9,6 +9,8 @@ export const plat = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036
 export const ajoute = (s, {mois = 0, jours = 0}) => { const [a, m, j] = s.split('-').map(Number), fin = new Date(a, m + mois, 0).getDate(); return jour(new Date(a, m - 1 + mois, Math.min(j, fin) + jours)); };
 export const ecart = (a, b) => Math.round((versDate(b) - versDate(a)) / 864e5);
 export const parId = (c, id) => D[c].find(x => x.id === id);
+/* année choisie dans la liste, sinon celle des papiers */
+export const anneeDe = v => v.annee || (v.dateFab || v.dateCirc || '').slice(0, 4);
 export const recents = l => [...l].sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.cree || 0) - (a.cree || 0));
 export const sommePieces = e => (e.pieces || []).reduce((s, p) => s + (p.prix || 0) * (p.qte ?? 1), 0);
 export const cout = e => e.total ?? (sommePieces(e) + (e.mainOeuvre || 0));

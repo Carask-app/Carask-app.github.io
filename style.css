@@ -232,6 +232,16 @@ legend{font-weight:800;font-size:21px;letter-spacing:-.01em;padding:0;margin-bot
 .grille span{font-size:12.500px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #toast{position:fixed;z-index:9;left:50%;bottom:92px;transform:translateX(-50%);max-width:calc(100% - 32px);background:var(--tx);color:var(--dk);border-radius:14px;padding:14px 18px;font-size:15px;font-weight:700;box-shadow:0 8px 28px #000a}
 
+/* Choix du véhicule */
+.choisir .tete{position:sticky;top:0;z-index:2;background:var(--bg);display:grid;gap:12px;margin:-24px 0 0;padding:24px 0 12px}
+.choisir .tt h2{flex:1;outline:0}.choisir .fin{display:grid;gap:14px;justify-items:start}.choisir .credit{padding-bottom:26px}
+.pile-c{display:grid;gap:26px}
+.opts,.annees{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}.annees{grid-template-columns:repeat(auto-fill,minmax(74px,1fr))}
+.opt{min-height:52px;padding:8px 16px;border:0;border-radius:14px;background:var(--sf);font-weight:700;text-align:left;overflow-wrap:anywhere}.annees .opt{padding:8px;text-align:center}
+@media(hover:hover){.opt:hover,.types button:hover{background:var(--ln)}}
+.types button{background:var(--sf);border-radius:16px;padding:14px;gap:10px;text-align:center}.types .im{display:block;aspect-ratio:2/1;overflow:hidden}.types svg{width:100%;height:100%}
+.annees+.annees{margin-top:8px}
+
 /* Grands écrans */
 @media(min-width:700px){
   .nums{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}

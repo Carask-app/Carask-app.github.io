@@ -54,7 +54,9 @@ export const campagnes = v => {
   }
   if (!m) return {liste: [], attente: Date.now() > pause, echec: Date.now() <= pause};
   const f = v.dateFab && +versDate(v.dateFab), i = v.dateCirc && +versDate(v.dateCirc);
+  /* avec l'année seule : tout ce qui a pu sortir d'usine entre le début de l'année d'avant et la fin de celle-ci */
+  const an = !f && !i && +v.annee, d0 = an && +new Date(an - 1, 0, 1), d1 = an && +new Date(an, 11, 31);
   /* une voiture est souvent immatriculée quelques mois après sa fabrication */
-  const dedans = x => !x.p ? !(f || i) || (f || i) <= +versDate(x.d) : (f ? f >= x.p[0] - 5 * JOUR && f <= x.p[1] + 5 * JOUR : i ? i >= x.p[0] && i <= x.p[1] + 365 * JOUR : true);
-  return {liste: m.l.filter(x => dedans(x) && !v.campagnes?.[x.n]), traitees: m.l.filter(x => v.campagnes?.[x.n]).length, fiable: !!(f || i)};
+  const dedans = x => an ? (x.p ? d1 >= x.p[0] && d0 <= x.p[1] : d0 <= +versDate(x.d)) : !x.p ? !(f || i) || (f || i) <= +versDate(x.d) : (f ? f >= x.p[0] - 5 * JOUR && f <= x.p[1] + 5 * JOUR : i ? i >= x.p[0] && i <= x.p[1] + 365 * JOUR : true);
+  return {liste: m.l.filter(x => dedans(x) && !v.campagnes?.[x.n]), traitees: m.l.filter(x => v.campagnes?.[x.n]).length, fiable: !!(f || i || an)};
 };
