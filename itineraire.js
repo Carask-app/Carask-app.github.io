@@ -1,5 +1,5 @@
 /* Coût d'un trajet entre deux adresses.
-   Adresses et lieux de France : Géoplateforme (IGN), sans clé. Villes étrangères : liste livrée avec l'appli (GeoNames).
+   Adresses de France : Géoplateforme (IGN), sans clé. Magasins, cinémas, hôtels, monuments... : OpenStreetMap, par Opendatasoft, sans clé. Villes étrangères : liste livrée avec l'appli (GeoNames).
    Route : Valhalla, serveur public de FOSSGIS sur les données OpenStreetMap, au plus une demande par seconde. Secours en France : itinéraire de l'IGN, sans les péages.
    Péages : peages/calcul.js. Rien ne part avant que la personne écrive une adresse ou demande le calcul. */
 import {passages, calculer, decoder, coder, dist} from './peages/calcul.js';
@@ -27,20 +27,71 @@ const proposer = async texte => {
   const fr = json(IGN + 'geocodage/completion/?' + new URLSearchParams({text: texte.trim().slice(0, 120), type: 'PositionOfInterest,StreetAddress', maximumResponses: 12}), {}, 8000).then(j => { const l = (j.results || []).filter(x => !x.poiType?.includes('lieu-dit non habité')).map(x => ({nom: x.fulltext, lat: x.y, lon: x.x, ville: !!x.poiType?.includes('commune') && net(x.names?.[0])})), v = new Set(l.map(x => x.ville).filter(Boolean)); return l.filter(x => x.ville || ![...v].some(n => new RegExp(`^${n}( \\d{5})? ${n}$`).test(net(x.nom)))); });
   const [e, f] = await Promise.all([etr, fr.catch(() => null)]);
   if (!f && !e.length) throw 0;
-  const l = [...(f || [])].sort((a, b) => !!b.ville - !!a.ville), vus = new Set(), forte = e.filter(x => x.exact && q.length > 3), reste = e.filter(x => !forte.includes(x));
-  return [...l.slice(0, 1), ...forte, ...l.slice(1, 5), ...reste].filter(x => { const k = net(x.nom); return !vus.has(k) && vus.add(k); }).slice(0, 7);
+  const l = [...(f || [])].sort((a, b) => !!b.ville - !!a.ville), forte = e.filter(x => x.exact && q.length > 3), reste = e.filter(x => !forte.includes(x));
+  return uniques([...l.slice(0, 1), ...forte, ...l.slice(1, 6), ...reste]);
 };
-/* 300 ms après la dernière lettre : au plus trois demandes par seconde */
+const uniques = l => { const vus = new Set(); return l.filter(x => { const k = net(x.nom); return !vus.has(k) && vus.add(k); }); };
+
+/* ---------- Lieux connus ---------- */
+const ODS = 'https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/osm-france-';
+const GENRES = {restaurant: 'Restaurant', fast_food: 'Restauration rapide', bar: 'Bar', cafe: 'Café', pub: 'Bar', bakery: 'Boulangerie', pastry: 'Pâtisserie', convenience: 'Épicerie', supermarket: 'Supermarché', department_store: 'Grand magasin', mall: 'Centre commercial', clothes: 'Vêtements', shoes: 'Chaussures', hairdresser: 'Coiffeur', beauty: 'Institut de beauté', bank: 'Banque', pharmacy: 'Pharmacie', post_office: 'Poste', estate_agent: 'Agence immobilière', insurance: 'Assurance', optician: 'Opticien', butcher: 'Boucherie', florist: 'Fleuriste', jewelry: 'Bijouterie', furniture: 'Meubles', kitchen: 'Cuisines', interior_decoration: 'Décoration', doityourself: 'Bricolage', hardware: 'Quincaillerie', trade: 'Matériaux', garden_centre: 'Jardinerie', electronics: 'Électronique', computer: 'Informatique', mobile_phone: 'Téléphonie', sports: 'Sport', bicycle: 'Vélos', books: 'Librairie', toys: 'Jouets', variety_store: 'Bazar', gift: 'Cadeaux', tobacco: 'Tabac', newsagent: 'Presse', alcohol: 'Vins et alcools', wine: 'Vins et alcools', winery: 'Domaine viticole', farm: 'Vente à la ferme', fuel: 'Station-service', car: 'Concession automobile', car_repair: 'Garage', car_parts: 'Pièces auto', car_wash: 'Lavage auto', car_rental: 'Location de voitures', motorcycle: 'Motos', vehicle_inspection: 'Contrôle technique', driving_school: 'Auto-école', cinema: 'Cinéma', hotel: 'Hôtel', motel: 'Hôtel', guest_house: 'Chambres d’hôtes', hostel: 'Auberge', camp_site: 'Camping', caravan_site: 'Aire de camping-cars', chalet: 'Gîte', apartment: 'Location', alpine_hut: 'Refuge', wilderness_hut: 'Refuge', castle: 'Château', place_of_worship: 'Lieu de culte', monument: 'Monument', memorial: 'Mémorial', ruins: 'Ruines', archaeological_site: 'Site archéologique', fort: 'Fort', manor: 'Manoir', sports_centre: 'Centre sportif', stadium: 'Stade', swimming_pool: 'Piscine', golf_course: 'Golf', horse_riding: 'Centre équestre', townhall: 'Mairie', community_centre: 'Salle communale', police: 'Police ou gendarmerie', courthouse: 'Tribunal', hospital: 'Hôpital', clinic: 'Clinique', doctors: 'Médecins', dentist: 'Dentiste', nursing_home: 'Maison de retraite'};
+const SURNOMS = {mcdo: 'mcdonald', macdo: 'mcdonald', macdonald: 'mcdonald', carouf: 'carrefour'}, VIDES = new Set(['a', 'au', 'aux', 'd', 'de', 'des', 'du', 'en', 'et', 'l', 'la', 'le', 'les', 'sur']);
+const RUE = /^\d|\b(rue|avenue|av|boulevard|bd|chemin|impasse|allee|quai|route|lotissement)\b/;
+const demanderLieux = async (mots, signal, pres, rayon) => {
+  const ou = [...mots.map(m => `search("${m}")`), 'name is not null'], point = pres && `geom'POINT(${pres.lon.toFixed(3)} ${pres.lat.toFixed(3)})'`;
+  if (rayon) ou.push(`within_distance(meta_geo_point, ${point}, ${rayon}km)`);
+  const p = new URLSearchParams({select: 'name, type, meta_name_com, meta_geo_point', where: ou.join(' and '), limit: 8});
+  if (point) p.set('order_by', `distance(meta_geo_point, ${point})`);
+  const t = await Promise.all(['shop-craft-office', 'tourism-accommodation', 'historic', 'sport-facility', 'public-service', 'healthcare'].map(x => fetch(`${ODS}${x}/records?${p}`, {signal, credentials: 'omit'}).then(r => r.ok ? r.json() : null).then(j => j?.results || []).catch(() => [])));
+  return t.flat().filter(x => x.meta_geo_point).map(x => ({nom: [x.name, x.meta_name_com].filter(Boolean).join(', '), court: net(x.name), sous: GENRES[x.type] || '', lat: x.meta_geo_point.lat, lon: x.meta_geo_point.lon}));
+};
+/* « ikea lyon » : la commune écrite à la fin, pour chercher aussi autour d'elle */
+const communeFinale = async mots => {
+  for (let n = Math.min(3, mots.length - 1); n; n--) {
+    const fin = mots.slice(-n).join(' '), j = await json(IGN + 'geocodage/completion/?' + new URLSearchParams({text: fin, type: 'PositionOfInterest', maximumResponses: 5}), {}, 6000).catch(() => null);
+    const c = j?.results?.find(x => x.poiType?.includes('commune') && net(x.names?.[0]) === fin);
+    if (c) return {lat: c.y, lon: c.x, debut: mots.slice(0, -n)};
+  }
+};
+const lieux = async (texte, champ, signal) => {
+  const q = net(texte), tous = q.split(' ').filter(Boolean), utiles = l => l.filter(m => !VIDES.has(m)).map(m => SURNOMS[m] || m), mots = utiles(tous);
+  if (RUE.test(q) || q.length < 4 || !mots.length) return [];
+  const autre = T[champ === 'de' ? 'a' : 'de'];
+  let l = await demanderLieux(mots, signal, autre);
+  if (tous.length > 1 && l.length < 8) { const c = await communeFinale(tous), m = c && utiles(c.debut); if (m?.length) l = [...l, ...await demanderLieux(m, signal, c, 30)]; }
+  /* d'abord ceux dont le nom commence comme demandé, puis tous les mots dans le nom ; un lieu présent dans deux listes ne compte qu'une fois */
+  const rang = x => mots.every(m => x.court.includes(m)) ? 0 : x.court.startsWith(mots[0]) ? 1 : mots.some(m => x.court.includes(m)) ? 2 : 3, r = [];
+  for (const x of l) if (!r.some(y => dist(x.lat, x.lon, y.lat, y.lon) < .25 && (y.court.includes(x.court) || x.court.includes(y.court)))) r.push(x);
+  r.sort((a, b) => rang(a) - rang(b)); r.length = Math.min(r.length, 10);
+  /* deux magasins du même nom dans la même ville : la rue les sépare */
+  const pareils = r.filter(x => r.some(y => y !== x && net(y.nom) === net(x.nom))).slice(0, 6);
+  await Promise.all(pareils.map(async x => { const j = await json(IGN + 'geocodage/reverse?' + new URLSearchParams({lat: x.lat, lon: x.lon, limit: 1}), {signal}, 5000).catch(() => null), rue = j?.features?.[0]?.properties?.street || j?.features?.[0]?.properties?.name; if (rue) { x.nom += ` (${rue})`; } }));
+  return r;
+};
+/* adresses et lieux réunis : ce qui contient tous les mots passe devant */
+const reunir = (texte, adresses, connus) => {
+  const mots = net(texte).split(' ').filter(m => m && !VIDES.has(m)).map(m => SURNOMS[m] || m), plein = x => mots.every(m => net(x.nom).includes(m));
+  const premier = adresses.filter(x => x.ville === net(texte) || x.exact), sites = adresses.filter(x => !premier.includes(x) && !RUE.test(net(x.nom)) && plein(x)), autres = adresses.filter(x => !premier.includes(x) && !sites.includes(x));
+  return uniques([...premier, ...sites.slice(0, 3), ...connus.filter(plein), ...autres.filter(plein).slice(0, 4), ...connus.filter(x => !plein(x)), ...autres.filter(x => !plein(x)).slice(0, connus.length ? 2 : 6)]).slice(0, 12);
+};
+/* 300 ms après la dernière lettre pour les adresses, un peu plus pour les lieux, qui demandent plus de recherches */
+let arret;
 export const saisir = (champ, texte) => {
-  clearTimeout(minuterie); const t = ++tourS; T[champ] = null; T.champ = champ; T.r = null; T.etat = '';
+  clearTimeout(minuterie); arret?.abort(); const t = ++tourS; T.cherche = false; T[champ] = null; T.champ = champ; T.r = null; T.etat = '';
   if (net(texte).length < 3) { T.props = []; prevenir('props'); return; }
   minuterie = setTimeout(async () => {
-    let l; try { l = await proposer(texte); } catch { l = null; }
-    if (t !== tourS) return; T.props = l || []; T.vide = l ? (l.length ? '' : 'Aucune adresse trouvée. Ajoutez la ville ou le code postal.') : 'La recherche d’adresses ne répond pas. Vérifiez la connexion, ou écrivez la distance plus bas.'; prevenir('props');
+    const bon = () => t === tourS; let adresses = null, connus = null;
+    const montrer = () => {
+      if (!bon()) return; T.props = reunir(texte, adresses || [], connus || []);
+      const fini = adresses !== null && connus !== null; T.vide = T.props.length || !fini ? '' : adresses === false ? 'La recherche d’adresses ne répond pas. Vérifiez la connexion, ou écrivez la distance plus bas.' : 'Rien trouvé. Ajoutez la ville ou le code postal.'; T.cherche = !fini; prevenir('props');
+    };
+    const x = proposer(texte).then(l => { adresses = l; }, () => { adresses = false; }).then(montrer);
+    await new Promise(ok => setTimeout(ok, 250)); if (!bon()) return;
+    arret = new AbortController(); await lieux(texte, champ, arret.signal).then(l => { connus = l; }, () => { connus = []; }); montrer(); await x;
   }, 300);
 };
-export const choisir = i => { const x = T.props[i]; clearTimeout(minuterie); tourS++; if (!x) return null; T[T.champ] = {nom: x.nom, lat: x.lat, lon: x.lon}; T.props = []; T.vide = ''; return x; };
-export const fermer = () => { clearTimeout(minuterie); tourS++; T.props = []; T.vide = ''; };
+export const choisir = i => { const x = T.props[i]; clearTimeout(minuterie); tourS++; if (!x) return null; arret?.abort(); T.cherche = false; T[T.champ] = {nom: x.nom, lat: x.lat, lon: x.lon}; T.props = []; T.vide = ''; return x; };
+export const fermer = () => { clearTimeout(minuterie); arret?.abort(); tourS++; T.cherche = false; T.props = []; T.vide = ''; };
 export const inverser = () => { [T.de, T.a] = [T.a, T.de]; T.r = null; T.etat = ''; };
 export const ici = () => new Promise((ok, non) => navigator.geolocation ? navigator.geolocation.getCurrentPosition(p => ok({nom: 'Ma position', lat: +p.coords.latitude.toFixed(4), lon: +p.coords.longitude.toFixed(4)}), e => non(e.code === 1 ? 'La position est refusée pour ce site. Écrivez une adresse.' : 'Position introuvable. Écrivez une adresse.'), {timeout: 15000, maximumAge: 300000}) : non('Cet appareil ne donne pas sa position. Écrivez une adresse.'));
 

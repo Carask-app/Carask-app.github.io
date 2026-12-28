@@ -23,6 +23,7 @@
 Services interrogés pendant l'utilisation :
 
 - adresses et itinéraire de secours : [Géoplateforme](https://geoservices.ign.fr/), IGN, gratuite et sans clé ;
+- magasins, cinémas, hôtels, monuments et autres lieux : jeux [« données OSM »](https://public.opendatasoft.com/explore/?q=osm-france) d'Opendatasoft, © les contributeurs d'OpenStreetMap (ODbL), France seulement ;
 - route et gares franchies : [Valhalla](https://valhalla.openstreetmap.de/), serveur public de FOSSGIS, données © les contributeurs d'OpenStreetMap (ODbL). Au plus une demande par seconde et par appareil, seulement quand la personne calcule un trajet.
 
 ## Limites
