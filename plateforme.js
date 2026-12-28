@@ -52,12 +52,10 @@ const appel = async (chemin, corps, {jeton, methode, brut, type} = {}) => {
 /* ---------- Session ---------- */
 let ses = lire('al-ses');           /* {at, rt, exp, uid, mail} */
 let recup = null;                   /* jeton d'un lien « mot de passe oublié » */
-export const infos = {google: false, sync: '', message: '', notif: 'inconnu', le: 0, foyer: null};
+export const infos = {google: false, sync: '', message: '', notif: 'inconnu', le: 0};
 let surEtat = () => {};
 export const observer = f => { surEtat = f; };
 const etat = () => surEtat();
-/* compte dont on voit les fiches : le sien, ou celui de la personne qui partage son parc */
-const espace = () => lire('al-esp') || ses.uid;
 export const compte = () => ses && {mail: ses.mail};
 export const recuperation = () => !!recup;
 const garder = r => { ses = {at: r.access_token, rt: r.refresh_token, exp: Date.now() + r.expires_in * 1000, uid: r.user.id, mail: r.user.email}; ecrire('al-ses', ses); };
@@ -78,8 +76,7 @@ const jeton = async force => {
 const avec = async f => { try { return await f(await jeton()); } catch (e) { if (e.status !== 401) throw e; return f(await jeton(true)); } };
 /* La session s'arrête mais les fiches restent, liées à leur compte (al-uid). */
 const finSession = () => { ses = null; oter('al-ses'); etat(); };
-const viderFiches = () => { cles().forEach(oter); Object.keys(localStorage).filter(k => /^al-(ph|rc):/.test(k)).forEach(oter); globalThis.caches?.delete('photos-carask').catch(() => {}); oter('al-rev'); };
-const vider = () => { viderFiches(); ['al-uid', 'al-ses', 'al-notif', 'al-esp'].forEach(oter); ses = null; infos.foyer = null; prevenir(); };
+const vider = () => { cles().forEach(oter); Object.keys(localStorage).filter(k => /^al-(ph|rc):/.test(k)).forEach(oter); globalThis.caches?.delete('photos-carask').catch(() => {}); ['al-rev', 'al-uid', 'al-ses', 'al-notif'].forEach(oter); ses = null; prevenir(); };
 const entrer = async r => {
   const uid = lire('al-uid');
   if (uid && uid !== r.user.id) {
@@ -168,19 +165,14 @@ export const synchro = () => encours ||= (async () => {
   try {
     await seul('sync', async () => {
       for (let suite = true, tours = 0; suite && ses && tours < 200; tours++) {
-        const uid = ses.uid, connu = lire('al-esp'), sales = cles().filter(k => lire(k)?.s); let taille = 0;
+        const uid = ses.uid, sales = cles().filter(k => lire(k)?.s); let taille = 0;
         const lot = [];
         for (const k of sales) {
           const x = lire(k), [c, i] = k.slice(PRE.length).split('/'), o = {c, i, d: x.d, l: x.l};
           taille += JSON.stringify(o).length; if (lot.length && (lot.length >= 100 || taille > 800000)) break; lot.push(o);
         }
-        const r = await avec(at => appel('/rest/v1/rpc/al_sync', {p_rev: lire('al-rev') || 0, p_items: lot, ...(connu ? {p_espace: connu} : {})}, {jeton: at}));
+        const r = await avec(at => appel('/rest/v1/rpc/al_sync', {p_rev: lire('al-rev') || 0, p_items: lot}, {jeton: at}));
         if (ses?.uid !== uid) return;
-        if (r.espace && r.espace !== connu) {
-          ecrire('al-esp', r.espace);
-          /* on vient de rejoindre ou de quitter un partage : l'appareil recharge tout */
-          if (connu) { viderFiches(); prevenir(); infos.foyer = null; suite = true; continue; }
-        }
         for (const o of lot) { const k = `${PRE}${o.c}/${o.i}`, x = lire(k); if (x?.l === o.l) x.d ? ecrire(k, {...x, s: false}) : oter(k); }
         const touchees = new Set();
         for (const o of r.items) {
@@ -193,7 +185,7 @@ export const synchro = () => encours ||= (async () => {
         suite = r.suite || sales.length > lot.length;
       }
     });
-    infos.sync = 'ok'; infos.le = Date.now(); if (ses && infos.foyer === null) foyer();
+    infos.sync = 'ok'; infos.le = Date.now();
   } catch (e) { infos.sync = e.code === 'reseau' ? 'hors-ligne' : 'erreur'; }
 })().finally(() => { encours = null; etat(); if (infos.sync === 'ok' && aEnvoyer()) bientot(); });
 
@@ -205,27 +197,14 @@ export const factures = {
     if (!ses) throw echec('Connectez-vous dans « Mon compte » pour joindre une facture.');
     if (!FICHIERS.includes(type)) throw echec('Choisissez un PDF ou une photo JPEG, PNG ou WebP.');
     const id = crypto.randomUUID();
-    try { await avec(at => appel(`/storage/v1/object/factures/${espace()}/${id}`, f, {jeton: at, brut: true, type})); }
+    try { await avec(at => appel(`/storage/v1/object/factures/${ses.uid}/${id}`, f, {jeton: at, brut: true, type})); }
     catch (e) { if (e.status === 403 || e.code === 'Unauthorized') throw echec('Votre espace de factures est plein (100 Mo ou 300 fichiers). Supprimez d’anciennes factures.'); throw e; }
     return {id};
   },
-  async adresse(id) { const r = await avec(at => appel(`/storage/v1/object/sign/factures/${espace()}/${id}`, {expiresIn: 300}, {jeton: at})); return SB + '/storage/v1' + r.signedURL; },
+  async adresse(id) { const r = await avec(at => appel(`/storage/v1/object/sign/factures/${ses.uid}/${id}`, {expiresIn: 300}, {jeton: at})); return SB + '/storage/v1' + r.signedURL; },
   async contenu(id) { const r = await fetch(await this.adresse(id)); if (!r.ok) throw echec('Une facture n’a pas pu être lue.'); return r.blob(); },
-  async delete(id) { if (ses) await avec(at => appel('/storage/v1/object/factures', {prefixes: [espace() + '/' + id]}, {jeton: at, methode: 'DELETE'})); }
+  async delete(id) { if (ses) await avec(at => appel('/storage/v1/object/factures', {prefixes: [ses.uid + '/' + id]}, {jeton: at, methode: 'DELETE'})); }
 };
-
-/* ---------- Parc partagé ---------- */
-const foyerRpc = (nom, corps = {}) => avec(at => appel('/rest/v1/rpc/' + nom, corps, {jeton: at}));
-/* infos.foyer reste vide tant que la base ne connaît pas le partage */
-export const foyer = async () => { if (!ses) return; try { infos.foyer = await foyerRpc('al_foyer'); } catch (e) { if (e.status === 404) infos.foyer = false; return; } etat(); };
-export const inviter = async () => { try { return (await foyerRpc('al_foyer_inviter')).code; } catch (e) { throw e.status === 400 ? echec('Dix personnes au plus peuvent partager un parc.') : e; } };
-export const rejoindre = async code => {
-  if (aEnvoyer()) await synchro(); if (aEnvoyer()) throw echec('Vos dernières modifications ne sont pas encore envoyées. Réessayez dans un instant.');
-  const r = await foyerRpc('al_foyer_rejoindre', {p_code: code});
-  if (r.erreur) throw echec({code: 'Ce code n’est pas valable, ou il a plus de 7 jours. Demandez-en un nouveau.', soi: 'C’est votre propre code. Donnez-le à la personne que vous invitez.', membre: 'Vous partagez déjà un parc. Quittez-le d’abord.', proprio: 'D’autres personnes utilisent votre parc. Retirez-les avant d’en rejoindre un autre.'}[r.erreur] || 'Le partage n’a pas abouti.');
-  await synchro(); await foyer();
-};
-export const retirer = async id => { if (id === ses.uid && aEnvoyer()) await synchro(); await foyerRpc('al_foyer_retirer', {p_user: id}); await synchro(); await foyer(); };
 
 /* ---------- Notifications ---------- */
 const NP = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
