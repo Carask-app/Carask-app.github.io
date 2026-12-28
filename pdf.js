@@ -50,12 +50,12 @@ export class Pdf {
 /* ---------- Dossier de revente ----------
    d : {titre, sousTitre, image, credit, faits: [[nom, valeur]], etat: [[nom, valeur]], releves: [{date, km}], entretiens: [{date, km, titre, par, prix, lignes: []}], total, le} */
 export const dossier = d => {
-  const p = new Pdf(), M = 42, D = L - M, gris = '#5d6b78', bleu = '#1d6fb8'; let y;
+  const p = new Pdf(), M = 42, D = L - M, gris = '#5d6b78', bleu = '#1b45e0'; let y;
   const place = h => { if (y + h > H - 54) { p.page(); y = 54; } };
   const titre = s => { place(60); y += 14; p.texte(M, y + 12, s, {t: 15, g: true}); y += 28; };
-  p.boite(0, 0, L, 226, '#0f1720');
+  p.boite(0, 0, L, 226, '#0d1420');
   if (d.image) p.image(d.image, L - 300, 0, 300, 226);
-  p.texte(M, 44, 'CARNET D’ENTRETIEN', {t: 9, g: true, c: '#8cc8ff'});
+  p.texte(M, 44, 'CARNET D’ENTRETIEN', {t: 9, g: true, c: '#a9bdff'});
   y = 84; for (const l of couper(d.titre, d.image ? 235 : 500, 27, true).slice(0, 4)) { p.texte(M, y, l, {t: 27, g: true, c: '#ffffff'}); y += 30; }
   for (const l of couper(d.sousTitre, d.image ? 235 : 500, 11).slice(0, 3)) { p.texte(M, y, l, {t: 11, c: '#c8d3dd'}); y += 16; }
   y = 250;
