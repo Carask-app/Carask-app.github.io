@@ -105,10 +105,8 @@ nav a:hover{color:var(--tx)}nav a[aria-current]{color:var(--tint);font-weight:70
 .plaque{display:inline-flex;max-width:100%;border-radius:6px;overflow:hidden;background:#fff;color:#111;font-weight:750;font-size:15px;line-height:27px;letter-spacing:.02em;white-space:nowrap}
 .plaque::before,.plaque::after{content:"";width:8px;background:#1b45e0;flex:none}
 .plaque span{padding:0 9px;overflow:hidden;text-overflow:ellipsis}
-.vplus{width:158px;border:2px dashed var(--bord);border-radius:28px;background:none;color:var(--ac);font-weight:650;display:grid;place-content:center;justify-items:center;gap:10px;padding:14px}
-.vplus:hover{background:var(--sf)}
 .btn.ajout{min-height:44px;padding:8px 16px 8px 12px;gap:6px;flex:none;border-radius:22px}
-.gestes{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.gestes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .gestes .btn:first-child{grid-column:1/-1;min-height:58px;font-size:17px;border-radius:20px}
 .gestes .btn.alt{flex-direction:column;gap:7px;padding:13px 2px 11px;border-radius:20px;background:var(--sf);box-shadow:var(--omb);font-size:clamp(11.500px,3.300vw,14px);font-weight:600}
 .gestes .btn.alt .ic{color:var(--ac)}.gestes .btn.alt:hover{background:var(--sf2)}
@@ -331,15 +329,6 @@ legend{font-size:21px;padding:0;margin-bottom:12px}
 .an summary{list-style:none;cursor:pointer;min-height:40px}.an summary::-webkit-details-marker{display:none}
 .an dl{padding:4px 0 12px 56px}.pile{display:flex;gap:2px}.pile i{height:12px;min-width:3px}.pile i:last-child{border-radius:0 4px 4px 0}
 .type{display:grid;grid-template-columns:1fr auto;gap:5px 12px}.type .pile{grid-column:1/-1}
-
-/* Frise */
-.frise{list-style:none;margin:0;padding:0;position:relative}.frise::before{content:"";position:absolute;left:21px;top:12px;bottom:26px;width:2px;background:var(--sf3)}
-.frise li{position:relative;display:flex;gap:14px;align-items:flex-start;padding-bottom:16px}
-.frise .fa{font-size:22px;font-weight:800;font-stretch:112%;padding:6px 0 14px 58px;letter-spacing:-.02em}.frise .fa::before{content:"";position:absolute;left:16px;top:15px;width:12px;height:12px;border-radius:50%;background:var(--tx)}
-.pt{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;box-shadow:0 0 0 5px var(--bg)}
-.pt.jalon{background:var(--ac);color:var(--act)}
-.frise li>button,.frise li>div{flex:1;border:0;background:none;padding:0;text-align:left;display:grid;gap:1px}.frise time{font-size:14px;font-weight:600;color:var(--mu)}.frise b{font-size:17px;line-height:1.25;overflow-wrap:anywhere}
-.frise .etape b{font-size:20px;font-weight:760;color:var(--tint)}.frise .gros>button{background:var(--sf);box-shadow:var(--omb);border-radius:18px;padding:12px 14px}.frise button:hover b{color:var(--ac)}
 
 /* Stations */
 .prix-l{flex:none;width:76px;min-height:58px;display:grid;place-content:center;justify-items:center;border-radius:16px;background:var(--aut);color:var(--tx);font-size:21px;font-weight:780;line-height:1.1}.prix-l small{font-size:12px;font-weight:600}.prix-l.mieux{background:var(--ct);color:var(--ct-t)}

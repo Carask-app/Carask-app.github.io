@@ -72,11 +72,21 @@ export const photo = v => {
 };
 export const petite = u => u.replace('/1280px-', '/500px-');
 
-/* ---------- Photo de la personne : réduite avant l'envoi ---------- */
+/* ---------- Photos réduites avant l'envoi ---------- */
+const enJpeg = async (im, cote, qualite) => {
+  const k = Math.min(1, cote / Math.max(im.width, im.height)), c = document.createElement('canvas'), g = c.getContext('2d');
+  c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); im.close();
+  return new Promise(ok => c.toBlob(ok, 'image/jpeg', qualite));
+};
+/* photo d'une facture : assez grande pour rester lisible, bien plus légère. Un PDF ou une petite image part tel quel. */
+export const alleger = async f => {
+  if (!f.type.startsWith('image/') || f.size < 4e5) return f;
+  try { const b = await enJpeg(await createImageBitmap(f, {imageOrientation: 'from-image'}), 2200, .8); return b && b.size < f.size * .9 ? new File([b], f.name.replace(/\.\w+$/, '') + '.jpg', {type: 'image/jpeg'}) : f; }
+  catch { return f; }
+};
+/* photo du véhicule */
 export const envoyer = async fichier => {
   let im; try { im = await createImageBitmap(fichier, {imageOrientation: 'from-image'}); } catch { throw {texte: 'Cette image ne peut pas être lue. Essayez une photo JPEG ou PNG.'}; }
-  const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas');
-  c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-  const b = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .85));
+  const b = await enJpeg(im, 1600, .85);
   return (await factures.upload(new File([b], 'photo.jpg', {type: 'image/jpeg'}))).id;
 };

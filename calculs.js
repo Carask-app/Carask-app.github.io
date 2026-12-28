@@ -186,13 +186,3 @@ export const alertesAFaire = () => {
   }
   return {poser: [...voulu].filter(x => x[1]), oter: D.alertes.filter(a => !voulu.has(a.id)).map(a => a.id)};
 };
-
-/* ---------- Grandes étapes d'un véhicule ---------- */
-export const etapes = v => {
-  const l = [], pas = v.forme === 'moto' ? 10000 : 50000, r = relevesDe(v.id).filter(x => x.date).reverse(), c = v.dateCirc || v.dateFab;
-  if (c) l.push({date: c, titre: v.dateCirc ? 'Première immatriculation' : 'Fabrication', genre: 'debut'});
-  if (v.dateAchat) l.push({date: v.dateAchat, titre: 'Achat', genre: 'achat'});
-  for (let i = 1; i < r.length; i++) { const a = r[i - 1], b = r[i]; if (b.km <= a.km) continue;
-    for (let k = (Math.floor(a.km / pas) + 1) * pas; k <= b.km; k += pas) l.push({date: ajoute(a.date, {jours: Math.round(ecart(a.date, b.date) * (k - a.km) / (b.km - a.km))}), titre: k.toLocaleString('fr-FR') + ' km', genre: 'km', env: k !== b.km}); }
-  return l;
-};

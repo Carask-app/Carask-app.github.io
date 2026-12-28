@@ -45,7 +45,7 @@ const appel = async (chemin, corps, {jeton, methode, brut, type} = {}) => {
   const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null; } catch {}
   if (r.ok) return j;
   const code = j?.error_code || j?.code || j?.error || '';
-  const dit = {invalid_credentials: 'Adresse ou mot de passe incorrect.', user_already_exists: 'Un compte existe déjà avec cette adresse.', email_not_confirmed: 'Ouvrez d’abord le lien reçu par e-mail.', weak_password: 'Choisissez un mot de passe plus long ou moins courant.', same_password: 'C’est déjà votre mot de passe.', email_address_invalid: 'Cette adresse e-mail n’est pas acceptée.', email_address_not_authorized: 'L’envoi d’e-mails vers cette adresse n’est pas encore possible.', signup_disabled: 'La création de compte est fermée.'}[code];
+  const dit = {invalid_credentials: 'Adresse ou mot de passe incorrect.', user_already_exists: 'Un compte existe déjà avec cette adresse.', email_not_confirmed: 'Ouvrez d’abord le lien reçu par e-mail.', weak_password: 'Choisissez un mot de passe plus long ou moins courant.', same_password: 'C’est déjà votre mot de passe.', email_address_invalid: 'Cette adresse e-mail n’est pas acceptée.', email_address_not_authorized: 'L’envoi d’e-mails vers cette adresse n’est pas encore possible.', signup_disabled: 'La création de compte est fermée.', captcha_failed: 'Le contrôle anti-robot n’a pas abouti. Vérifiez la connexion et réessayez.'}[code];
   throw Object.assign(echec(dit || (r.status === 429 ? 'Trop d’essais. Attendez quelques minutes.' : r.status === 413 ? 'Ce fichier est trop volumineux.' : 'Le service ne répond pas correctement. Réessayez plus tard.')), {status: r.status, code});
 };
 
@@ -89,9 +89,11 @@ const entrer = async r => {
 };
 const ici = () => location.origin + location.pathname;
 const memeMail = m => m.trim();
-export const connexion = async (mail, mdp) => entrer(await appel('/auth/v1/token?grant_type=password', {email: memeMail(mail), password: mdp}));
-export const inscription = async (mail, mdp) => {
-  const r = await appel('/auth/v1/signup?redirect_to=' + encodeURIComponent(ici()), {email: memeMail(mail), password: mdp});
+/* réponse du contrôle anti-robot, vérifiée par Supabase */
+const preuve = robot => robot ? {gotrue_meta_security: {captcha_token: robot}} : {};
+export const connexion = async (mail, mdp, robot) => entrer(await appel('/auth/v1/token?grant_type=password', {email: memeMail(mail), password: mdp, ...preuve(robot)}));
+export const inscription = async (mail, mdp, robot) => {
+  const r = await appel('/auth/v1/signup?redirect_to=' + encodeURIComponent(ici()), {email: memeMail(mail), password: mdp, ...preuve(robot)});
   if (!r?.access_token) { infos.message = 'Si cette adresse n’a pas encore de compte, un e-mail vient de partir. Ouvrez son lien, puis connectez-vous ici.'; return etat(); }
   await entrer(r);
 };

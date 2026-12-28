@@ -62,6 +62,8 @@ begin
       where excluded.le >= t.le;
   end loop;
   if (select count(*) from public.al_items where user_id = moi) > 20000 then raise exception 'plein'; end if;
+  -- 20 Mo de fiches par compte : la base gratuite est commune à tous.
+  if jsonb_array_length(p_items) > 0 and (select sum(pg_column_size(data)) from public.al_items where user_id = moi) > 20971520 then raise exception 'plein'; end if;
   select coalesce(jsonb_agg(jsonb_build_object('c', col, 'i', id, 'd', data, 'l', le) order by rev), '[]'), max(rev)
     into recus, dernier
     from (select * from public.al_items where user_id = moi and rev > p_rev order by rev limit maxi) s;
@@ -72,6 +74,8 @@ create or replace function public.al_notif_abonner(p_endpoint text, p_p256dh tex
 language plpgsql security definer set search_path = '' as $$
 begin
   if auth.uid() is null then raise exception 'session'; end if;
+  -- Seulement les services de notification des navigateurs : le serveur n'écrit à aucune autre adresse.
+  if p_endpoint !~ '^https://(fcm\.googleapis\.com|([a-z0-9-]+\.)*push\.services\.mozilla\.com|([a-z0-9-]+\.)*push\.apple\.com|([a-z0-9-]+\.)*notify\.windows\.com)/' then raise exception 'appareil'; end if;
   insert into public.al_appareils (endpoint, user_id, p256dh, auth) values (p_endpoint, auth.uid(), p_p256dh, p_auth)
     on conflict (endpoint) do update set user_id = excluded.user_id, p256dh = excluded.p256dh, auth = excluded.auth, vu = now();
   delete from public.al_appareils where endpoint in
@@ -90,18 +94,26 @@ begin
   delete from auth.users where id = auth.uid();
 end $$;
 
+-- Au plus 10 alertes par compte et 200 en tout à chaque passage : un compte ne peut pas retarder les autres.
 -- Alertes à envoyer maintenant. Chaque alerte n'est rendue qu'une fois ; sans appareil inscrit, elle attend jusqu'à deux jours.
 create or replace function public.al_alertes_a_envoyer() returns table (
   user_id uuid, id text, quand timestamptz, titre text, vehicule text, prevu text, appareils jsonb)
 language sql security definer set search_path = '' as $$
-  with dues as (
-    select i.user_id, i.id, (i.data->>'quand')::timestamptz as quand, i.data
+  with valides as materialized (
+    select i.user_id, i.id, i.data, i.data->>'quand' as q
     from public.al_items i
     where i.col = 'planifies' and i.data is not null and i.data->>'fait' is distinct from 'true'
       and i.data->>'quand' ~ '^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$'
+      and pg_input_is_valid(i.data->>'quand', 'timestamptz')
       and i.data->>'quand' <= to_char(now() at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS"Z"')
       and i.data->>'quand' > to_char((now() - interval '2 days') at time zone 'utc', 'YYYY-MM-DD"T"HH24:MI:SS"Z"')
       and exists (select 1 from public.al_appareils a where a.user_id = i.user_id)
+  ), restantes as (
+    select v.user_id, v.id, v.q::timestamptz as quand, v.data, row_number() over (partition by v.user_id order by v.q) as n
+    from valides v
+    where not exists (select 1 from public.al_envois x where x.user_id = v.user_id and x.id = v.id and x.quand = case when pg_input_is_valid(v.q, 'timestamptz') then v.q::timestamptz end)
+  ), dues as (
+    select user_id, id, quand, data from restantes where n <= 10 order by n, quand limit 200
   ), pris as (
     insert into public.al_envois (user_id, id, quand) select d.user_id, d.id, d.quand from dues d
     on conflict do nothing returning al_envois.user_id, al_envois.id, al_envois.quand

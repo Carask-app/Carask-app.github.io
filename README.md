@@ -13,6 +13,7 @@ Suivi des entretiens du parc automobile familial : véhicules, entretiens, pièc
 - `enseignes/` : enseigne de chaque station par numéro officiel, d'après OpenStreetMap (ODbL, voir `enseignes/LICENCE.md`).
 - `tutoriels.js` : liens vers des recherches de vidéos et les guides d'Autodoc Club. Rien n'est chargé dans l'appli.
 - `pieces.js` : pièces courantes par famille, selon le type et l'énergie du véhicule et liens pour trouver une référence. Les références affichées sont seulement celles notées par la personne.
+- `robots.js` : contrôle anti-robot de Cloudflare (Turnstile) à la connexion et à l'inscription, chargé seulement sur cette page et seulement si `TURNSTILE_CLE` est remplie dans `config.js`.
 - `config.js` : adresse et clé **publique** Supabase, clé publique des notifications.
 - `supabase/schema.sql` : tables, fonctions et droits. `supabase/functions/alertes` : envoi des alertes.
 
@@ -30,3 +31,6 @@ Suivi des entretiens du parc automobile familial : véhicules, entretiens, pièc
 ## Fiches
 - `releves` : un relevé avec `qte` est un plein ou une recharge.
 - `planifies` : `ech` marque une échéance (assurance, crédit), `auto` une alerte cachée créée par l'appli pour un rappel ou un contrôle technique. Le serveur envoie toutes celles dont l'heure `quand` est venue.
+
+## Droits
+© 2026 Lob. Tous droits réservés : voir [LICENSE.md](LICENSE.md). Le code est visible, il n'est pas libre à réutiliser.
