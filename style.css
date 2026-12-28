@@ -254,6 +254,9 @@ legend{font-weight:800;font-size:21px;letter-spacing:-.01em;padding:0;margin-bot
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @supports(padding:env(safe-area-inset-top)){header{padding-top:env(safe-area-inset-top)}.fh .bt{margin-top:env(safe-area-inset-top)}dialog form{padding-top:max(24px,env(safe-area-inset-top))}.pied{padding-bottom:max(12px,env(safe-area-inset-bottom))}@media(max-width:899px){nav{padding-bottom:env(safe-area-inset-bottom)}}}
 
+/* Rappels constructeur */
+.tuile.alerte{background:#4a331f;color:var(--or)}.court{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}[open]>summary .court{display:none}.intro-s{margin-bottom:12px}
+
 /* Partage */
 .invite{display:grid;gap:12px;padding-top:14px;border-top:1px solid var(--ln)}.codeinv{font-size:26px;letter-spacing:.06em}.lien.bad{color:var(--no)}
 

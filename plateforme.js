@@ -78,7 +78,7 @@ const jeton = async force => {
 const avec = async f => { try { return await f(await jeton()); } catch (e) { if (e.status !== 401) throw e; return f(await jeton(true)); } };
 /* La session s'arrête mais les fiches restent, liées à leur compte (al-uid). */
 const finSession = () => { ses = null; oter('al-ses'); etat(); };
-const viderFiches = () => { cles().forEach(oter); Object.keys(localStorage).filter(k => k.startsWith('al-ph:')).forEach(oter); globalThis.caches?.delete('photos-carask').catch(() => {}); oter('al-rev'); };
+const viderFiches = () => { cles().forEach(oter); Object.keys(localStorage).filter(k => /^al-(ph|rc):/.test(k)).forEach(oter); globalThis.caches?.delete('photos-carask').catch(() => {}); oter('al-rev'); };
 const vider = () => { viderFiches(); ['al-uid', 'al-ses', 'al-notif', 'al-esp'].forEach(oter); ses = null; infos.foyer = null; prevenir(); };
 const entrer = async r => {
   const uid = lire('al-uid');

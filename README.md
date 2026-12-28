@@ -5,6 +5,7 @@ Suivi des entretiens du parc automobile familial : véhicules, entretiens, pièc
 - `index.html`, `style.css`, `app.js` : écrans. `plateforme.js` : données locales, compte, synchronisation, factures, notifications. Aucune étape de construction.
 - `calculs.js` : contrôle technique, rappels, jauges, dépenses, consommation et alertes, sans affichage. `pdf.js` : dossier de revente.
 - `facture.js` et `lecture/` : lecture d'une facture sur l'appareil (Tesseract et pdf.js, chargés à la demande, licences dans `lecture/LICENCES.md`).
+- `campagnes.js` : rappels de sécurité, d'après Safety Gate (Commission européenne, CC0) servi par Opendatasoft. Seuls la marque et le modèle sont envoyés.
 - `config.js` : adresse et clé **publique** Supabase, clé publique des notifications.
 - `supabase/schema.sql` : tables, fonctions et droits. `supabase/functions/alertes` : envoi des alertes.
 

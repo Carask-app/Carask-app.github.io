@@ -5,6 +5,7 @@ import {scene as dessin} from './dessin.js';
 import {D, REVISION, CT, ELEMENTS, jour, versDate, plat, ajoute, ecart, parId, recents, cout, relevesDe, kmDe, controle, rappels, jauges, elementsDe, intervalle, devine, faits, plein, frais, conso, coutKm, suivante, renouveler, instant, alertesAFaire, etapes} from './calculs.js';
 import {dossier, jpeg} from './pdf.js';
 import {lireFichier, analyser} from './facture.js';
+import * as Camp from './campagnes.js';
 
 /* ---------- Outils ---------- */
 const $ = id => document.getElementById(id);
@@ -38,7 +39,7 @@ const I = {
   plus: '<path d="M12 5v14M5 12h14"/>', suite: '<path d="m9 5 7 7-7 7"/>', retour: '<path d="M15 5 8 12l7 7"/>', ok: '<path d="m5 12.500 4.500 4.500L19 7.500"/>', crayon: '<path d="M4 20l1-4.500L16 4.500l3.500 3.500L8.500 19z"/>',
   photo: '<path d="M4 8h3.500L9 5.500h6L16.500 8H20v11H4z"/><circle cx="12" cy="13" r="3.500"/>', cle: '<path d="M14.500 6.500a4 4 0 0 0-5 5L4 17l3 3 5.500-5.500a4 4 0 0 0 5-5L15 12l-3-3z"/>', goutte: '<path d="M12 3.500c3.500 4.500 6 7 6 10.500a6 6 0 0 1-12 0c0-3.500 2.500-6 6-10.500z"/><path d="M9.500 14.500a2.500 2.500 0 0 0 2.500 2.500"/>',
   bouclier: '<path d="M12 3.500 19 6v5.500c0 4.500-3 7.500-7 9-4-1.500-7-4.500-7-9V6z"/><path d="m9 12 2.200 2.200L15 10"/>', eclat: '<path d="M11 4c.8 4.500 2 5.700 6.500 6.500C13 11.300 11.800 12.500 11 17c-.8-4.500-2-5.700-6.500-6.500C9 9.700 10.200 8.500 11 4zM18 15c.4 2 1 2.600 3 3-2 .4-2.600 1-3 3-.4-2-1-2.600-3-3 2-.4 2.600-1 3-3z"/>',
-  points: '<path d="M6 12h.01M12 12h.01M18 12h.01"/>', piece: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>', compteur: '<path d="M4.500 18a9 9 0 1 1 15 0"/><path d="m12 14 4-5"/>', pompe: '<path d="M5 20V6a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v14M3.500 20h12M5 11h9M14 9l3.500 2.500V17a1.500 1.500 0 0 0 3 0V9L17 6"/>', eclair: '<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>', euro: '<path d="M18 6.500A7 7 0 1 0 18 17.500M4 10.500h9M4 13.500h8"/>', pneu: '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="3.500"/><path d="M12 3.500v5M12 15.500v5M3.500 12h5M15.500 12h5"/>', frein: '<circle cx="12" cy="12" r="5"/><path d="M5 5.500a9.500 9.500 0 0 0 0 13M19 5.500a9.500 9.500 0 0 1 0 13M12 9.500v3M12 15h.01"/>', dossier: '<path d="M6 3.500h8l4.500 4.500v12.500H6zM14 3.500V8h4.500M9 12.500h6M9 16h6"/>', drapeau: '<path d="M6 21V4h11l-2 4 2 4H6"/>', clef: '<circle cx="8" cy="15" r="4"/><path d="m11 12 8.500-8.500M16 7l3 3"/>', reglage: '<path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/>',
+  points: '<path d="M6 12h.01M12 12h.01M18 12h.01"/>', piece: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>', compteur: '<path d="M4.500 18a9 9 0 1 1 15 0"/><path d="m12 14 4-5"/>', alerte: '<path d="M12 4 2.800 19.500h18.400z"/><path d="M12 10v4M12 17h.01"/>', pompe: '<path d="M5 20V6a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v14M3.500 20h12M5 11h9M14 9l3.500 2.500V17a1.500 1.500 0 0 0 3 0V9L17 6"/>', eclair: '<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>', euro: '<path d="M18 6.500A7 7 0 1 0 18 17.500M4 10.500h9M4 13.500h8"/>', pneu: '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="3.500"/><path d="M12 3.500v5M12 15.500v5M3.500 12h5M15.500 12h5"/>', frein: '<circle cx="12" cy="12" r="5"/><path d="M5 5.500a9.500 9.500 0 0 0 0 13M19 5.500a9.500 9.500 0 0 1 0 13M12 9.500v3M12 15h.01"/>', dossier: '<path d="M6 3.500h8l4.500 4.500v12.500H6zM14 3.500V8h4.500M9 12.500h6M9 16h6"/>', drapeau: '<path d="M6 21V4h11l-2 4 2 4H6"/>', clef: '<circle cx="8" cy="15" r="4"/><path d="m11 12 8.500-8.500M16 7l3 3"/>', reglage: '<path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/>',
   agenda: '<rect x="3.500" y="5" width="17" height="15" rx="3"/><path d="M3.500 10h17M8 3v4M16 3v4"/>'
 };
 const GENRE = {[REVISION]: ['goutte', 'rev'], Entretien: ['goutte', 'rev'], 'Réparation': ['cle', 'rep'], 'Contrôle technique': ['bouclier', 'ct'], 'Nettoyage véhicule': ['eclat', 'net'], ...Object.fromEntries(ECHEANCES.map(t => [t, ['euro', 'ech']]))};
@@ -129,6 +130,18 @@ const frise = v => {
     return `${t}<li class="${e ? (c >= 500 ? 'gros' : '') : 'etape'}"><span class="pt ${cl}">${ic(I[p], 20)}</span>${e ? `<button data-do="voirligne" data-id="${esc(e.id)}">` : '<div>'}<time>${d}</time><b>${esc(e ? e.titre : x.titre)}</b>${e ? `<span class="sous">${[fkm(e.km), c && feur(c)].filter(Boolean).join('\u00a0· ')}</span>` : ''}${e ? '</button>' : '</div>'}</li>`; }).join('')}</ol>`;
 };
 
+/* ---------- Rappels constructeur ---------- */
+const blocCampagnes = v => {
+  if (v.archive) return '';
+  const c = Camp.campagnes(v), n = c.liste.length, tete = tt2('Rappels constructeur', n && c.fiable ? `<span class="dim">${n} à vérifier</span>` : '');
+  if (c.attente || c.echec) return `<section>${tete}<p class="dim">${c.echec ? 'La base officielle ne répond pas pour l’instant.' : 'Recherche dans la base officielle…'}</p></section>`;
+  if (c.manque || !c.fiable) return `<section>${tete}${vide(c.manque ? 'Remplissez la marque et le modèle pour chercher les rappels de sécurité.' : 'Ajoutez la date de fabrication ou de 1re immatriculation pour savoir quels rappels de sécurité peuvent concerner ce véhicule.', `<button class="btn alt" data-do="vehicule" data-id="${esc(v.id)}">Compléter la fiche</button>`)}</section>`;
+  if (!n) return `<section>${tete}<div class="carte"><p>Aucun rappel ${c.traitees ? 'restant ' : ''}trouvé pour ce modèle et cette date dans la base européenne.</p></div></section>`;
+  const l = F.campagnes ? c.liste : c.liste.slice(0, 3);
+  return `<section>${tete}<p class="dim intro-s">Ils peuvent concerner votre véhicule, sans certitude. Un concessionnaire ${esc(v.marque)} vérifie avec le numéro de série, et la réparation d’un rappel est en principe gratuite.</p><div class="liste">${l.map(x => `<details class="ligne" data-id="c-${esc(x.n)}" ${ouverts.has('c-' + x.n) ? 'open' : ''}><summary><span class="tuile alerte">${ic(I.alerte, 28)}</span><span class="mi"><time>${fdate(x.d)}</time><b>${esc(x.nom)}</b><span class="sous court">${esc(x.t)}</span></span></summary><div class="plus"><p>${esc(x.t)}</p><p class="dim">${[x.p ? `Fabriqués ${x.p[0] ? `du ${new Date(x.p[0]).toLocaleDateString('fr-FR')} au` : 'avant le'} ${new Date(x.p[1]).toLocaleDateString('fr-FR')}` : 'Dates de fabrication non précisées', x.code && `code du rappel : ${esc(x.code)}`].filter(Boolean).join('\u00a0· ')}</p>${x.u ? `<a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer">Voir l’alerte officielle ${esc(x.n)}</a>` : ''}<div class="actions"><button class="btn alt" data-do="campagne" data-id="${esc(v.id)}" data-n="${esc(x.n)}" data-r="fait">Déjà réparé</button><button class="btn alt" data-do="campagne" data-id="${esc(v.id)}" data-n="${esc(x.n)}" data-r="non">Pas concerné</button></div></div></details>`).join('')}</div>${n > 3 && !F.campagnes ? `<button class="lien" data-do="toutescampagnes">Voir les ${n} rappels</button>` : ''}<p class="credit">Source : Safety Gate, Commission européenne. Textes traduits automatiquement.</p></section>`;
+};
+const bandeauCampagnes = l => { const x = l.map(v => ({v, c: Camp.campagnes(v)})).filter(({c}) => c.fiable && c.liste.length); return x.length ? `<div class="liste">${x.map(({v, c}) => `<a class="row" href="#v-${esc(v.id)}" data-vers="campagnes"><span class="tuile alerte">${ic(I.alerte, 28)}</span><div class="mi"><b>${pl(c.liste.length, 'rappel')} constructeur à vérifier</b><span class="sous">${esc(nomV(v))}</span></div>${ic(I.suite)}</a>`).join('')}</div>` : ''; };
+
 /* ---------- Partage en famille ---------- */
 const lienInvite = c => `${location.origin}${location.pathname}#rejoindre-${c}`;
 const blocFoyer = () => {
@@ -141,7 +154,7 @@ const blocFoyer = () => {
 };
 
 /* ---------- Pages ---------- */
-const F = {q: '', v: '', type: '', par: '', qp: '', vp: '', vd: '', vue: 'liste', pleins: false, code: '', invite: ''};
+const F = {q: '', v: '', type: '', par: '', qp: '', vp: '', vd: '', vue: 'liste', pleins: false, code: '', invite: '', campagnes: false};
 const chips = (cle, l) => `<div class="rail chips" id="chips"><button class="chip${F[cle] ? '' : ' on'}" data-do="filtre" data-c="${cle}" data-id="">Tous</button>${l.map(v => `<button class="chip${F[cle] === v.id ? ' on' : ''}" data-do="filtre" data-c="${cle}" data-id="${esc(v.id)}">${image(v, true)}${esc(nomV(v))}</button>`).join('')}</div>`;
 const trouve = (q, ...champs) => { const t = plat(champs.join(' ')); return plat(q).split(/\s+/).every(m => t.includes(m)); };
 const filtres = () => recents(D.entretiens).filter(e => (!F.v || e.vehiculeId === F.v) && (!F.type || e.type === F.type) && (!F.par || (F.par === 'moi' ? e.par !== 'garage' : F.par === 'garage' ? e.par === 'garage' : e.garageId === F.par)) && trouve(F.q, e.titre, e.notes, e.type, auteur(e), nomV(parId('vehicules', e.vehiculeId)), ...(e.pieces || []).flatMap(p => [p.nom, p.ref])));
@@ -168,6 +181,7 @@ const pages = {
     if (!D.vehicules.length) return `<section class="accueil"><span class="im">${dessin({forme: 'citadine', couleur: '#2f6fb0'})}</span><div class="wrap"><h2>Tout l’entretien de vos voitures, au même endroit</h2><p>Kilométrage, révisions, pièces et factures : ajoutez un premier véhicule pour ouvrir son carnet.</p><button class="btn large" data-do="vehicule">Ajouter un véhicule</button>${P.enLigne && !P.compte() ? '<a class="btn alt large" href="#compte">J’ai déjà un compte</a>' : ''}</div></section>`;
     return `<div class="wrap page"><div class="rail gar" id="gar">${act.map(carteV).join('')}<button class="vplus" data-do="vehicule">${ic(I.plus, 30)}<span>Ajouter un véhicule</span></button></div>
     ${act.length ? `<div class="gestes"><button class="btn" data-do="entretien">${ic(I.cle)}Ajouter un entretien</button><button class="btn alt" data-do="km">${ic(I.compteur)}Kilométrage</button><button class="btn alt" data-do="plein">${ic(I.pompe)}Plein</button><button class="btn alt" data-do="plan">${ic(I.agenda)}Planifier</button><button class="btn alt" data-do="ech">${ic(I.euro)}Échéance</button></div>` : ''}
+    ${bandeauCampagnes(act)}
     ${r.length ? `<section>${tt2('À prévoir', '<a class="lien" href="#planning">Tout voir</a>')}<div class="rail" id="prevoir">${r.map(x => { const v = parId('vehicules', x.e.vehiculeId); return `<div class="gde"><a class="vue" href="#v-${esc(v.id)}" aria-label="${esc(nomV(v))}">${image(v, true)}<span class="when${x.etat ? '' : ' tard'}">${delai(x)}</span></a><div><div><b>${esc(x.e.titre)}</b><span class="sous">${esc([nomV(v), fdate(x.e.prochainDate) || fkm(x.e.prochainKm)].join('\u00a0· '))}</span></div>${cocher(x.e)}</div></div>`; }).join('')}</div></section>` : ''}
     <section>${tt2('Derniers entretiens', D.entretiens.length > 5 ? '<a class="lien" href="#entretiens">Tout voir</a>' : '')}${der.length ? lignes(der, true) : vide('Le carnet est encore vide. Notez une vidange, des pneus ou un contrôle technique pour commencer l’historique.')}</section>
     ${frais().length || D.entretiens.length ? `<section>${tt2('En chiffres', frais().length ? '<a class="lien" href="#depenses">Dépenses</a>' : '')}${nums([['dépensés en ' + annee(), feur(somme(frais().filter(f => (f.date || '').startsWith(annee()))))], ['depuis le début', feur(somme(frais()))], [D.entretiens.length > 1 ? 'interventions' : 'intervention', D.entretiens.length], ['faites par vous-même', D.entretiens.filter(e => e.par !== 'garage').length]])}</section>` : ''}
@@ -185,7 +199,7 @@ const pages = {
     ${v.archive ? '' : `<section>${tt2('État', `<button class="lien" data-do="reglages" data-id="${esc(id)}">Régler</button>`)}<div class="jauges">${jauges(v).map(j => jauge(j, v)).join('')}</div></section>`}
     ${r.length ? `<section>${tt2('À prévoir')}${blocRappels(r)}</section>` : ''}
     <section>${tt2('Carnet d’entretien', l.length ? `<span class="dim">${pl(l.length, 'intervention')}</span>` : '')}${l.length ? `<div class="choix bascule" role="group" aria-label="Affichage du carnet"><button data-do="vue" data-id="liste" aria-pressed="${F.vue === 'liste'}">Liste</button><button data-do="vue" data-id="frise" aria-pressed="${F.vue === 'frise'}">Frise</button></div>${F.vue === 'frise' ? frise(v) : lignes(l)}` : vide('Rien dans le carnet pour l’instant.')}</section></div>
-    <div>${blocEch(v)}${blocConso(v)}${dep ? `<section class="pile-s">${tt2('Dépenses')}${dep}</section>` : ''}${courbe(id) ? `<section>${tt2('Kilométrage')}${courbe(id)}</section>` : ''}
+    <div><div id="campagnes">${blocCampagnes(v)}</div>${blocEch(v)}${blocConso(v)}${dep ? `<section class="pile-s">${tt2('Dépenses')}${dep}</section>` : ''}${courbe(id) ? `<section>${tt2('Kilométrage')}${courbe(id)}</section>` : ''}
     ${fiche.length || v.notes ? `<section>${tt2('Fiche')}<div class="carte">${fiche.length ? `<dl>${fiche.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>` : ''}${v.notes ? `<p class="note">${esc(v.notes)}</p>` : ''}</div></section>` : ''}
     ${rel.length ? `<section>${tt2('Relevés de kilométrage')}<div class="carte">${rel.map(r => `<button class="rel" data-do="releve" data-id="${esc(r.id)}" aria-label="Modifier le relevé du ${fdate(r.date)}"><span>${fdate(r.date)}</span><b>${fkm(r.km)}</b>${ic(I.suite, 18)}</button>`).join('')}</div></section>` : ''}
     ${p?.p ? `<p class="credit">Photo du modèle : ${esc(p.a || 'auteur inconnu')}${p.l ? ', ' + esc(p.l) : ''}, <a href="${esc(p.p)}" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a></p>` : ''}</div></div></div>`;
@@ -227,10 +241,11 @@ const rendre = (haut) => {
   $('plus').hidden = !PLUS[p]; if (PLUS[p]) { $('plus').dataset.do = PLUS[p][0]; $('plus').setAttribute('aria-label', PLUS[p][1]); }
   if (!haut && $('liste') && document.activeElement?.dataset.f && $('vue').contains(document.activeElement)) { $('liste').innerHTML = listes[p](); return; }
   $('vue').innerHTML = pages[p](id);
+  if (haut) F.campagnes = F.pleins = false;
   if (haut && p === 'compte') P.foyer();
   if (haut) scrollTo(0, 0); else RAILS.forEach((r, i) => { if ($(r)) $(r).scrollLeft = gauche[i]; });
 };
-let attente; Ph.observer(() => { clearTimeout(attente); attente = setTimeout(() => { if (route()[0] !== 'compte') rendre(); }, 60); });
+let attente; const plusTard = () => { clearTimeout(attente); attente = setTimeout(() => { if (route()[0] !== 'compte') rendre(); }, 60); }; Ph.observer(plusTard); Camp.observer(plusTard);
 
 /* ---------- Formulaires ---------- */
 let S = null; /* formulaire ouvert : {genre, id, pieces, factures, retirees, rappelDe} ; fichiers à part */
@@ -514,6 +529,8 @@ const actions = {
   dossier: d => ouvrir('dossier', parId('vehicules', d.id)),
   pdfgarder: () => telecharger(S.fichier.name, S.fichier),
   pdfpartager: () => navigator.share({files: [S.fichier], title: S.fichier.name}).catch(e => { if (e.name !== 'AbortError') toast('Le partage n’a pas abouti. Téléchargez plutôt le PDF.'); }),
+  campagne: async d => { try { await db.update('vehicules/' + d.id, {campagnes: {...parId('vehicules', d.id).campagnes, [d.n]: d.r}}); toast(d.r === 'fait' ? 'Noté comme réparé.' : 'Rappel écarté.'); } catch (e) { toast(messageErreur(e)); } },
+  toutescampagnes: () => { F.campagnes = true; rendre(); },
   vue: d => { F.vue = d.id; rendre(); },
   toutpleins: () => { F.pleins = true; rendre(); },
   voirligne: d => { F.vue = 'liste'; ouverts.add(d.id); rendre(); document.querySelector(`.ligne[data-id="${CSS.escape(d.id)}"]`)?.scrollIntoView({block: 'center'}); },
@@ -540,6 +557,7 @@ const actions = {
   }
 };
 document.addEventListener('click', ev => {
+  const vers = ev.target.closest('[data-vers]'); if (vers) setTimeout(() => $(vers.dataset.vers)?.scrollIntoView({block: 'center'}), 80);
   const o = ev.target.closest('[data-ouvre]'); if (o) ouverts.add(o.dataset.ouvre);
   if (ev.target.closest('#cherche')) setTimeout(() => $('f-q')?.focus(), 30);
   const b = ev.target.closest('[data-do]'); if (!b || (occupe && $('dlg').contains(b))) return;
