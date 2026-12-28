@@ -60,22 +60,37 @@ export const rappels = id => {
 };
 
 /* ---------- Jauges : usure estimée depuis le dernier remplacement ---------- */
-export const ELEMENTS = {huile: 'Vidange', pneus: 'Pneus', freins: 'Freins'};
-const USUELS = {auto: {huile: {km: 15000, mois: 12}, pneus: {km: 40000, mois: 72}, freins: {km: 40000, mois: 0}}, moto: {huile: {km: 10000, mois: 12}, pneus: {km: 12000, mois: 60}, freins: {km: 20000, mois: 0}}};
-export const elementsDe = v => Object.keys(ELEMENTS).filter(k => k !== 'huile' || v.energie !== 'Électrique');
+export const ELEMENTS = {huile: 'Vidange', pneus: 'Pneus', freins: 'Freins', liqFrein: 'Liquide de frein', filtreAir: 'Filtre à air', habitacle: 'Filtre d’habitacle', filtreGazole: 'Filtre à gazole', batterie: 'Batterie 12 V', distrib: 'Distribution'};
+/* toujours affichés, même sans date connue ; les autres pièces attendent d'être notées */
+export const PRINCIPAUX = ['huile', 'pneus', 'freins', 'ct'];
+/* valeurs courantes, réglables par véhicule ; 0 : ce critère ne compte pas */
+const USUELS = {
+  auto: {huile: {km: 15000, mois: 12}, pneus: {km: 40000, mois: 72}, freins: {km: 40000, mois: 0}, liqFrein: {km: 0, mois: 24}, filtreAir: {km: 30000, mois: 24}, habitacle: {km: 15000, mois: 12}, filtreGazole: {km: 60000, mois: 48}, batterie: {km: 0, mois: 60}, distrib: {km: 120000, mois: 72}},
+  moto: {huile: {km: 10000, mois: 12}, pneus: {km: 12000, mois: 60}, freins: {km: 20000, mois: 0}, liqFrein: {km: 0, mois: 24}, filtreAir: {km: 20000, mois: 24}, batterie: {km: 0, mois: 48}}
+};
+export const elementsDe = v => Object.keys(USUELS[v.forme === 'moto' ? 'moto' : 'auto']).filter(k => !(v.energie === 'Électrique' && ['huile', 'filtreAir', 'distrib'].includes(k)) && (k !== 'filtreGazole' || v.energie === 'Diesel'));
 export const intervalle = (v, k) => ({...USUELS[v.forme === 'moto' ? 'moto' : 'auto'][k], ...v.reglages?.[k]});
 export const devine = (type, texte) => {
   const t = plat(texte), l = [];
   if (type === REVISION || /vidange|filtres? a huile|huile moteur|\b\d{1,2}w-?\d\d\b/.test(t)) l.push('huile');
   if (/\bpneus?\b/.test(t) && !/pression|crev|permut|equilibr|gonfl/.test(t)) l.push('pneus');
-  if (/plaquettes?|disques? de frein|\bfreins?\b/.test(t.replace(/(liquide|controle)( des?)? freins?/g, ''))) l.push('freins');
+  if (/plaquettes?|disques? de frein|\bfreins?\b/.test(t.replace(/(liquide|controle|purge)( (des?|du|liquide))* freins?/g, ''))) l.push('freins');
+  if (/(liquide|purge)( (des?|du|circuit|liquide))* freins?/.test(t) && !/(niveau|controle)( (des?|du))* (liquide|purge)/.test(t)) l.push('liqFrein');
+  if (/filtre/.test(t)) { if (/\ba air\b/.test(t)) l.push('filtreAir'); if (/habitacle|pollen/.test(t)) l.push('habitacle'); if (/\b(a|au) (gazole|gasoil|carburant)\b/.test(t)) l.push('filtreGazole'); }
+  if (/\bbatterie\b/.test(t) && !/(recharge|charge|test|controle)( (de|la|du))* batterie|traction/.test(t)) l.push('batterie');
+  if (/\bdistribution\b/.test(t) && !/controle( (de|la|du|courroie))* distribution/.test(t)) l.push('distrib');
   return l;
 };
-export const faits = e => e.fait || devine(e.type, [e.titre, ...(e.pieces || []).map(p => p.nom)].join(' '));
+/* « suivi » : la personne a vu toutes les pièces au moment de cocher. Avant, il n'y avait que les trois premières. */
+export const faits = e => {
+  if (e.fait && (e.suivi || e.type === CT)) return e.fait;
+  const l = devine(e.type, [e.titre, ...(e.pieces || []).map(p => p.nom)].join(' '));
+  return e.fait ? [...e.fait, ...l.filter(k => !PRINCIPAUX.includes(k))] : l;
+};
 const etatDe = r => r <= 0 ? 0 : r <= .2 ? 1 : 2;
 export const jauges = v => {
   const l = recents(D.entretiens.filter(e => e.vehiculeId === v.id)), km = kmDe(v.id)?.km, circ = v.dateCirc || v.dateFab;
-  const r = elementsDe(v).map(k => {
+  const r = elementsDe(v).filter(k => { const i = intervalle(v, k); return i.km || i.mois; }).map(k => {
     const i = intervalle(v, k), e = l.find(e => faits(e).includes(k)), base = e || (circ ? {date: circ, km: 0} : null);
     const parts = [];
     if (base && i.km && base.km != null && km != null) parts.push({reste: 1 - (km - base.km) / i.km, km: base.km + i.km - km});
@@ -105,6 +120,15 @@ export const conso = id => ['L', 'kWh'].map(u => {
   const km = t.reduce((s, x) => s + x.km, 0);
   return {u, n: l.length, trajets: t, moyenne: km ? t.reduce((s, x) => s + x.q, 0) / km * 100 : null, derniere: t.at(-1)?.c ?? null};
 }).filter(x => x.n);
+/* coût d'un trajet. litres et prix d'abord saisis, sinon la moyenne et le dernier prix payé ; un hybride rechargeable ajoute ses recharges */
+export const dernierPrix = (id, u) => { const r = recents(D.releves.filter(r => r.vehiculeId === id && plein(r) && (r.unite || 'L') === u && r.prix && r.qte))[0]; return r ? r.prix / r.qte : null; };
+export const trajet = (v, {km, retour, c, prix, peage, n}) => {
+  const u = v.energie === 'Électrique' ? 'kWh' : 'L', d = km * (retour ? 2 : 1), q = d * c / 100, l = [{u, q, s: q * prix}];
+  const a = conso(v.id).find(x => x.u !== u && x.moyenne), pa = a && dernierPrix(v.id, a.u);
+  if (a && pa) l.push({u: a.u, q: d * a.moyenne / 100, s: d * a.moyenne / 100 * pa});
+  const total = l.reduce((s, x) => s + x.s, 0) + (peage || 0) * (retour ? 2 : 1);
+  return {km: d, energies: l, peage: (peage || 0) * (retour ? 2 : 1), total, chacun: n > 1 ? total / n : null};
+};
 export const coutKm = id => {
   const l = relevesDe(id), a = l.at(-1), b = l[0]; if (!a?.date || b.km - a.km < 500) return null;
   return frais([id]).filter(f => f.date > a.date && f.date <= b.date).reduce((s, f) => s + f.s, 0) / (b.km - a.km) || null;

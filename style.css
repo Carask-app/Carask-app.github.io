@@ -309,3 +309,10 @@ legend{font-weight:800;font-size:21px;letter-spacing:-.01em;padding:0;margin-bot
 
 .lecture{display:grid;gap:8px}.lecture .dim{font-size:15px}
 input.lu,select.lu{border-color:var(--or)!important}
+
+/* Stations, trajet, tutoriels, autres pièces à suivre */
+.outils{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.outils button{border:0;border-radius:16px;background:var(--sf);padding:14px 8px;display:grid;justify-items:center;align-content:start;gap:10px;text-align:center}.outils b{font-size:15px;line-height:1.25}.outils .tuile{align-self:auto}
+.recherche .rond{background:none;color:var(--ac)}.filtres.trois{grid-template-columns:repeat(3,1fr);margin-top:0;max-width:none}.filtres.trois select{padding-inline:10px}
+.prix-l{flex:none;width:76px;min-height:62px;display:grid;place-content:center;justify-items:center;border-radius:12px;background:#33404d;font-size:21px;font-weight:800;line-height:1.1}.prix-l small{font-size:12px;font-weight:600;opacity:.85}.prix-l.mieux{background:#1c4338;color:#8fe3c0}
+.anoter{margin-top:14px;display:grid;gap:10px}.anoter>div{display:flex;flex-wrap:wrap;gap:8px}
+@media(hover:hover){.outils button:hover{background:var(--ln)}}
