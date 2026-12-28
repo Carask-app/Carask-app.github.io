@@ -324,3 +324,6 @@ input.lu,select.lu{border-color:var(--or)!important}
 .puces{display:flex;flex-wrap:wrap;gap:8px}.lpieces details .puces{padding:2px 14px 16px}
 .lpieces .chip{white-space:normal;text-align:left;padding-block:8px;line-height:1.2}.lpieces details .chip:not(.on){background:var(--ln)}.lpieces .chip small{display:block;font-size:13px;font-weight:500;opacity:.8}
 .piece .lien{grid-column:1/-1;justify-self:start;color:var(--ac);font-size:15px;min-height:40px}.aide{grid-column:1/-1;display:grid;gap:12px;background:var(--sf);border-radius:14px;padding:14px}.aide .btn.alt{background:var(--ln)}.aide b{user-select:all;overflow-wrap:anywhere}
+
+/* Plusieurs véhicules */
+.btn.ajout{min-height:44px;padding:8px 16px;gap:6px;flex:none}.gar{margin-bottom:0}a.chip{color:var(--tx)}a.chip.on{color:var(--dk)}
