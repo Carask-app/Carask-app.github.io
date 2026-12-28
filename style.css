@@ -254,6 +254,9 @@ legend{font-weight:800;font-size:21px;letter-spacing:-.01em;padding:0;margin-bot
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @supports(padding:env(safe-area-inset-top)){header{padding-top:env(safe-area-inset-top)}.fh .bt{margin-top:env(safe-area-inset-top)}dialog form{padding-top:max(24px,env(safe-area-inset-top))}.pied{padding-bottom:max(12px,env(safe-area-inset-bottom))}@media(max-width:899px){nav{padding-bottom:env(safe-area-inset-bottom)}}}
 
+/* Partage */
+.invite{display:grid;gap:12px;padding-top:14px;border-top:1px solid var(--ln)}.codeinv{font-size:26px;letter-spacing:.06em}.lien.bad{color:var(--no)}
+
 /* Jauges */
 .jauges{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .jauge{border:0;border-radius:16px;background:var(--sf);padding:14px 10px 16px;display:grid;justify-items:center;align-content:start;gap:1px;text-align:center}
@@ -292,3 +295,6 @@ legend{font-weight:800;font-size:21px;letter-spacing:-.01em;padding:0;margin-bot
 .rel small{display:block;font-size:14px;color:var(--mu)}.liens-l .rel span{color:var(--tx);font-weight:600}
 .tuile.ech{background:#3f3a1d;color:#f1dc83}
 @media(min-width:700px){.jauges{grid-template-columns:repeat(4,1fr)}.gestes{grid-template-columns:repeat(auto-fit,minmax(170px,auto))}}
+
+.lecture{display:grid;gap:8px}.lecture .dim{font-size:15px}
+input.lu,select.lu{border-color:var(--or)!important}

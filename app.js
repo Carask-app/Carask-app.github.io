@@ -4,6 +4,7 @@ import * as Ph from './photos.js';
 import {scene as dessin} from './dessin.js';
 import {D, REVISION, CT, ELEMENTS, jour, versDate, plat, ajoute, ecart, parId, recents, cout, relevesDe, kmDe, controle, rappels, jauges, elementsDe, intervalle, devine, faits, plein, frais, conso, coutKm, suivante, renouveler, instant, alertesAFaire, etapes} from './calculs.js';
 import {dossier, jpeg} from './pdf.js';
+import {lireFichier, analyser} from './facture.js';
 
 /* ---------- Outils ---------- */
 const $ = id => document.getElementById(id);
@@ -128,8 +129,19 @@ const frise = v => {
     return `${t}<li class="${e ? (c >= 500 ? 'gros' : '') : 'etape'}"><span class="pt ${cl}">${ic(I[p], 20)}</span>${e ? `<button data-do="voirligne" data-id="${esc(e.id)}">` : '<div>'}<time>${d}</time><b>${esc(e ? e.titre : x.titre)}</b>${e ? `<span class="sous">${[fkm(e.km), c && feur(c)].filter(Boolean).join('\u00a0· ')}</span>` : ''}${e ? '</button>' : '</div>'}</li>`; }).join('')}</ol>`;
 };
 
+/* ---------- Partage en famille ---------- */
+const lienInvite = c => `${location.origin}${location.pathname}#rejoindre-${c}`;
+const blocFoyer = () => {
+  const f = infos.foyer; if (!f?.membres) return '';
+  const autres = f.membres.filter(m => !m.moi), chef = f.membres.find(m => m.proprio), t = '<h2>Parc partagé en famille</h2>';
+  if (!f.proprio) return `<section class="carte">${t}<p>Vous partagez le parc de <b>${esc(chef?.mail)}</b>. Tout ce que vous ajoutez ou modifiez est visible par chacun.</p><p class="dim">Si vous quittez ce partage, vous retrouvez les fiches que vous aviez avant.</p><div class="actions"><button class="btn alt bad" data-do="quitter">Quitter le partage</button></div></section>`;
+  return `<section class="carte">${t}${autres.length ? `<p>Ces personnes voient et modifient tous vos véhicules, entretiens et factures.</p><div>${autres.map(m => `<div class="rel"><span>${esc(m.mail)}</span><button class="lien bad" data-do="retirer" data-id="${esc(m.id)}">Retirer</button></div>`).join('')}</div>` : '<p class="dim">Invitez vos proches : chacun a son compte, et tout le monde voit et modifie les mêmes véhicules, entretiens et factures.</p>'}
+  ${F.invite ? `<div class="invite"><p>Envoyez ce lien à une seule personne. Il marche une fois, pendant 7 jours.</p><b class="codeinv">${esc(F.invite.replace(/(.{5})/, '$1-'))}</b><div class="actions"><button class="btn" data-do="envoyerinvite">${navigator.share ? 'Envoyer le lien' : 'Copier le lien'}</button></div></div>` : `<div class="actions"><button class="btn${F.code ? ' alt' : ''}" data-do="inviter">Inviter un proche</button></div>`}
+  ${autres.length ? '' : `<form id="f-foyer" class="invite"><label class="c">${F.code ? 'Votre invitation' : 'Vous avez reçu un code ?'}<input id="c-code" autocomplete="off" autocapitalize="characters" spellcheck="false" value="${esc(F.code)}"></label><p class="dim">Vos fiches actuelles seront mises de côté. Vous les retrouverez en quittant le partage.</p><div class="actions"><button class="btn${F.code ? '' : ' alt'}">Rejoindre le parc</button></div></form>`}</section>`;
+};
+
 /* ---------- Pages ---------- */
-const F = {q: '', v: '', type: '', par: '', qp: '', vp: '', vd: '', vue: 'liste', pleins: false};
+const F = {q: '', v: '', type: '', par: '', qp: '', vp: '', vd: '', vue: 'liste', pleins: false, code: '', invite: ''};
 const chips = (cle, l) => `<div class="rail chips" id="chips"><button class="chip${F[cle] ? '' : ' on'}" data-do="filtre" data-c="${cle}" data-id="">Tous</button>${l.map(v => `<button class="chip${F[cle] === v.id ? ' on' : ''}" data-do="filtre" data-c="${cle}" data-id="${esc(v.id)}">${image(v, true)}${esc(nomV(v))}</button>`).join('')}</div>`;
 const trouve = (q, ...champs) => { const t = plat(champs.join(' ')); return plat(q).split(/\s+/).every(m => t.includes(m)); };
 const filtres = () => recents(D.entretiens).filter(e => (!F.v || e.vehiculeId === F.v) && (!F.type || e.type === F.type) && (!F.par || (F.par === 'moi' ? e.par !== 'garage' : F.par === 'garage' ? e.par === 'garage' : e.garageId === F.par)) && trouve(F.q, e.titre, e.notes, e.type, auteur(e), nomV(parId('vehicules', e.vehiculeId)), ...(e.pieces || []).flatMap(p => [p.nom, p.ref])));
@@ -189,10 +201,10 @@ const pages = {
     const sauvegarde = `<section class="carte"><h2>Sauvegarde</h2><p class="dim">Un seul fichier avec vos fiches, vos photos et vos factures.</p><div class="actions"><button class="btn alt" data-do="exporter">Télécharger une sauvegarde</button><label class="btn alt">Importer une sauvegarde<input type="file" id="c-import" accept="application/json,.json"></label></div><p id="c-etat" role="status"></p></section>`;
     if (!P.enLigne) return `<div class="wrap page etroit"><section class="carte"><h2>Sur cet appareil</h2><p>Les comptes ne sont pas encore ouverts. Vos fiches restent sur cet appareil.</p></section>${sauvegarde}</div>`;
     if (P.recuperation()) return `<div class="wrap page etroit"><form class="carte" id="f-mdp"><h2>Nouveau mot de passe</h2><label class="c">Mot de passe, 8 caractères au moins<input id="c-mdp" type="password" autocomplete="new-password" minlength="8"></label><p class="err" id="c-err" role="alert"></p><button class="btn">Changer le mot de passe</button></form></div>`;
-    if (!c) return `<div class="wrap page etroit">${msg}<p class="intro">Avec un compte, vos véhicules et vos factures vous suivent sur tous vos appareils.</p><form class="carte" id="f-compte">${infos.google ? `<button type="button" class="btn large google" data-do="google">${GOOGLE}Continuer avec Google</button><p class="ou"><span>ou avec une adresse e-mail</span></p>` : ''}<label class="c">Adresse e-mail<input id="c-mail" type="email" autocomplete="email" autocapitalize="none" spellcheck="false"></label><label class="c">Mot de passe, 8 caractères au moins<input id="c-mdp" type="password" autocomplete="current-password"></label><p class="err" id="c-err" role="alert"></p><div class="actions"><button class="btn${infos.google ? ' alt' : ''}" value="connexion">Se connecter</button><button class="btn alt" value="inscription">Créer un compte</button></div><button type="button" class="lien" data-do="oubli">Mot de passe oublié</button></form>${sauvegarde}</div>`;
+    if (!c) return `<div class="wrap page etroit">${msg}${F.code ? '<p class="avis">On vous invite à partager un parc. Connectez-vous ou créez un compte pour le rejoindre.</p>' : ''}<p class="intro">Avec un compte, vos véhicules et vos factures vous suivent sur tous vos appareils.</p><form class="carte" id="f-compte">${infos.google ? `<button type="button" class="btn large google" data-do="google">${GOOGLE}Continuer avec Google</button><p class="ou"><span>ou avec une adresse e-mail</span></p>` : ''}<label class="c">Adresse e-mail<input id="c-mail" type="email" autocomplete="email" autocapitalize="none" spellcheck="false"></label><label class="c">Mot de passe, 8 caractères au moins<input id="c-mdp" type="password" autocomplete="current-password"></label><p class="err" id="c-err" role="alert"></p><div class="actions"><button class="btn${infos.google ? ' alt' : ''}" value="connexion">Se connecter</button><button class="btn alt" value="inscription">Créer un compte</button></div><button type="button" class="lien" data-do="oubli">Mot de passe oublié</button></form>${sauvegarde}</div>`;
     const n = P.aEnvoyer(), sync = {encours: 'Synchronisation en cours…', ok: n ? '' : 'Tout est synchronisé.', 'hors-ligne': 'Hors connexion.', erreur: 'La synchronisation n’a pas abouti. Nouvel essai automatique.'}[infos.sync] || '';
     const notif = {actif: '<p>Les alertes arrivent sur cet appareil : entretiens planifiés, choses à refaire, contrôle technique et échéances.</p><div class="actions"><button class="btn alt" data-do="essai">Envoyer un test</button><button class="btn alt" data-do="notifoff">Désactiver ici</button></div>', refuse: '<p>Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages du navigateur.</p>', impossible: '<p>Ce navigateur ne reçoit pas de notifications. Sur iPhone, ajoutez d’abord l’appli à l’écran d’accueil et ouvrez-la depuis son icône.</p>'}[infos.notif] || '<p>À activer une fois sur chaque appareil qui doit recevoir les alertes : entretiens planifiés, choses à refaire, contrôle technique et échéances.</p><div class="actions"><button class="btn" data-do="notif">Activer les notifications</button></div>';
-    return `<div class="wrap page etroit">${msg}<section class="carte"><h2>${esc(c.mail)}</h2><p class="dim">${sync}${n ? ` ${pl(n, 'modification')} à envoyer.` : ''}</p><div class="actions"><button class="btn alt" data-do="synchro">Synchroniser</button><button class="btn alt" data-do="sortir">Se déconnecter</button></div></section><section class="carte"><h2>Notifications</h2>${notif}</section>${sauvegarde}<section class="carte"><h2>Supprimer le compte</h2><p class="dim">Efface définitivement vos fiches et vos factures, sur tous vos appareils.</p><div class="actions"><button class="btn alt bad" data-do="supprcompte">Supprimer mon compte</button></div></section><p class="err" id="c-err" role="alert"></p></div>`;
+    return `<div class="wrap page etroit">${msg}<section class="carte"><h2>${esc(c.mail)}</h2><p class="dim">${sync}${n ? ` ${pl(n, 'modification')} à envoyer.` : ''}</p><div class="actions"><button class="btn alt" data-do="synchro">Synchroniser</button><button class="btn alt" data-do="sortir">Se déconnecter</button></div></section><section class="carte"><h2>Notifications</h2>${notif}</section>${blocFoyer()}${sauvegarde}<section class="carte"><h2>Supprimer le compte</h2><p class="dim">Efface définitivement vos fiches et vos factures, sur tous vos appareils.${infos.foyer?.proprio && infos.foyer.membres.length > 1 ? ' Les personnes qui partagent votre parc n’y auront plus accès.' : ''}</p><div class="actions"><button class="btn alt bad" data-do="supprcompte">Supprimer mon compte</button></div></section><p class="err" id="c-err" role="alert"></p></div>`;
   },
   depenses: () => { const ids = F.vd && parId('vehicules', F.vd) ? [F.vd] : null; return `<div class="wrap page etroit"><a class="lien" href="#vehicules">Retour à l’accueil</a>${D.vehicules.length > 1 ? chips('vd', D.vehicules) : ''}<div class="pile-s">${blocDepenses(ids) || vide('Aucune dépense notée pour l’instant.')}</div></div>`; },
   garages: () => `<div class="wrap page">${D.garages.length ? `<div class="liste">${[...D.garages].sort((a, b) => a.nom.localeCompare(b.nom, 'fr')).map(g => { const l = D.entretiens.filter(e => e.par === 'garage' && e.garageId === g.id); return `<div class="row"><span class="tuile rev lettre">${esc(g.nom.trim()[0]?.toUpperCase())}</span><div class="mi"><b>${esc(g.nom)}</b><span class="sous">${l.length ? `${pl(l.length, 'intervention')} · ${feur(depense(l))}` : 'Aucune intervention enregistrée'}</span>${g.adresse ? `<span class="sous">${esc(g.adresse)}</span>` : ''}${g.notes ? `<span class="sous note">${esc(g.notes)}</span>` : ''}<div class="liens">${g.tel ? `<a class="lien" href="tel:${esc(g.tel.replace(/[^\d+]/g, ''))}">${esc(g.tel)}</a>` : ''}${l.length ? `<button class="lien" data-do="voirg" data-id="${esc(g.id)}">Interventions</button>` : ''}<button class="lien" data-do="garage" data-id="${esc(g.id)}">Modifier</button></div></div></div>`; }).join('')}</div>` : vide('Aucun garage. Ajoutez-en un ici, ou directement en notant un entretien.', '<button class="btn" data-do="garage">Ajouter un garage</button>')}</div>`
@@ -200,7 +212,10 @@ const pages = {
 const GOOGLE = '<svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#EA4335" d="M24 9.500c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.15-3.090-.38-4.550H24v9.020h12.940c-.58 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.48-1.450-.76-2.990-.76-4.590s.27-3.140.76-4.590l-7.980-6.190C.92 16.460 0 20.120 0 24c0 3.880.92 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg>';
 const TITRES = {vehicules: 'Carask', entretiens: 'Entretiens', planning: 'Planning', pieces: 'Pièces', garages: 'Garages', depenses: 'Dépenses', compte: 'Mon compte'};
 const PLUS = {entretiens: ['entretien', 'Ajouter un entretien'], pieces: ['entretien', 'Ajouter un entretien'], planning: ['plan', 'Planifier un entretien'], garages: ['garage', 'Ajouter un garage']};
-const route = () => { const h = location.hash.slice(1); return h.startsWith('v-') ? ['vehicule', h.slice(2)] : pages[h] && h !== 'vehicule' ? [h] : ['vehicules']; };
+/* le code reçu survit à la connexion avec Google, qui recharge la page */
+const garderCode = c => { F.code = c; try { c ? sessionStorage.setItem('al-code', c) : sessionStorage.removeItem('al-code'); } catch {} };
+try { F.code = sessionStorage.getItem('al-code') || ''; } catch {}
+const route = () => { const h = location.hash.slice(1); if (/^rejoindre-\w+$/.test(h)) { garderCode(h.slice(10)); history.replaceState(null, '', '#compte'); return ['compte']; } return h.startsWith('v-') ? ['vehicule', h.slice(2)] : pages[h] && h !== 'vehicule' ? [h] : ['vehicules']; };
 const RAILS = ['gar', 'prevoir', 'chips'];
 const rendre = (haut) => {
   const [p, id] = route(), gauche = haut ? [] : RAILS.map(r => $(r)?.scrollLeft || 0);
@@ -212,6 +227,7 @@ const rendre = (haut) => {
   $('plus').hidden = !PLUS[p]; if (PLUS[p]) { $('plus').dataset.do = PLUS[p][0]; $('plus').setAttribute('aria-label', PLUS[p][1]); }
   if (!haut && $('liste') && document.activeElement?.dataset.f && $('vue').contains(document.activeElement)) { $('liste').innerHTML = listes[p](); return; }
   $('vue').innerHTML = pages[p](id);
+  if (haut && p === 'compte') P.foyer();
   if (haut) scrollTo(0, 0); else RAILS.forEach((r, i) => { if ($(r)) $(r).scrollLeft = gauche[i]; });
 };
 let attente; Ph.observer(() => { clearTimeout(attente); attente = setTimeout(() => { if (route()[0] !== 'compte') rendre(); }, 60); });
@@ -231,7 +247,7 @@ const formes = {
   vehicule: v => [v.id ? 'Modifier le véhicule' : 'Nouveau véhicule', `<div class="champs">${champ('x-nom', 'Nom dans l’appli', v.nom, 'placeholder="La Clio de maman"', 'Facultatif si marque et modèle sont remplis')}${champ('x-marque', 'Marque', v.marque)}${champ('x-modele', 'Modèle', v.modele)}${champ('x-immat', 'Immatriculation', v.immat, 'autocapitalize="characters" autocomplete="off"')}${champ('x-dateCirc', '1re immatriculation', v.dateCirc, 'type="date"', 'Case B de la carte grise. Sert à calculer le contrôle technique.')}${champ('x-dateFab', 'Date de fabrication', v.dateFab, 'type="date"', 'Facultatif')}${champ('x-dateAchat', 'Date d’achat', v.dateAchat, 'type="date"')}${v.id ? '' : champ('x-km', 'Kilométrage actuel', '', KM)}${choix('x-forme', 'Carrosserie', Object.entries(FORMES), v.forme || 'citadine')}${champ('x-couleur', 'Couleur', v.couleur || '#d8dade', 'type="color"')}${choix('x-energie', 'Énergie', [['', 'Non précisée'], ...ENERGIES.map(e => [e, e])], v.energie || '')}${champ('x-conducteur', 'Conducteur habituel', v.conducteur)}${champ('x-vin', 'N° de série (VIN)', v.vin, 'autocomplete="off"')}${zone('x-notes', 'Notes', v.notes)}</div><fieldset><legend>Contrôle technique</legend>${champ('x-ctDate', 'Prochain contrôle, si vous connaissez la date', v.ctDate, 'type="date"', 'Facultatif : la date limite du tampon ou de la vignette. Sinon, Carask la calcule avec la 1re immatriculation et votre dernier contrôle noté.')}<label class="k"><input type="checkbox" id="x-ctSans" ${v.ctSans ? 'checked' : ''}> Pas de contrôle technique pour ce véhicule</label></fieldset>${v.id ? `<label class="k"><input type="checkbox" id="x-archive" ${v.archive ? 'checked' : ''}> Véhicule vendu ou plus utilisé</label>` : ''}`],
   releve: r => ['Kilométrage', `${r.choix ? '' : `<p>${esc(nomV(parId('vehicules', r.vehiculeId)))}</p>`}<div class="champs">${r.choix ? choix('x-vehiculeId', 'Véhicule', [['', 'Choisir…'], ...D.vehicules.filter(v => !v.archive).map(v => [v.id, nomV(v)])], '') : ''}${champ('x-km', 'Kilométrage au compteur', r.km, KM + ' required')}${champ('x-date', 'Date du relevé', r.date || jour(), 'type="date" required')}</div>`],
   garage: g => [g.id ? 'Modifier le garage' : 'Nouveau garage', `<div class="champs">${champ('x-nom', 'Nom du garage', g.nom, 'required')}${champ('x-tel', 'Téléphone', g.tel, 'type="tel"')}${champ('x-adresse', 'Adresse', g.adresse, '', '', 'large')}${zone('x-notes', 'Notes', g.notes)}</div>`],
-  entretien: e => [e.id ? 'Modifier l’entretien' : 'Nouvel entretien', `<div class="champs">${choix('x-vehiculeId', 'Véhicule', [...(e.vehiculeId || D.vehicules.filter(v => !v.archive).length === 1 ? [] : [['', 'Choisir…']]), ...D.vehicules.filter(v => !v.archive || v.id === e.vehiculeId).map(v => [v.id, nomV(v)])], e.vehiculeId)}${choix('x-type', 'Type', [...(e.type ? [] : [['', 'Choisir…']]), ...typesAvec([e.type]).map(t => [t, t])], e.type || '')}${champ('x-titre', 'Travaux effectués', e.titre, 'required placeholder="Vidange et filtre à huile"', '', 'large')}${champ('x-date', 'Date', e.date || jour(), 'type="date" required')}${champ('x-km', 'Kilométrage', e.km, KM)}${choix('x-ctRes', 'Résultat du contrôle', [['', 'Non précisé'], ['ok', 'Favorable'], ['cv', 'Contre-visite à passer']], e.ctRes || '')}</div>
+  entretien: e => [e.id ? 'Modifier l’entretien' : 'Nouvel entretien', `<div class="lecture"><label class="btn alt large">${ic(I.dossier)}Remplir avec une facture<input type="file" id="x-lire" accept="application/pdf,image/*"></label><p class="dim" id="x-lire-etat" role="status">Photo ou PDF, lu sur votre appareil. Au premier usage, il télécharge environ 6 Mo.</p></div><div class="champs">${choix('x-vehiculeId', 'Véhicule', [...(e.vehiculeId || D.vehicules.filter(v => !v.archive).length === 1 ? [] : [['', 'Choisir…']]), ...D.vehicules.filter(v => !v.archive || v.id === e.vehiculeId).map(v => [v.id, nomV(v)])], e.vehiculeId)}${choix('x-type', 'Type', [...(e.type ? [] : [['', 'Choisir…']]), ...typesAvec([e.type]).map(t => [t, t])], e.type || '')}${champ('x-titre', 'Travaux effectués', e.titre, 'required placeholder="Vidange et filtre à huile"', '', 'large')}${champ('x-date', 'Date', e.date || jour(), 'type="date" required')}${champ('x-km', 'Kilométrage', e.km, KM)}${choix('x-ctRes', 'Résultat du contrôle', [['', 'Non précisé'], ['ok', 'Favorable'], ['cv', 'Contre-visite à passer']], e.ctRes || '')}</div>
     <fieldset id="z-fait"><legend>Ce qui a été changé</legend><p class="dim">La jauge du véhicule repart alors du maximum.</p><div class="coches">${Object.entries(ELEMENTS).map(([k, n]) => `<label><input type="checkbox" id="x-fait-${k}" ${e.id && faits(e).includes(k) ? 'checked' : ''}><span>${n}</span></label>`).join('')}</div></fieldset>
     <fieldset><legend>Fait par</legend><div class="choix"><label><input type="radio" name="par" id="x-moi" value="moi" ${e.par !== 'garage' ? 'checked' : ''}>Moi-même</label><label><input type="radio" name="par" id="x-gar" value="garage" ${e.par === 'garage' ? 'checked' : ''}>Un garage</label></div><div class="champs" id="z-garage">${choix('x-garageId', 'Quel garage', [['', 'Choisir…'], ...D.garages.map(g => [g.id, g.nom]), ['+', 'Nouveau garage…']], e.garageId || '')}${champ('x-garageNom', 'Nom du nouveau garage')}</div></fieldset>
     <fieldset><legend>Pièces</legend><div id="z-pieces" style="display:grid;gap:10px"></div><div><button type="button" class="btn alt" data-do="piece">Ajouter une pièce</button></div></fieldset>
@@ -299,6 +315,24 @@ const mettrePhoto = async photo => {
   const id = S.id, avant = parId('vehicules', id)?.photo?.id;
   try { await db.update('vehicules/' + id, {photo}); if (avant && avant !== photo.id) assets.delete(avant).catch(() => {}); occupe = false; fermer(); toast('Photo changée.'); }
   catch (e) { occupe = false; $('ph-etat').textContent = messageErreur(e); }
+};
+/* Remplit les champs vides (et la date du jour proposée) ; la personne vérifie avant d'enregistrer. */
+const lireFacture = async f => {
+  const s = S, dit = t => { if (S === s && $('x-lire-etat')) $('x-lire-etat').textContent = t; }; s.modifie = true; dit('Préparation de la lecture…');
+  if (s.lecture) return; s.lecture = true;
+  let r; try { r = analyser(await lireFichier(f, p => dit(`Lecture… ${Math.round(p * 100)} %`)), D); }
+  catch { s.lecture = false; return dit('Cette facture n’a pas pu être lue. Vérifiez la connexion pour le premier usage, ou remplissez à la main.'); }
+  s.lecture = false; if (S !== s) return;
+  const vu = [], met = (id, v, nom) => { if (v == null || v === '' || $(id).value.trim()) return; $(id).value = v; $(id).classList.add('lu'); vu.push(nom); };
+  if (r.vehiculeId) met('x-vehiculeId', r.vehiculeId, 'véhicule');
+  met('x-type', r.type, 'type'); met('x-titre', r.titre, 'travaux');
+  if (r.date && !s.id && $('x-date').value === jour()) { $('x-date').value = r.date; $('x-date').classList.add('lu'); vu.push('date'); }
+  met('x-km', r.km, 'kilométrage'); met('x-total', nb(r.total), 'total'); met('x-mainOeuvre', nb(r.mainOeuvre), 'main-d’œuvre');
+  if ((r.garageId || r.garageNom) && !s.id && !$('x-garageId').value) { $('x-gar').checked = true; $('x-garageId').value = r.garageId || '+'; if (r.garageNom) $('x-garageNom').value = r.garageNom; vu.push('garage'); }
+  if (r.pieces.length && !s.pieces.some(p => p.nom)) { s.pieces = r.pieces.map(p => ({nom: p.nom, ref: p.ref, qte: nb(p.qte), prix: nb(p.prix)})); dessinePieces(); vu.push(pl(r.pieces.length, 'pièce')); }
+  if (actif() && f.size <= 32 * 1048576 && ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'].includes(f.type) && !fichiers.some(x => x.name === f.name && x.size === f.size)) { fichiers.push(f); dessineFactures(); }
+  majRevision(); majForm();
+  dit(vu.length ? `Trouvé : ${vu.join(', ')}. Vérifiez chaque champ encadré avant d’enregistrer${r.pieces.length ? ', les prix des pièces sont souvent hors taxes' : ''}.` : 'Rien de lisible sur cette facture. Essayez une photo bien droite et nette, ou le PDF d’origine.');
 };
 const fermer = () => { if (occupe) return; S = null; fichiers = []; $('dlg').close(); };
 const erreur = (m, id) => { $('err').textContent = m; $('err').hidden = false; if (id) $(id)?.focus(); };
@@ -438,6 +472,14 @@ const actions = {
   },
   google: (d, b) => auCompte(b, P.google),
   oubli: (d, b) => auCompte(b, async () => { if (!$('c-mail').value.trim()) throw {texte: 'Écrivez d’abord votre adresse e-mail.'}; await P.oubli($('c-mail').value); }),
+  inviter: (d, b) => auCompte(b, async () => { F.invite = await P.inviter(); rendre(); }),
+  envoyerinvite: async () => {
+    const url = lienInvite(F.invite), text = 'Rejoins notre parc de véhicules sur Carask :';
+    if (navigator.share) try { return await navigator.share({title: 'Carask', text, url}); } catch (e) { if (e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(url); toast('Lien copié.'); } catch { toast('Copiez le code affiché et donnez-le à votre proche.'); }
+  },
+  quitter: (d, b) => { if (!b.dataset.sur) { b.dataset.sur = 1; b.textContent = 'Confirmer : quitter le partage'; return; } auCompte(b, async () => { await P.retirer(infos.foyer.membres.find(m => m.moi).id); toast('Vous avez quitté le partage.'); }); },
+  retirer: (d, b) => { if (!b.dataset.sur) { b.dataset.sur = 1; b.textContent = 'Confirmer'; return; } auCompte(b, async () => { await P.retirer(d.id); toast('Accès retiré.'); }); },
   synchro: (d, b) => auCompte(b, P.synchro),
   sortir: (d, b) => auCompte(b, async () => {
     if (await P.deconnexion(!!b.dataset.sur)) { toast('Déconnecté.'); return; }
@@ -510,6 +552,7 @@ document.addEventListener('input', ev => {
   if (t.dataset.p) S.pieces[t.dataset.i][t.dataset.p] = t.value;
   if (t.id.startsWith('x-fait-')) S.faitMain = true;
   if (S && S.genre !== 'photo') S.modifie = true;
+  t.classList.remove('lu');
   if (t.id !== 'x-fichiers') majForm();
 });
 document.addEventListener('change', ev => {
@@ -518,6 +561,7 @@ document.addEventListener('change', ev => {
   if (S?.genre === 'ech' && ev.target.id === 'x-mois' && !S.id) $('x-avant').value = +ev.target.value && +ev.target.value < 6 ? '' : '30';
   if (ev.target.id === 'c-import') { const f = ev.target.files[0]; ev.target.value = ''; if (f) auCompte(null, async () => { const n = await P.importer(f, avancement); if ($('c-etat')) $('c-etat').textContent = ''; toast(n ? `${pl(n, 'fiche')} importée${n > 1 ? 's' : ''}.` : 'Toutes ces fiches étaient déjà là.'); }); return; }
   if (ev.target.id === 'ph-fichier') { const f = ev.target.files[0]; ev.target.value = ''; if (f) (async () => { const s = S; $('ph-etat').textContent = 'Envoi de la photo…'; try { const id = await Ph.envoyer(f); if (S === s) await mettrePhoto({id}); else assets.delete(id).catch(() => {}); } catch (e) { if (S === s) $('ph-etat').textContent = messageErreur(e); } })(); return; }
+  if (ev.target.id === 'x-lire') { const f = ev.target.files[0]; ev.target.value = ''; if (f) lireFacture(f); return; }
   if (ev.target.id !== 'x-fichiers') return;
   const l = [...ev.target.files], gros = l.filter(f => f.size > 32 * 1048576);
   fichiers.push(...l.filter(f => !gros.includes(f))); ev.target.value = ''; dessineFactures();
@@ -530,6 +574,7 @@ document.addEventListener('submit', ev => { ev.preventDefault();
     if (!/^\S+@\S+\.\S+$/.test($('c-mail').value.trim())) throw {texte: 'Vérifiez votre adresse e-mail.'};
     await P[ev.submitter?.value === 'inscription' ? 'inscription' : 'connexion']($('c-mail').value, mdp);
   });
+  if (ev.target.id === 'f-foyer') return auCompte(ev.submitter, async () => { const c = $('c-code').value.trim(); if (!c) throw {texte: 'Écrivez le code reçu.'}; await P.rejoindre(c); garderCode(''); toast('Vous partagez maintenant ce parc.'); rendre(); });
   if (ev.target.id === 'f-photo') { $('ph-q').blur(); return chercherPhotos(); }
   const g = S.genre; travailler(enreg[g], 'Enregistré.'); });
 $('dlg').addEventListener('cancel', ev => { ev.preventDefault(); S?.modifie ? erreur('Des saisies ne sont pas enregistrées. Touchez « Annuler » pour les abandonner.') : fermer(); });
@@ -565,6 +610,6 @@ for (const c of P.COLS) db.suivre(c, l => {
   if (pret && route()[0] !== 'compte') rendre();
 });
 /* la page du compte n'est pas redessinée pendant une saisie */
-P.observer(() => { if (infos.sync === 'ok') entretenir(); $('moi').toggleAttribute('data-alerte', infos.sync === 'erreur'); if (route()[0] === 'compte' && !['c-mail', 'c-mdp'].includes(document.activeElement?.id)) rendre(); else if ($('c-mail') && (P.compte() || infos.message)) rendre(); });
+P.observer(() => { if (infos.sync === 'ok') entretenir(); $('moi').toggleAttribute('data-alerte', infos.sync === 'erreur'); if (route()[0] === 'compte' && !['c-mail', 'c-mdp', 'c-code'].includes(document.activeElement?.id)) rendre(); else if ($('c-mail') && (P.compte() || infos.message)) rendre(); });
 navigator.serviceWorker?.addEventListener('message', e => { if (e.data?.ouvre === 'planning') location.hash = 'planning'; });
 pret = true; rendre(); P.demarrer();
