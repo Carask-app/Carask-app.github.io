@@ -95,7 +95,6 @@ export const inscription = async (mail, mdp) => {
   if (!r?.access_token) { infos.message = 'Si cette adresse n’a pas encore de compte, un e-mail vient de partir. Ouvrez son lien, puis connectez-vous ici.'; return etat(); }
   await entrer(r);
 };
-export const oubli = async mail => { await appel('/auth/v1/recover?redirect_to=' + encodeURIComponent(ici()), {email: memeMail(mail)}); infos.message = 'Si un compte existe pour cette adresse, un e-mail vient de partir avec un lien pour changer le mot de passe.'; etat(); };
 export const nouveauMdp = async mdp => {
   await appel('/auth/v1/user', {password: mdp}, {jeton: recup, methode: 'PUT'});
   await appel('/auth/v1/logout?scope=global', {}, {jeton: recup}).catch(() => {});

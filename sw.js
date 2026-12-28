@@ -1,5 +1,6 @@
 /* Carask : garde l'appli de côté pour l'ouvrir sans connexion. En ligne, c'est toujours la dernière version du site qui sert. */
-const N = 'carask-15', F = ['./', 'app.js', 'photos.js', 'dessin.js', 'calculs.js', 'pdf.js', 'facture.js', 'campagnes.js', 'catalogue.js', 'carburants.js', 'tutoriels.js', 'pieces.js', 'catalogue/catalogue.json', 'enseignes/enseignes.json', 'plateforme.js', 'config.js', 'style.css', 'ton.js', 'manifest.json', 'logo.svg', 'icone-192.png', 'icone.png', 'police/archivo.woff2', 'images/ecusson.svg', 'images/accueil.webp', 'images/entretiens.webp', 'images/planning.webp', 'images/pieces.webp', 'images/garages.webp', 'images/stations.webp', 'images/trajet.webp', 'images/tutos.webp', 'images/depenses.webp', 'images/compte.webp'];
+const N = 'carask-16', F = ['./', 'app.js', 'photos.js', 'dessin.js', 'calculs.js', 'pdf.js', 'facture.js', 'campagnes.js', 'catalogue.js', 'carburants.js', 'tutoriels.js', 'pieces.js', 'catalogue/catalogue.json', 'enseignes/enseignes.json', 'plateforme.js', 'config.js', 'style.css', 'ton.js', 'manifest.json', 'logo.svg', 'icone-192.png', 'icone.png', 'police/archivo.woff2', 'images/ecusson.svg', 'images/accueil.webp', 'images/entretiens.webp', 'images/planning.webp', 'images/pieces.webp', 'images/garages.webp', 'images/stations.webp', 'images/trajet.webp', 'images/tutos.webp', 'images/depenses.webp', 'images/compte.webp'];
+let faible = 0;
 self.addEventListener('install', e => e.waitUntil(caches.open(N).then(c => c.addAll(F)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(n => n.startsWith('carask-') && n !== N).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
@@ -8,8 +9,11 @@ self.addEventListener('fetch', e => {
   if (q.method !== 'GET' || u.origin !== base.origin || !u.pathname.startsWith(base.pathname)) return;
   const page = q.mode === 'navigate', cle = page ? './' : q;
   if (page && u.pathname !== base.pathname && u.pathname !== base.pathname + 'index.html') return;
-  e.respondWith(fetch(q, {cache: 'no-cache'}).then(r => { if (r.ok) { const c = r.clone(); e.waitUntil(caches.open(N).then(k => k.put(cle, c))); } return r; })
-    .catch(async () => await caches.match(cle, {ignoreSearch: true}) || Response.error()));
+  const garde = () => caches.match(cle, {ignoreSearch: true}), reseau = fetch(q, {cache: 'no-cache'}).then(r => { if (r.ok) { const c = r.clone(); e.waitUntil(caches.open(N).then(k => k.put(cle, c)).catch(() => {})); } return r; });
+  e.waitUntil(reseau.catch(() => {}));
+  /* réseau trop faible : après 5 secondes, la copie gardée sur l'appareil ouvre l'appli ; les fichiers suivants n'attendent plus */
+  const lent = new Promise(ok => setTimeout(ok, Date.now() < faible ? 300 : 5000)).then(garde).then(r => { if (r) faible = Date.now() + 30000; return r || reseau; });
+  e.respondWith(Promise.race([reseau, lent]).catch(async () => await garde() || Response.error()));
 });
 /* Photos des modèles : gardées sur l'appareil, les plus anciennes partent au-delà de 80. */
 const photo = async q => {

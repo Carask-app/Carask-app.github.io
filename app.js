@@ -2,7 +2,7 @@
 import * as P from './plateforme.js';
 import * as Ph from './photos.js';
 import {scene as dessin} from './dessin.js';
-import {D, REVISION, CT, ELEMENTS, PRINCIPAUX, jour, versDate, plat, anneeDe, ajoute, ecart, parId, recents, cout, relevesDe, kmDe, controle, rappels, jauges, elementsDe, intervalle, devine, faits, plein, frais, conso, coutKm, dernierPrix, trajet, suivante, renouveler, instant, alertesAFaire, etapes} from './calculs.js';
+import {D, REVISION, CT, ELEMENTS, PRINCIPAUX, jour, versDate, plat, anneeDe, ajoute, ecart, parId, recents, cout, relevesDe, kmDe, controle, rappels, jauges, elementsDe, intervalle, devine, faits, plein, frais, conso, coutKm, dernierPrix, trajet, suivante, renouveler, instant, alertesAFaire, etapes, plansFaits} from './calculs.js';
 import {dossier, jpeg} from './pdf.js';
 import {lireFichier, analyser} from './facture.js';
 import * as Camp from './campagnes.js';
@@ -92,7 +92,7 @@ const blocRappels = (l, avecV) => `<div class="liste">${l.map(r => {
 /* ---------- Jauges, graphiques, frise ---------- */
 const MOTS = ['À faire', 'Bientôt', 'Bon'], TEINTE = ['ko', 'moy', 'bon'], PICTO = {huile: 'goutte', pneus: 'pneu', freins: 'frein', liqFrein: 'liquide', filtreAir: 'air', habitacle: 'filtre', filtreGazole: 'pompe', batterie: 'batterie', distrib: 'distrib', ct: 'bouclier'};
 const etatJ = j => j.inconnu ? 'À noter' : j.k === 'ct' && !j.etat ? 'Dépassé' : MOTS[j.etat];
-const detailJ = j => j.inconnu ? (j.k === 'ct' ? 'Notez le dernier contrôle' : 'Notez le dernier changement') : j.km != null ? (j.km > 0 ? `Encore ${fkm(Math.round(j.km / 100) * 100)}` : `Dépassé de ${fkm(-j.km)}`) : j.jours < 0 ? `Dépassé de ${pl(-j.jours, 'jour')}` : `Encore ${duree(j.jours)}`;
+const detailJ = j => j.inconnu ? (j.k === 'ct' ? 'Notez le dernier contrôle' : j.sansKm ? 'Kilométrage manquant' : 'Notez le dernier changement') : j.km != null ? (j.km > 0 ? `Encore ${fkm(Math.round(j.km / 100) * 100)}` : `Dépassé de ${fkm(-j.km)}`) : j.jours < 0 ? `Dépassé de ${pl(-j.jours, 'jour')}` : `Encore ${duree(j.jours)}`;
 const duree = j => j < 60 ? pl(j, 'jour') : j < 730 ? `${Math.round(j / 30.4)} mois` : `${Math.floor(j / 365)} ans`;
 const jauge = (j, v) => {
   const t = 2 * Math.PI * 26 * .75, plein = j.inconnu ? 0 : Math.max(.04, j.reste);
@@ -248,7 +248,7 @@ const pages = {
     const t = window.ton(), affichage = `<section class="carte"><h2>Affichage</h2><div class="choix bascule" role="group" aria-label="Affichage">${[['', 'Automatique'], ['clair', 'Clair'], ['sombre', 'Sombre']].map(([k, n]) => `<button type="button" data-do="ton" data-id="${k}" aria-pressed="${t === k}">${n}</button>`).join('')}</div></section>`, credits = '<img class="ecusson" src="images/ecusson.svg" width="220" height="220" alt="Carask, carnet d’entretien"><p class="credit">Logo : voiture dessinée d’après <a href="https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept" target="_blank" rel="noopener">Car Concept</a> d’Eric Chadwick, Darmstadt Graphics Group (CC BY 4.0), modifiée. Photos d’ambiance libres de droits, trouvées sur Wikimedia Commons. Police Archivo, d’Omnibus-Type. <a href="images/LICENCES.md" target="_blank" rel="noopener">Sources</a></p>';
     if (!P.enLigne) return `<div class="wrap page etroit"><section class="carte"><h2>Sur cet appareil</h2><p>Les comptes ne sont pas encore ouverts. Vos fiches restent sur cet appareil.</p></section>${affichage}${sauvegarde}${credits}</div>`;
     if (P.recuperation()) return `<div class="wrap page etroit"><form class="carte" id="f-mdp"><h2>Nouveau mot de passe</h2><label class="c">Mot de passe, 8 caractères au moins<input id="c-mdp" type="password" autocomplete="new-password" minlength="8"></label><p class="err" id="c-err" role="alert"></p><button class="btn">Changer le mot de passe</button></form></div>`;
-    if (!c) return `<div class="wrap page etroit">${msg}<p class="intro">Avec un compte, vos véhicules et vos factures vous suivent sur tous vos appareils.</p><form class="carte" id="f-compte">${infos.google ? `<button type="button" class="btn large google" data-do="google">${GOOGLE}Continuer avec Google</button><p class="ou"><span>ou avec une adresse e-mail</span></p>` : ''}<label class="c">Adresse e-mail<input id="c-mail" type="email" autocomplete="email" autocapitalize="none" spellcheck="false"></label><label class="c">Mot de passe, 8 caractères au moins<input id="c-mdp" type="password" autocomplete="current-password"></label><p class="err" id="c-err" role="alert"></p><div class="actions"><button class="btn${infos.google ? ' alt' : ''}" value="connexion">Se connecter</button><button class="btn alt" value="inscription">Créer un compte</button></div><button type="button" class="lien" data-do="oubli">Mot de passe oublié</button></form>${affichage}${sauvegarde}${credits}</div>`;
+    if (!c) return `<div class="wrap page etroit">${msg}<p class="intro">Avec un compte, vos véhicules et vos factures vous suivent sur tous vos appareils.</p><form class="carte" id="f-compte">${infos.google ? `<button type="button" class="btn large google" data-do="google">${GOOGLE}Continuer avec Google</button><p class="ou"><span>ou avec une adresse e-mail</span></p>` : ''}<label class="c">Adresse e-mail<input id="c-mail" type="email" autocomplete="email" autocapitalize="none" spellcheck="false"></label><label class="c">Mot de passe, 8 caractères au moins<input id="c-mdp" type="password" autocomplete="current-password"><small>Notez-le bien : Carask ne peut pas le renvoyer par e-mail.</small></label><p class="err" id="c-err" role="alert"></p><div class="actions"><button class="btn${infos.google ? ' alt' : ''}" value="connexion">Se connecter</button><button class="btn alt" value="inscription">Créer un compte</button></div><button type="button" class="lien" data-do="oubli">Mot de passe oublié</button></form>${affichage}${sauvegarde}${credits}</div>`;
     const n = P.aEnvoyer(), sync = {encours: 'Synchronisation en cours…', ok: n ? '' : 'Tout est synchronisé.', 'hors-ligne': 'Hors connexion.', erreur: 'La synchronisation n’a pas abouti. Nouvel essai automatique.'}[infos.sync] || '';
     const notif = {actif: '<p>Les alertes arrivent sur cet appareil : entretiens planifiés, choses à refaire, contrôle technique et échéances.</p><div class="actions"><button class="btn alt" data-do="essai">Envoyer un test</button><button class="btn alt" data-do="notifoff">Désactiver ici</button></div>', refuse: '<p>Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages du navigateur.</p>', impossible: '<p>Ce navigateur ne reçoit pas de notifications. Sur iPhone, ajoutez d’abord l’appli à l’écran d’accueil et ouvrez-la depuis son icône.</p>'}[infos.notif] || '<p>À activer une fois sur chaque appareil qui doit recevoir les alertes : entretiens planifiés, choses à refaire, contrôle technique et échéances.</p><div class="actions"><button class="btn" data-do="notif">Activer les notifications</button></div>';
     return `<div class="wrap page etroit">${msg}<section class="carte"><h2>${esc(c.mail)}</h2><p class="dim">${sync}${n ? ` ${pl(n, 'modification')} à envoyer.` : ''}</p><div class="actions"><button class="btn alt" data-do="synchro">Synchroniser</button><button class="btn alt" data-do="sortir">Se déconnecter</button></div></section><section class="carte"><h2>Notifications</h2>${notif}</section>${affichage}${sauvegarde}<section class="carte"><h2>Supprimer le compte</h2><p class="dim">Efface définitivement vos fiches et vos factures, sur tous vos appareils.</p><div class="actions"><button class="btn alt bad" data-do="supprcompte">Supprimer mon compte</button></div></section><p class="err" id="c-err" role="alert"></p>${credits}</div>`;
@@ -304,7 +304,7 @@ let S = null; /* formulaire ouvert : {genre, id, pieces, factures, retirees, rap
 let fichiers = [], occupe = false;
 const champ = (id, lab, val = '', at = '', aide = '', cl = '') => `<label class="c ${cl}">${lab}<input id="${id}" value="${esc(val)}" ${at}>${aide ? `<small>${aide}</small>` : ''}</label>`;
 const choix = (id, lab, opts, val, cl = '') => `<label class="c ${cl}">${lab}<select id="${id}">${opts.map(([v, t]) => `<option value="${esc(v)}" ${v === val ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
-const zone = (id, lab, val = '') => `<label class="c large">${lab}<textarea id="${id}">${esc(val)}</textarea></label>`;
+const zone = (id, lab, val = '') => `<label class="c large">${lab}<textarea id="${id}" maxlength="20000">${esc(val)}</textarea></label>`;
 const nb = n => n == null ? '' : String(n).replace('.', ',');
 const KM = 'inputmode="numeric" autocomplete="off"', EU = 'inputmode="decimal" autocomplete="off"';
 const noteAlerte = () => infos.notif === 'actif' ? 'La notification arrivera sur les appareils où vous l’avez activée.' : 'Pour recevoir l’alerte, activez les notifications dans « Mon compte ».';
@@ -547,7 +547,9 @@ const enreg = {
   async ech() {
     const b = S.base, type = val('x-type'), date = exige('x-date', 'Indiquez la date de la prochaine échéance.'), mois = +val('x-mois'), avant = val('x-avant'), fin = val('x-fin');
     if (fin && fin < date) throw {champ: 'x-fin', message: 'La dernière échéance doit venir après la prochaine.'};
-    const suite = b.date === date && b.mois === mois, alerte = avant === '' ? '' : ajoute(date, {jours: -avant});
+    const demain = ajoute(jour(), {jours: 1}), suite = b.date === date && b.mois === mois;
+    /* échéance déjà proche : l'alerte part demain plutôt que jamais */
+    let alerte = avant === '' ? '' : ajoute(date, {jours: -avant}); if (alerte && alerte < demain && date >= demain && !(suite && alerte === b.alerte)) alerte = demain;
     await ecrire('planifies', S.id || (S.nouvelId ||= uid()), {ech: true, vehiculeId: exige('x-vehiculeId', 'Choisissez un véhicule.'), type, titre: val('x-titre') || type, montant: nombre('x-montant', 'Montant'), date, mois, fin, avant: avant === '' ? '' : +avant, debut: suite ? b.debut || date : date, rang: suite ? b.rang || 0 : 0, tacite: $('x-tacite').checked, alerte, heure: '09:00', quand: alerte ? instant(alerte) : '', notes: val('x-notes'), fait: false, cree: b.cree || Date.now()});
   },
   async reglages() {
@@ -584,6 +586,7 @@ const enreg = {
     }
     d.factures = S.factures;
     await ecrire('entretiens', S.id || (S.nouvelId ||= uid()), d);
+    if (!S.id) for (const p of plansFaits(d)) await db.update('planifies/' + p.id, {fait: true});
     if (S.planDe) await db.update('planifies/' + S.planDe, {fait: true});
     if (S.rappelDe) await db.update('entretiens/' + S.rappelDe, {rappelFait: true});
     for (const f of S.retirees) try { await assets.delete(f.id); } catch {}
@@ -646,7 +649,8 @@ const actions = {
     try { const u = await assets.adresse(d.id); w ? w.location.replace(u) : location.assign(u); } catch (e) { w?.close(); toast(messageErreur(e)); }
   },
   google: (d, b) => auCompte(b, P.google),
-  oubli: (d, b) => auCompte(b, async () => { if (!$('c-mail').value.trim()) throw {texte: 'Écrivez d’abord votre adresse e-mail.'}; await P.oubli($('c-mail').value); }),
+  /* aucun e-mail ne part de Carask : la connexion Google avec la même adresse est le seul autre chemin vers le compte */
+  oubli: () => { $('c-err').textContent = infos.google ? 'Carask n’envoie pas d’e-mail. Si votre adresse est aussi celle d’un compte Google, touchez « Continuer avec Google » : vous retrouverez vos fiches.' : 'Carask n’envoie pas d’e-mail et ne peut pas donner un nouveau mot de passe.'; },
   synchro: (d, b) => auCompte(b, P.synchro),
   sortir: (d, b) => auCompte(b, async () => {
     if (await P.deconnexion(!!b.dataset.sur)) { toast('Déconnecté.'); return; }

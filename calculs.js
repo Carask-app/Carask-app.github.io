@@ -13,6 +13,10 @@ export const parId = (c, id) => D[c].find(x => x.id === id);
 export const anneeDe = v => v.annee || (v.dateFab || v.dateCirc || '').slice(0, 4);
 export const recents = l => [...l].sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.cree || 0) - (a.cree || 0));
 export const sommePieces = e => (e.pieces || []).reduce((s, p) => s + (p.prix || 0) * (p.qte ?? 1), 0);
+/* une révision ou un contrôle plus récent du même véhicule remplace le rappel des précédents, même saisis après coup */
+const remplace = e => [REVISION, CT].includes(e.type) && D.entretiens.some(x => x.vehiculeId === e.vehiculeId && x.type === e.type && x.id !== e.id && ((x.date || '') > (e.date || '') || x.date === e.date && (x.cree || 0) > (e.cree || 0)));
+/* ce qui était planifié et que cet entretien vient de faire */
+export const plansFaits = d => [REVISION, CT].includes(d.type) ? D.planifies.filter(p => !p.ech && !p.fait && p.vehiculeId === d.vehiculeId && p.type === d.type && p.date <= (d.ctRes === 'cv' ? d.date : ajoute(d.date, {jours: 60}))) : [];
 export const cout = e => e.total ?? (sommePieces(e) + (e.mainOeuvre || 0));
 
 /* ---------- Kilométrage ---------- */
@@ -24,6 +28,12 @@ export const rythme = id => {
   const l = relevesDe(id), fin = l[0]; if (!fin?.date) return null;
   const debut = l.filter(x => x.date && ecart(x.date, fin.date) <= 550).at(-1), j = ecart(debut.date, fin.date), km = fin.km - debut.km;
   return j >= 30 && km > 0 ? km / j : null;
+};
+/* kilométrage estimé à une date, entre deux relevés ou d'après le rythme avant le premier ; null si rien ne permet de le dire */
+export const kmVers = (id, date) => {
+  const l = relevesDe(id).filter(x => x.date), apres = l.filter(x => x.date >= date).at(-1), avant = l.find(x => x.date <= date);
+  if (avant && apres) { const j = ecart(avant.date, apres.date); return Math.round(avant.km + (j ? (apres.km - avant.km) * ecart(avant.date, date) / j : 0)); }
+  const r = rythme(id); return apres && r ? Math.max(0, Math.round(apres.km - r * ecart(date, apres.date))) : null;
 };
 
 /* ---------- Contrôle technique (France) ----------
@@ -40,7 +50,7 @@ export const controle = v => {
     date = d.prochainDate || ajoute(base, {mois: moto ? 36 : 24, jours: -1});
   } else {
     const c = v.dateCirc || v.dateFab;
-    if (c && !(moto && c < '2022')) { const p = ajoute(c, {mois: moto ? 60 : 48, jours: -1}); if (p >= jour()) { date = p; duree = moto ? 1826 : 1461; } }
+    if (c && !(moto && c < '2022')) { const p = ajoute(c, {mois: moto ? 60 : 48, jours: -1}); /* déjà passée : on ne l'annonce que si le véhicule était suivi avant, sinon le contrôle a sans doute été fait sans être noté */ if (p >= jour() || v.cree && jour(new Date(v.cree)) <= p) { date = p; duree = moto ? 1826 : 1461; } }
   }
   if (v.ctDate && v.ctDate > date) date = v.ctDate;
   return date ? {date, duree, note: !!d?.prochainDate && !d.rappelFait && date === d.prochainDate} : {inconnu: true};
@@ -52,7 +62,7 @@ export const rappels = id => {
   const plans = D.planifies.filter(p => !p.fait && !(p.ech && p.tacite && !p.quand));
   const cts = actifs.map(v => ({v, c: controle(v)})).filter(({v, c}) => c.date && !c.note && !plans.some(p => p.vehiculeId === v.id && p.type === CT && p.date <= c.date))
     .map(({v, c}) => ({id: 'ct-' + v.id, ct: true, vehiculeId: v.id, type: CT, titre: c.cv ? 'Contre-visite' : CT, prochainDate: c.date}));
-  return [...D.entretiens, ...plans.map(p => ({...p, plan: true, prochainDate: p.date})), ...cts].filter(e => (e.prochainDate || e.prochainKm != null) && !e.rappelFait && ids.has(e.vehiculeId)).map(e => {
+  return [...D.entretiens.filter(e => !remplace(e)), ...plans.map(p => ({...p, plan: true, prochainDate: p.date})), ...cts].filter(e => (e.prochainDate || e.prochainKm != null) && !e.rappelFait && ids.has(e.vehiculeId)).map(e => {
     const jours = e.prochainDate ? ecart(jour(), e.prochainDate) : Infinity;
     const reste = e.prochainKm != null ? e.prochainKm - (kmDe(e.vehiculeId)?.km ?? 0) : Infinity;
     return {e, jours, reste, etat: jours < 0 || reste <= 0 ? 0 : jours <= (e.type === CT ? 60 : 30) || reste <= 1500 ? 1 : 2};
@@ -73,9 +83,11 @@ export const intervalle = (v, k) => ({...USUELS[v.forme === 'moto' ? 'moto' : 'a
 export const devine = (type, texte) => {
   /* une pièce voisine ne compte pas : « Capteur de pression des pneus » n'est pas un pneu */
   const t = plat(texte).replace(/capteurs? de pression( des)? pneus?/g, ''), l = [];
-  if (type === REVISION || /vidange|filtres? a huile|huile moteur|\b\d{1,2}w-?\d\d\b/.test(t)) l.push('huile');
-  if (/\bpneus?\b/.test(t) && !/pression|crev|permut|equilibr|gonfl/.test(t)) l.push('pneus');
-  if (/plaquettes?|disques? de frein|\bfreins?\b/.test(t.replace(/temoins? d.usure des plaquettes?|(etriers?|flexibles?|cables?|leviers?|pedale|capteurs?|temoins?) de freins?( a main)?/g, '').replace(/(liquide|controle|purge)( (des?|du|liquide))* freins?/g, ''))) l.push('freins');
+  /* vidanger la boîte ou le liquide de frein ne change pas l'huile du moteur ; 75W80 est une huile de boîte */
+  const m = t.replace(/\b(vidange|huile)s?( (de|du|des|la|le|circuit))*( l['’]| )(boites?|liquide|pont|fourche|differentiel|refroidissement|direction|freins?|transmission|embrayage)\b/g, '');
+  if (type === REVISION || /vidange|filtres? a huile|huile moteur|\b(0|5|10|15|20|25)w-?\d\d\b/.test(m)) l.push('huile');
+  if (/\bpneus?\b/.test(t) && (!/pression|crev|permut|equilibr|gonfl/.test(t) || /\b(chang|rempla|neuf|mont(age|e)|pose|achat)/.test(t.replace(/\b(chang|rempla)\w*( (de|du|des|la|le|les))* (valves?|roues?)/g, '')))) l.push('pneus');
+  if (/plaquettes?|disques? de frein|\bfreins?\b/.test(t.replace(/temoins? d.usure des plaquettes?|(etriers?|flexibles?|cables?|leviers?|pedale|capteurs?|temoins?) de freins?( a main)?/g, '').replace(/(liquide|controle|purge|vidange|nettoyage)( (des?|du|la|liquide|circuit))* freins?/g, ''))) l.push('freins');
   if (/(liquide|purge)( (des?|du|circuit|liquide))* freins?/.test(t) && !/(niveau|controle)( (des?|du))* (liquide|purge)/.test(t)) l.push('liqFrein');
   if (/filtre/.test(t)) { if (/\ba air\b/.test(t)) l.push('filtreAir'); if (/habitacle|pollen/.test(t)) l.push('habitacle'); if (/\b(a|au) (gazole|gasoil|carburant)\b/.test(t)) l.push('filtreGazole'); }
   if (/\bbatterie\b/.test(t) && !/(recharge|charge|test|controle)( (de|la|du))* batterie|traction/.test(t)) l.push('batterie');
@@ -94,11 +106,12 @@ export const jauges = v => {
   const r = elementsDe(v).filter(k => { const i = intervalle(v, k); return i.km || i.mois; }).map(k => {
     const i = intervalle(v, k), e = l.find(e => faits(e).includes(k)), base = e || (circ ? {date: circ, km: 0} : null);
     const parts = [];
-    if (base && i.km && base.km != null && km != null) parts.push({reste: 1 - (km - base.km) / i.km, km: base.km + i.km - km});
+    const pose = base?.km ?? (base?.date && i.km ? kmVers(v.id, base.date) : null);
+    if (i.km && pose != null && km != null) parts.push({reste: 1 - (km - pose) / i.km, km: pose + i.km - km});
     if (base?.date && i.mois) { const fin = ajoute(base.date, {mois: i.mois}); parts.push({reste: ecart(jour(), fin) / Math.max(1, ecart(base.date, fin)), jours: ecart(jour(), fin)}); }
     const p = parts.sort((a, b) => a.reste - b.reste)[0];
     /* sans remplacement noté, seul un véhicule encore assez neuf a une jauge */
-    if (!p || (!e && (p.reste <= 0 || km == null && i.km))) return {k, nom: ELEMENTS[k], inconnu: true};
+    if (!p || (!e && (p.reste <= 0 || km == null && i.km))) return {k, nom: ELEMENTS[k], inconnu: true, sansKm: !!e};
     return {k, nom: ELEMENTS[k], ...p, reste: Math.max(0, Math.min(1, p.reste)), etat: etatDe(p.reste)};
   });
   const c = controle(v);
