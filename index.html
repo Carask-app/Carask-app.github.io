@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Carask</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;img-src 'self' data:;connect-src 'self' https://yoszqnmfkfqxertgrggf.supabase.co;object-src 'none';base-uri 'none';form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;img-src 'self' data: blob: https://upload.wikimedia.org https://thumb.wikimedia.org;connect-src 'self' https://yoszqnmfkfqxertgrggf.supabase.co https://commons.wikimedia.org;object-src 'none';base-uri 'none';form-action 'none'">
 <meta name="description" content="Suivi des entretiens de vos véhicules">
 <meta name="theme-color" content="#0f1720">
 <meta name="referrer" content="no-referrer">
@@ -19,12 +19,13 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><div class="wrap">
-  <a class="nom" href="#vehicules">Carask</a>
-  <nav aria-label="Rubriques"><a href="#vehicules"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 16v-3l2-1 2-5h10l2 5 2 1v3zM7 16v2M17 16v2M6 12h12"/></svg>Véhicules</a><a href="#entretiens"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.500-5.500a4 4 0 0 0 5-5L15 12l-3-3z"/></svg>Entretiens</a><a href="#planning"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="5" width="17" height="15" rx="3"/><path d="M3.500 10h17M8 3v4M16 3v4"/></svg>Planning</a><a href="#pieces"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Pièces</a><a href="#garages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V9l9-5 9 5v11M7 20v-8h10v8M7 16h10"/></svg>Garages</a></nav>
-  <div class="droite"><button class="btn main" id="ajout" data-do="entretien">Ajouter un entretien</button>
-  <a id="moi" href="#compte" aria-label="Mon compte"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c1-4 4-5.500 7.500-5.500s6.500 1.500 7.500 5.500"/></svg></a></div>
+<header><div class="wrap top">
+  <h1 id="titre">Carask</h1>
+  <a id="cherche" href="#entretiens" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/></svg><span>Entretien, pièce, garage…</span></a>
+  <button id="plus" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  <a id="moi" href="#compte" aria-label="Mon compte"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500c1-4 4-5.500 7.500-5.500s6.500 1.500 7.500 5.500"/></svg></a>
 </div></header>
+<nav aria-label="Rubriques"><a href="#vehicules"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5.500v-5.500h-5V20H4z"/></svg>Accueil</a><a href="#entretiens"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.500 6.500a4 4 0 0 0-5 5L4 17l3 3 5.500-5.500a4 4 0 0 0 5-5L15 12l-3-3z"/></svg>Entretiens</a><a href="#planning"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="5" width="17" height="15" rx="3"/><path d="M3.500 10h17M8 3v4M16 3v4"/></svg>Planning</a><a href="#pieces"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Pièces</a><a href="#garages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V9l9-5 9 5v11M7 20v-8h10v8M7 16h10"/></svg>Garages</a></nav>
 <main id="vue"></main>
 <dialog id="dlg" aria-labelledby="dlgt"></dialog>
 <div id="toast" role="status" hidden></div>

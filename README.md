@@ -13,3 +13,6 @@ Suivi des entretiens du parc automobile familial : véhicules, entretiens, pièc
 3. Exécuter `supabase/alertes.sql` : il crée le code d'appel dans Vault et programme un appel toutes les 5 minutes. Au premier appel, la fonction crée la paire de clés des notifications et la range dans Vault.
 4. Reporter la clé publique (`al_vapid_publique` dans Vault) dans `config.js`. Ne jamais publier les deux autres.
 5. Dans Supabase, Authentication : mettre l'adresse du site dans les adresses de retour autorisées.
+
+## Photos des véhicules
+`photos.js` montre la photo choisie par la personne, sinon une photo libre du modèle trouvée sur Wikimedia Commons (auteur et licence affichés sur la fiche), sinon le dessin de `dessin.js`. La recherche envoie seulement la marque, le modèle et l'année à Wikimedia.

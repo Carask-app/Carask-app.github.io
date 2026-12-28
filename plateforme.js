@@ -76,7 +76,7 @@ const jeton = async force => {
 const avec = async f => { try { return await f(await jeton()); } catch (e) { if (e.status !== 401) throw e; return f(await jeton(true)); } };
 /* La session s'arrête mais les fiches restent, liées à leur compte (al-uid). */
 const finSession = () => { ses = null; oter('al-ses'); etat(); };
-const vider = () => { cles().forEach(oter); ['al-rev', 'al-uid', 'al-ses', 'al-notif'].forEach(oter); ses = null; prevenir(); };
+const vider = () => { cles().forEach(oter); Object.keys(localStorage).filter(k => k.startsWith('al-ph:')).forEach(oter); globalThis.caches?.delete('photos-carask').catch(() => {}); ['al-rev', 'al-uid', 'al-ses', 'al-notif'].forEach(oter); ses = null; prevenir(); };
 const entrer = async r => {
   const uid = lire('al-uid');
   if (uid && uid !== r.user.id) {
@@ -238,8 +238,8 @@ export const essaiNotif = async () => { const a = await abonnement(); if (!a) th
 const enB64 = b => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1] || ''); r.onerror = ko; r.readAsDataURL(b); });
 export const exporter = async avance => {
   const s = {appli: 'autolob', version: 1, le: new Date().toISOString(), fiches: Object.fromEntries(COLS.map(c => [c, liste(c)])), factures: {}};
-  const l = s.fiches.entretiens.flatMap(e => e.factures || []);
-  if (l.length && !ses) throw echec('Connectez-vous pour inclure les factures dans la sauvegarde.');
+  const l = [...s.fiches.entretiens.flatMap(e => e.factures || []), ...s.fiches.vehicules.filter(v => v.photo?.id).map(v => ({id: v.photo.id, nom: 'photo.jpg'}))];
+  if (l.length && !ses) throw echec('Connectez-vous pour inclure les factures et les photos dans la sauvegarde.');
   for (const [n, f] of l.entries()) { avance?.(n + 1, l.length); const b = await factures.contenu(f.id); s.factures[f.id] = {nom: f.nom, type: b.type, contenu: await enB64(b)}; }
   return new Blob([JSON.stringify(s)], {type: 'application/json'});
 };
@@ -261,6 +261,10 @@ export const importer = async (fichier, avance) => {
         l.push({id: change[f.id], nom: f.nom});
       }
       d.factures = l;
+    }
+    if (c === 'vehicules' && d.photo?.id) {
+      const p = s.factures?.[d.photo.id];
+      if (p) { avance?.(++n, nb); d.photo = {id: (await factures.upload(new File([Uint8Array.from(atob(p.contenu), k => k.charCodeAt(0))], p.nom, {type: p.type}))).id}; }
     }
     if (c === 'planifies' && !d.quand && d.alerte) d.quand = instant(d.alerte, d.heure);
     poser(`${c}/${id}`, d);
