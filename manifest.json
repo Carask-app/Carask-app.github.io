@@ -1,0 +1,16 @@
+{
+  "name": "Carask",
+  "short_name": "Carask",
+  "description": "Suivi des entretiens de vos véhicules",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f1720",
+  "theme_color": "#0f1720",
+  "icons": [
+    {"src": "icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icone.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icone-masque.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

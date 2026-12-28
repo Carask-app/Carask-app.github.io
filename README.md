@@ -1,0 +1,15 @@
+# Carask
+
+Suivi des entretiens du parc automobile familial : véhicules, entretiens, pièces, garages, factures, planning avec alertes.
+
+- `index.html`, `style.css`, `app.js` : écrans. `plateforme.js` : données locales, compte, synchronisation, factures, notifications. Aucune étape de construction.
+- `config.js` : adresse et clé **publique** Supabase, clé publique des notifications.
+- `supabase/schema.sql` : tables, fonctions et droits. `supabase/functions/alertes` : envoi des alertes.
+
+## Mise en service
+
+1. Exécuter `supabase/schema.sql` dans le projet Supabase (`yoszqnmfkfqxertgrggf`).
+2. Déployer la fonction `alertes` sans vérification automatique du jeton (elle le vérifie elle-même). Aucun secret à saisir.
+3. Exécuter `supabase/alertes.sql` : il crée le code d'appel dans Vault et programme un appel toutes les 5 minutes. Au premier appel, la fonction crée la paire de clés des notifications et la range dans Vault.
+4. Reporter la clé publique (`al_vapid_publique` dans Vault) dans `config.js`. Ne jamais publier les deux autres.
+5. Dans Supabase, Authentication : mettre l'adresse du site dans les adresses de retour autorisées.
