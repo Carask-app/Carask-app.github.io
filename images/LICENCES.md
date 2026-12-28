@@ -18,3 +18,7 @@ Toutes ces photos sont libres de droits : CC0 ou marque du domaine public. Elles
 # Police
 
 `police/archivo.woff2` : Archivo, Omnibus-Type, SIL Open Font License 1.1 (`police/OFL.txt`).
+
+# Logo
+
+`logo.svg`, `icone*.png`, `badge.png` et `images/ecusson.svg` : dessin fait pour Carask. La voiture est redessinée d’après le modèle 3D [Car Concept](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept), © 2024 Eric Chadwick, Darmstadt Graphics Group GmbH, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr) : rendu à plat, calandre, roues et couleurs changées, logos retirés. Le mot « Carask » est tracé avec Holtwood One SC, SIL Open Font License 1.1.
