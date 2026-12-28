@@ -411,7 +411,7 @@ const groupe = (t, corps) => corps ? `<section>${t ? `<h3>${t}</h3>` : ''}${corp
 const majListe = () => { if ($('cx-l')) $('cx-l').innerHTML = listeChoix(); };
 /* Les versions d'une marque arrivent à part : la liste se redessine quand elles sont là. */
 const versionsDe = (type, marque) => Cat.chargerVersions(type, marque).catch(() => { if (S?.genre === 'choix') S.panneV = true; }).then(() => { if (S?.genre === 'choix' && !sauterVersion() && (S.q.trim() || ETAPES[S.et] === 'version')) majListe(); });
-const etiquette = v => `<b>${esc(v.nom)}</b><small>${[ENERGIES[v.energie], v.de && (v.de === v.a ? v.de : `${v.de} à ${v.a}`)].filter(Boolean).join(' · ')}</small>`;
+const etiquette = v => `<b>${esc(v.nom)}</b><small>${[ENERGIES[v.energie], v.de && (v.de === v.a ? v.de : `${v.de} à ${v.a}`), v.gb && 'nom relevé au Royaume-Uni'].filter(Boolean).join(' · ')}</small>`;
 const optVersion = (v, i, saut = '', avant = '') => `<button type="button" class="opt double" data-do="choix" data-v="${esc(v.nom)}" data-w="${i}"${saut}>${avant}${etiquette(v)}</button>`;
 /* Résultats qui sautent des étapes : un modèle trouvé dans toutes les marques, ou une version précise. */
 const raccourcis = (q, type, marque) => {
@@ -438,8 +438,8 @@ const listeChoix = () => {
   const ecrire = l => q.trim() && !Cat.exact(l, q) ? `<button type="button" class="btn alt large" data-do="choix" data-v="${esc(q.trim())}">Utiliser « ${esc(q.trim())} »</button>` : '';
   if (e === 'version') {
     const t = Cat.versions(c.type, c.marque, c.modele).map((v, i) => ({...v, i})); if (!t.length) return '<p class="dim">Chargement des versions…</p>';
-    const vues = Cat.chercher(t, q), bonne = v => !c.annee || v.de - 1 <= +c.annee && v.a + 1 >= +c.annee, l = x => x.length ? `<div class="opts larges">${x.map(v => optVersion(v, v.i)).join('')}</div>` : '';
-    return groupe(c.annee ? `Vendues vers ${esc(c.annee)}` : '', l(vues.filter(bonne))) + groupe('Autres années', l(vues.filter(v => !bonne(v)))) + ecrire(t);
+    const vues = Cat.chercher(t, q), bonne = v => !c.annee || !v.de || v.de - 1 <= +c.annee && v.a + 1 >= +c.annee, l = x => x.length ? `<div class="opts larges">${x.map(v => optVersion(v, v.i)).join('')}</div>` : '';
+    return groupe(c.annee ? `Vendues vers ${esc(c.annee)}, ou sans date connue` : '', l(vues.filter(bonne))) + groupe('Autres années', l(vues.filter(v => !bonne(v)))) + ecrire(t);
   }
   const tout = e === 'marque' ? Cat.marques(c.type) : Cat.modeles(c.type, c.marque), l = Cat.chercher(tout, q), opts = x => x.length ? `<div class="opts">${x.map(o => optChoix(o.nom, esc(o.nom))).join('')}</div>` : '';
   /* un début de marque suffit ; sinon la recherche va aussi voir dans les modèles et les versions */
@@ -451,7 +451,7 @@ const listeChoix = () => {
 };
 const dessineChoix = () => {
   const e = ETAPES[S.et], saisie = SAISIES[e], deja = [S.c.marque, S.c.modele, S.c.annee].filter(Boolean).join(' ');
-  $('dlg').innerHTML = `<form id="f-choix" class="photo choisir"><div class="tete"><div class="tt">${S.et || S.retour ? `<button type="button" class="rond" data-do="choixretour" aria-label="Revenir">${ic(I.retour)}</button>` : ''}<h2 id="dlgt" tabindex="-1">${QUESTIONS[S.et]}</h2><button type="button" class="rond" data-do="fermer" aria-label="Fermer">${ic(CROIX)}</button></div>${deja ? `<p class="dim">${esc(deja)}</p>` : ''}${saisie ? `<div class="recherche">${ic(LOUPE, 22)}<input id="cx-q" type="search" enterkeyhint="done" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="80" placeholder="${saisie[0]}" aria-label="${saisie[1]}" value="${esc(S.q)}"></div>` : ''}</div><div id="cx-l" class="pile-c">${listeChoix()}</div><div class="fin">${S.et > 2 ? '<button type="button" class="lien" data-do="choix" data-v="">Je ne sais pas</button>' : '<button type="button" class="lien" data-do="choixmain">Remplir la fiche moi-même</button>'}${saisie ? '<p class="credit">D’après <a href="https://vehiclesdb.com" target="_blank" rel="noopener">VehiclesDB</a> et <a href="https://github.com/mirkobechini/openvehicle-data" target="_blank" rel="noopener">openvehicle-data</a> (CC BY 4.0), l’ADEME et le registre néerlandais RDW, complétés pour la France. <a href="catalogue/LICENCES.md" target="_blank" rel="noopener">Sources</a></p>' : ''}</div></form>`;
+  $('dlg').innerHTML = `<form id="f-choix" class="photo choisir"><div class="tete"><div class="tt">${S.et || S.retour ? `<button type="button" class="rond" data-do="choixretour" aria-label="Revenir">${ic(I.retour)}</button>` : ''}<h2 id="dlgt" tabindex="-1">${QUESTIONS[S.et]}</h2><button type="button" class="rond" data-do="fermer" aria-label="Fermer">${ic(CROIX)}</button></div>${deja ? `<p class="dim">${esc(deja)}</p>` : ''}${saisie ? `<div class="recherche">${ic(LOUPE, 22)}<input id="cx-q" type="search" enterkeyhint="done" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="80" placeholder="${saisie[0]}" aria-label="${saisie[1]}" value="${esc(S.q)}"></div>` : ''}</div><div id="cx-l" class="pile-c">${listeChoix()}</div><div class="fin">${S.et > 2 ? '<button type="button" class="lien" data-do="choix" data-v="">Je ne sais pas</button>' : '<button type="button" class="lien" data-do="choixmain">Remplir la fiche moi-même</button>'}${saisie ? '<p class="credit">D’après <a href="https://vehiclesdb.com" target="_blank" rel="noopener">VehiclesDB</a> et <a href="https://github.com/mirkobechini/openvehicle-data" target="_blank" rel="noopener">openvehicle-data</a> (CC BY 4.0), l’ADEME, les registres néerlandais et britannique et open-ev-data, complétés pour la France. <a href="catalogue/LICENCES.md" target="_blank" rel="noopener">Sources</a></p>' : ''}</div></form>`;
   $('dlg').scrollTop = 0; $('dlgt').focus();
 };
 const finirChoix = () => {

@@ -15,7 +15,7 @@ const cle = (type, marque) => `${type}-${net(marque)}`;
 export const chargerVersions = (type, marque) => { const k = cle(type, marque); if (!ligneDe(type, marque)?.[2]) return Promise.resolve(); fichiers[k] ||= {}; return fichiers[k].p ||= lire(`catalogue/versions/${encodeURIComponent(k)}.json`).then(d => { fichiers[k].d = d; }).catch(e => { fichiers[k].p = null; throw e; }); };
 /* Vrai quand on sait s'il y a des versions : fichier chargé, ou marque qui n'en a pas */
 export const versionsPretes = (type, marque) => !ligneDe(type, marque)?.[2] || !!fichiers[cle(type, marque)]?.d;
-export const versions = (type, marque, modele) => (fichiers[cle(type, marque)]?.d?.[modele] || []).map(([nom, energie, ch, de, a]) => ({nom: [nom, ch && !new RegExp(`\\b${ch} ?ch\\b`, 'i').test(nom) ? ch + ' ch' : ''].filter(Boolean).join(' '), energie, de, a}));
+export const versions = (type, marque, modele) => (fichiers[cle(type, marque)]?.d?.[modele] || []).map(([nom, energie, ch, de, a, gb]) => ({nom: [nom, ch && !new RegExp(`\\b${ch} ?ch\\b`, 'i').test(nom) ? ch + ' ch' : ''].filter(Boolean).join(' '), energie, de, a, gb}));
 
 /* ---------- Recherche ---------- */
 /* « VT125C » donne vt, 125, c : lettres et chiffres se cherchent séparément */

@@ -9,6 +9,11 @@ Les noms des modèles viennent de `complements-auto.txt` et `complements-moto.tx
 - **RDW**, registre néerlandais des immatriculations, [opendata.rdw.nl](https://opendata.rdw.nl/), domaine public (CC0). Seuls des totaux par modèle sont utilisés : aucune plaque n'est conservée.
 - **openvehicle-data** (version 0.10.0), [github.com/mirkobechini/openvehicle-data](https://github.com/mirkobechini/openvehicle-data), CC BY 4.0. Contient des données de l'Agence européenne pour l'environnement (EEA / DG CLIMA, CC BY 4.0), du RDW, de Traficom (CC BY 4.0) et de Wikidata (CC0).
 
+- **Registre britannique**, « Vehicle licensing statistics data files », tables VEH0220 et VEH0270, Department for Transport et DVLA, [gov.uk](https://www.gov.uk/government/statistical-data-sets/vehicle-licensing-statistics-data-files). Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/). Une finition qui n'a été vue que dans ce registre porte la mention « nom relevé au Royaume-Uni » : elle peut s'appeler autrement en France.
+- **open-ev-data**, [github.com/open-ev-data/open-ev-data-dataset](https://github.com/open-ev-data/open-ev-data-dataset), [Community Data License Agreement, Permissive, 2.0](https://cdla.dev/permissive-2-0/). Variantes et batteries des voitures électriques.
+
+Quand aucun registre ne donne de nom de version, l'appli montre le moteur : cylindrée, puissance, nombre de cylindres ou tranche de cylindrée, tels que le registre les écrit.
+
 Modifications faites par Carask : noms réunis et remis en français, codes et doublons retirés, puissances converties de kW en chevaux, valeurs isolées écartées.
 
 ---
