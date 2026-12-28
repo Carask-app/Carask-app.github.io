@@ -10,6 +10,7 @@ Suivi des entretiens du parc automobile familial : véhicules, entretiens, pièc
 - `carburants.js` : prix des stations, d'après le fichier de l'État (data.economie.gouv.fr, Licence Ouverte 2.0). La ville écrite ou la position arrondie à un kilomètre part seulement quand la personne cherche.
 - `enseignes/` : enseigne de chaque station par numéro officiel, d'après OpenStreetMap (ODbL, voir `enseignes/LICENCE.md`).
 - `tutoriels.js` : liens vers des recherches de vidéos et les guides d'Autodoc Club. Rien n'est chargé dans l'appli.
+- `pieces.js` : pièces courantes par famille, selon le type et l'énergie du véhicule et liens pour trouver une référence. Les références affichées sont seulement celles notées par la personne.
 - `config.js` : adresse et clé **publique** Supabase, clé publique des notifications.
 - `supabase/schema.sql` : tables, fonctions et droits. `supabase/functions/alertes` : envoi des alertes.
 

@@ -71,10 +71,11 @@ const USUELS = {
 export const elementsDe = v => Object.keys(USUELS[v.forme === 'moto' ? 'moto' : 'auto']).filter(k => !(v.energie === 'Électrique' && ['huile', 'filtreAir', 'distrib'].includes(k)) && (k !== 'filtreGazole' || v.energie === 'Diesel'));
 export const intervalle = (v, k) => ({...USUELS[v.forme === 'moto' ? 'moto' : 'auto'][k], ...v.reglages?.[k]});
 export const devine = (type, texte) => {
-  const t = plat(texte), l = [];
+  /* une pièce voisine ne compte pas : « Capteur de pression des pneus » n'est pas un pneu */
+  const t = plat(texte).replace(/capteurs? de pression( des)? pneus?/g, ''), l = [];
   if (type === REVISION || /vidange|filtres? a huile|huile moteur|\b\d{1,2}w-?\d\d\b/.test(t)) l.push('huile');
   if (/\bpneus?\b/.test(t) && !/pression|crev|permut|equilibr|gonfl/.test(t)) l.push('pneus');
-  if (/plaquettes?|disques? de frein|\bfreins?\b/.test(t.replace(/(liquide|controle|purge)( (des?|du|liquide))* freins?/g, ''))) l.push('freins');
+  if (/plaquettes?|disques? de frein|\bfreins?\b/.test(t.replace(/temoins? d.usure des plaquettes?|(etriers?|flexibles?|cables?|leviers?|pedale|capteurs?|temoins?) de freins?( a main)?/g, '').replace(/(liquide|controle|purge)( (des?|du|liquide))* freins?/g, ''))) l.push('freins');
   if (/(liquide|purge)( (des?|du|circuit|liquide))* freins?/.test(t) && !/(niveau|controle)( (des?|du))* (liquide|purge)/.test(t)) l.push('liqFrein');
   if (/filtre/.test(t)) { if (/\ba air\b/.test(t)) l.push('filtreAir'); if (/habitacle|pollen/.test(t)) l.push('habitacle'); if (/\b(a|au) (gazole|gasoil|carburant)\b/.test(t)) l.push('filtreGazole'); }
   if (/\bbatterie\b/.test(t) && !/(recharge|charge|test|controle)( (de|la|du))* batterie|traction/.test(t)) l.push('batterie');

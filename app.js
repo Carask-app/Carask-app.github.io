@@ -9,6 +9,7 @@ import * as Camp from './campagnes.js';
 import * as Cat from './catalogue.js';
 import * as Carb from './carburants.js';
 import * as Tuto from './tutoriels.js';
+import * as Pcs from './pieces.js';
 
 /* ---------- Outils ---------- */
 const $ = id => document.getElementById(id);
@@ -300,7 +301,7 @@ const formes = {
   entretien: e => [e.id ? 'Modifier l’entretien' : 'Nouvel entretien', `<div class="lecture"><label class="btn alt large">${ic(I.dossier)}Remplir avec une facture<input type="file" id="x-lire" accept="application/pdf,image/*"></label><p class="dim" id="x-lire-etat" role="status">Photo ou PDF, lu sur votre appareil. Au premier usage, il télécharge environ 6 Mo.</p></div><div class="champs">${choix('x-vehiculeId', 'Véhicule', [...(e.vehiculeId || D.vehicules.filter(v => !v.archive).length === 1 ? [] : [['', 'Choisir…']]), ...D.vehicules.filter(v => !v.archive || v.id === e.vehiculeId).map(v => [v.id, nomV(v)])], e.vehiculeId)}${choix('x-type', 'Type', [...(e.type ? [] : [['', 'Choisir…']]), ...typesAvec([e.type]).map(t => [t, t])], e.type || '')}${champ('x-titre', 'Travaux effectués', e.titre, 'required placeholder="Vidange et filtre à huile"', '', 'large')}${champ('x-date', 'Date', e.date || jour(), 'type="date" required')}${champ('x-km', 'Kilométrage', e.km, KM)}${choix('x-ctRes', 'Résultat du contrôle', [['', 'Non précisé'], ['ok', 'Favorable'], ['cv', 'Contre-visite à passer']], e.ctRes || '')}</div>
     <fieldset id="z-fait"><legend>Ce qui a été changé</legend><p class="dim">La jauge de chaque pièce cochée repart du maximum.</p><div class="coches">${Object.entries(ELEMENTS).map(([k, n]) => `<label><input type="checkbox" id="x-fait-${k}" ${e.id && faits(e).includes(k) ? 'checked' : ''}><span>${n}</span></label>`).join('')}</div></fieldset>
     <fieldset><legend>Fait par</legend><div class="choix"><label><input type="radio" name="par" id="x-moi" value="moi" ${e.par !== 'garage' ? 'checked' : ''}>Moi-même</label><label><input type="radio" name="par" id="x-gar" value="garage" ${e.par === 'garage' ? 'checked' : ''}>Un garage</label></div><div class="champs" id="z-garage">${choix('x-garageId', 'Quel garage', [['', 'Choisir…'], ...D.garages.map(g => [g.id, g.nom]), ['+', 'Nouveau garage…']], e.garageId || '')}${champ('x-garageNom', 'Nom du nouveau garage')}</div></fieldset>
-    <fieldset><legend>Pièces</legend><div id="z-pieces" style="display:grid;gap:10px"></div><div><button type="button" class="btn alt" data-do="piece">Ajouter une pièce</button></div></fieldset>
+    <fieldset><legend>Pièces</legend><div id="z-pieces" style="display:grid;gap:10px"></div><div class="actions"><button type="button" class="btn alt" data-do="pieces" id="b-pieces" aria-expanded="false" aria-controls="z-liste">${ic(I.piece)}Choisir dans la liste</button><button type="button" class="btn alt" data-do="piece">Écrire une pièce</button></div><div id="z-liste" class="lpieces" hidden></div></fieldset>
     <fieldset><legend>Coût</legend><div class="champs">${champ('x-mainOeuvre', 'Main-d’œuvre (€)', nb(e.mainOeuvre), EU)}${champ('x-total', 'Total payé (€)', nb(e.total), EU, '<span id="z-total"></span>')}</div></fieldset>
     <fieldset><legend>Factures</legend><div class="docs" id="z-factures"></div>${actif() ? '<label class="c">Joindre des PDF ou des photos<input type="file" id="x-fichiers" multiple accept="application/pdf,image/jpeg,image/png,image/webp"><small>32 Mo maximum par fichier</small></label>' : '<p class="dim">Connectez-vous dans « Mon compte » pour joindre des factures.</p>'}</fieldset>
     <fieldset><legend>À refaire</legend><div class="champs">${champ('x-prochainDate', 'Avant le', e.prochainDate, 'type="date"')}${champ('x-prochainKm', 'Ou au kilométrage', e.prochainKm, KM)}</div></fieldset>${zone('x-notes', 'Notes', e.notes)}`],
@@ -310,9 +311,26 @@ const formes = {
   dossier: v => ['Dossier de revente', `<p>Un PDF avec la photo, les kilométrages et tout l’historique de ${esc(nomV(v))}, à donner à l’acheteur. Il se crée sur votre appareil, rien n’est envoyé.</p><div><label class="k"><input type="checkbox" id="x-d-prix" checked> Montrer les prix</label><label class="k"><input type="checkbox" id="x-d-immat"> Montrer l’immatriculation et le numéro de série</label><label class="k"><input type="checkbox" id="x-d-etat" checked> Montrer l’état estimé (jauges)</label></div><p class="dim">Les noms des factures sont listés. Les factures elles-mêmes sont à remettre à part.</p>`, 'Créer le PDF']
 };
 const choixV = r => choix('x-vehiculeId', 'Véhicule', [...(r.vehiculeId ? [] : [['', 'Choisir…']]), ...D.vehicules.filter(v => !v.archive || v.id === r.vehiculeId).map(v => [v.id, nomV(v)])], r.vehiculeId || '');
-const dessinePieces = () => {
-  $('z-pieces').innerHTML = S.pieces.map((p, i) => [['nom', 'Pièce', ''], ['ref', 'Référence', 'autocomplete="off"'], ['qte', 'Qté', EU], ['prix', 'Prix unit. €', EU]].map(([k, l, a]) => `<label>${l}<input id="p-${k}-${i}" data-p="${k}" data-i="${i}" value="${esc(p[k])}" ${a}></label>`).join('') + `<button type="button" data-do="otepiece" data-i="${i}" aria-label="Retirer cette pièce">×</button>`).map(h => `<div class="piece">${h}</div>`).join('');
+const aideRef = p => {
+  const v = parId('vehicules', $('x-vehiculeId').value); if (!v) return '<p class="aide dim">Choisissez d’abord le véhicule, en haut de la fiche.</p>';
+  const c = Pcs.catalogue(v), lien = (u, t) => `<a class="btn alt" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${t}</a>`;
+  return `<div class="aide">${v.vin ? `<p>N° de série : <b>${esc(v.vin)}</b></p>` : '<p>Le n° de série (case E de la carte grise) donne la bonne référence. Ajoutez-le dans la fiche du véhicule pour l’avoir ici.</p>'}<div class="actions">${v.vin ? `<button type="button" class="btn alt" data-do="copiervin" data-vin="${esc(v.vin)}">Copier le n° de série</button>` : ''}${c ? lien(c, 'Catalogue d’origine') : ''}${lien(Pcs.recherche(v, p.nom.trim()), 'Chercher sur le web')}</div><p class="dim">${c ? 'Le catalogue 7zap est en anglais, avec une partie payante. ' : ''}Comparez toujours avec le numéro inscrit sur l’ancienne pièce, surtout pour les freins. Carask vous reproposera la référence notée au prochain entretien.</p></div>`;
 };
+const dessinePieces = () => {
+  $('z-pieces').innerHTML = S.pieces.map((p, i) => [['nom', 'Pièce', ''], ['ref', 'Référence', 'autocomplete="off"'], ['qte', 'Qté', EU], ['prix', 'Prix unit. €', EU]].map(([k, l, a]) => `<label>${l}<input id="p-${k}-${i}" data-p="${k}" data-i="${i}" value="${esc(p[k])}" ${a}></label>`).join('') + `<button type="button" data-do="otepiece" data-i="${i}" aria-label="Retirer cette pièce">×</button>${p.ref ? '' : `<button type="button" class="lien" data-do="aideref" data-i="${i}" aria-expanded="${S.aideRef === i}">Trouver la référence</button>`}${S.aideRef === i && !p.ref ? aideRef(p) : ''}`).map(h => `<div class="piece">${h}</div>`).join('');
+};
+/* liste des pièces du véhicule choisi, par famille ; toucher ajoute la pièce, retoucher la retire */
+const cleP = p => plat(p.nom).trim() + '|' + plat(p.ref || '').trim();
+const pucePiece = (nom, ref = '') => { const on = S.pieces.some(p => ref ? cleP(p) === cleP({nom, ref}) : plat(p.nom).trim() === plat(nom)); return `<button type="button" class="chip${on ? ' on' : ''}" data-do="prendre" data-nom="${esc(nom)}" data-ref="${esc(ref)}" aria-pressed="${on}">${on ? ic(I.ok, 18) : ''}<span>${esc(nom)}${ref ? `<small>Réf. ${esc(ref)}</small>` : ''}</span></button>`; };
+const corpsPieces = () => {
+  const v = parId('vehicules', $('x-vehiculeId').value); if (!v) return '<p class="dim">Choisissez d’abord le véhicule, en haut de la fiche.</p>';
+  const q = S.qPiece || '', m = plat(q).trim(), vues = new Set(), deja = recents(D.entretiens.filter(e => e.vehiculeId === v.id && e.id !== S.id)).flatMap(e => e.pieces || []).filter(p => p.nom && !vues.has(cleP(p)) && vues.add(cleP(p)) && (!m || plat(`${p.nom} ${p.ref}`).includes(m))).slice(0, 12);
+  const l = Pcs.chercher(v, q), exact = l.some(f => f.pieces.some(p => plat(p) === m));
+  return `${deja.length ? `<section><h3>Déjà notées sur ce véhicule</h3><div class="puces">${deja.map(p => pucePiece(p.nom, p.ref)).join('')}</div></section>` : ''}${l.map(f => `<details ${m || S.familles?.has(f.nom) ? 'open' : ''} data-famille="${esc(f.nom)}"><summary>${ic(I[f.picto], 22)}<span>${f.nom}</span><small>${f.pieces.length}</small></summary><div class="puces">${f.pieces.map(p => pucePiece(p)).join('')}</div></details>`).join('')}${m && !exact ? `<button type="button" class="btn alt large" data-do="prendre" data-nom="${esc(q.trim())}" data-ref="">Ajouter « ${esc(q.trim())} »</button>` : ''}${v.energie ? '' : '<p class="dim">Précisez l’énergie dans la fiche du véhicule pour une liste plus juste.</p>'}`;
+};
+const dessineListe = () => { if ($('lp-corps') && !$('z-liste').hidden) $('lp-corps').innerHTML = corpsPieces(); };
+/* sans titre écrit par la personne, les pièces choisies le remplissent */
+const titrePieces = () => { const t = $('x-titre'); if (t.value.trim() && t.value !== S.titreAuto) return; const n = S.pieces.map(p => p.nom.trim()).filter(Boolean); t.value = S.titreAuto = n.length > 3 ? `${n.slice(0, 3).join(', ')} et ${n.length - 3} de plus` : n.join(', '); };
 const dessineFactures = () => { $('z-factures').innerHTML = S.factures.map((f, i) => `<span>${lienFacture(f)}<button type="button" data-do="otefacture" data-i="${i}">Retirer</button></span>`).join('') + fichiers.map((f, i) => `<span>${esc(f.name)}<button type="button" data-do="otefichier" data-i="${i}">Retirer</button></span>`).join(''); };
 const majForm = () => {
   if (S?.genre !== 'entretien') return;
@@ -631,8 +649,17 @@ const actions = {
   voirg: d => { Object.assign(F, {q: '', v: '', type: '', par: d.id}); location.hash = 'entretiens'; },
   csv,
   fermer,
+  pieces: (d, b) => { const z = $('z-liste'), ouvre = z.hidden; z.hidden = !ouvre; b.setAttribute('aria-expanded', ouvre); if (ouvre) { S.familles ||= new Set(); z.innerHTML = `<div class="recherche">${ic(LOUPE, 22)}<input id="lp-q" type="search" enterkeyhint="done" autocomplete="off" maxlength="60" placeholder="Chercher une pièce" aria-label="Chercher une pièce" value="${esc(S.qPiece || '')}"></div><div id="lp-corps">${corpsPieces()}</div>`; } },
+  aideref: d => { S.aideRef = S.aideRef === +d.i ? null : +d.i; dessinePieces(); },
+  copiervin: async d => { try { await navigator.clipboard.writeText(d.vin); toast('N° de série copié.'); } catch { toast('La copie n’a pas marché. Appuyez longuement sur le numéro.'); } },
+  prendre: d => {
+    const meme = p => d.ref ? cleP(p) === cleP(d) : plat(p.nom).trim() === plat(d.nom).trim(), i = S.pieces.findIndex(meme), p = S.pieces[i];
+    if (p && ((p.ref && !d.ref) || p.prix)) return toast('Cette pièce a déjà une référence ou un prix. Retirez-la avec la croix, au-dessus de la liste.');
+    if (p) S.pieces.splice(i, 1); else { const vide = S.pieces.findIndex(p => !p.nom && !p.ref && !p.prix), n = {nom: d.nom, ref: d.ref, qte: '1', prix: ''}; vide < 0 ? S.pieces.push(n) : S.pieces[vide] = n; }
+    S.modifie = true; titrePieces(); dessinePieces(); dessineListe(); majForm();
+  },
   piece: () => { S.pieces.push({nom: '', ref: '', qte: '1', prix: ''}); dessinePieces(); $('p-nom-' + (S.pieces.length - 1)).focus(); },
-  otepiece: d => { S.pieces.splice(d.i, 1); dessinePieces(); majForm(); },
+  otepiece: d => { S.aideRef = null; S.pieces.splice(d.i, 1); titrePieces(); dessinePieces(); dessineListe(); majForm(); },
   otefacture: d => { S.retirees.push(...S.factures.splice(d.i, 1)); dessineFactures(); },
   otefichier: d => { fichiers.splice(d.i, 1); dessineFactures(); },
   supprimer: (d, b) => {
@@ -649,12 +676,13 @@ document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-do]'); if (!b || (occupe && $('dlg').contains(b))) return;
   actions[b.dataset.do](b.dataset, b);
 });
-document.addEventListener('toggle', ev => { const id = ev.target.dataset?.id; if (id && ev.target.matches('details')) ev.target.open ? ouverts.add(id) : ouverts.delete(id); }, true);
+document.addEventListener('toggle', ev => { const fa = ev.target.dataset?.famille; if (fa && S?.familles && !S.qPiece) ev.target.open ? S.familles.add(fa) : S.familles.delete(fa); const id = ev.target.dataset?.id; if (id && ev.target.matches('details')) ev.target.open ? ouverts.add(id) : ouverts.delete(id); }, true);
 document.addEventListener('input', ev => {
   const t = ev.target;
   if (t.dataset.f) { F[t.dataset.f] = t.value; if (t.tagName === 'SELECT' && ['type', 'par'].includes(t.dataset.f)) t.classList.toggle('on', !!t.value); $('liste').innerHTML = listes[route()[0]](); }
   if (t.dataset.p) S.pieces[t.dataset.i][t.dataset.p] = t.value;
   if (t.id.startsWith('x-fait-')) S.faitMain = true;
+  if (t.id === 'lp-q') { S.qPiece = t.value; dessineListe(); return; }
   if (t.id === 'cx-q') { S.q = t.value; $('cx-l').innerHTML = listeChoix(); return; }
   if (S && S.genre !== 'photo') S.modifie = true;
   t.classList.remove('lu');
@@ -663,6 +691,7 @@ document.addEventListener('input', ev => {
 document.addEventListener('change', ev => {
   if (ev.target.id === 'x-type' || ev.target.id === 'x-date') { majRevision(); majForm(); }
   if (['f-carb', 'f-rayon'].includes(ev.target.id) && Carb.R.lieu && Carb.R.etat !== 'choix') Carb.chercherLieu(Carb.R.lieu, carburant(), +F.rayon);
+  if (S?.genre === 'entretien' && ev.target.id === 'x-vehiculeId') { dessineListe(); dessinePieces(); }
   if (S?.genre === 'plein' && ev.target.id === 'x-vehiculeId') $('x-unite').value = parId('vehicules', ev.target.value)?.energie === 'Électrique' ? 'kWh' : 'L';
   if (S?.genre === 'ech' && ev.target.id === 'x-mois' && !S.id) $('x-avant').value = +ev.target.value && +ev.target.value < 6 ? '' : '30';
   if (ev.target.id === 'c-import') { const f = ev.target.files[0]; ev.target.value = ''; if (f) auCompte(null, async () => { const n = await P.importer(f, avancement); if ($('c-etat')) $('c-etat').textContent = ''; toast(n ? `${pl(n, 'fiche')} importée${n > 1 ? 's' : ''}.` : 'Toutes ces fiches étaient déjà là.'); }); return; }
