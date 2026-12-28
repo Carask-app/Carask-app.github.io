@@ -1,0 +1,158 @@
+/* Calculs à partir des fiches : dates, rappels, contrôle technique, jauges, dépenses, consommation, alertes. Aucun affichage ici. */
+export const D = {vehicules: [], entretiens: [], garages: [], releves: [], planifies: [], alertes: []};
+export const REVISION = 'Révision annuelle', CT = 'Contrôle technique';
+const pad = n => String(n).padStart(2, '0');
+export const jour = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+export const versDate = s => { const [a, m, j] = s.split('-').map(Number); return new Date(a, m - 1, j); };
+export const plat = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+/* le 31 janvier plus un mois donne le dernier jour de février */
+export const ajoute = (s, {mois = 0, jours = 0}) => { const [a, m, j] = s.split('-').map(Number), fin = new Date(a, m + mois, 0).getDate(); return jour(new Date(a, m - 1 + mois, Math.min(j, fin) + jours)); };
+export const ecart = (a, b) => Math.round((versDate(b) - versDate(a)) / 864e5);
+export const parId = (c, id) => D[c].find(x => x.id === id);
+export const recents = l => [...l].sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.cree || 0) - (a.cree || 0));
+export const sommePieces = e => (e.pieces || []).reduce((s, p) => s + (p.prix || 0) * (p.qte ?? 1), 0);
+export const cout = e => e.total ?? (sommePieces(e) + (e.mainOeuvre || 0));
+
+/* ---------- Kilométrage ---------- */
+/* le même jour, le plus grand kilométrage est le dernier */
+export const relevesDe = id => [...D.releves, ...D.entretiens].filter(x => x.vehiculeId === id && x.km != null).sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.km - a.km);
+export const kmDe = id => relevesDe(id)[0];
+/* kilomètres par jour, sur les 18 derniers mois ; null si les relevés sont trop rapprochés */
+export const rythme = id => {
+  const l = relevesDe(id), fin = l[0]; if (!fin?.date) return null;
+  const debut = l.filter(x => x.date && ecart(x.date, fin.date) <= 550).at(-1), j = ecart(debut.date, fin.date), km = fin.km - debut.km;
+  return j >= 30 && km > 0 ? km / j : null;
+};
+
+/* ---------- Contrôle technique (France) ----------
+   Voiture et utilitaire léger : avant les 4 ans, puis tous les 2 ans. Moto et scooter : avant les 5 ans (immatriculés depuis 2022), puis tous les 3 ans.
+   Contre-visite : 2 mois après le contrôle, et la durée suivante part du contrôle d'origine. */
+export const controle = v => {
+  if (v.ctSans) return {sans: true};
+  const l = recents(D.entretiens.filter(e => e.vehiculeId === v.id && e.type === CT && e.date)), d = l[0], moto = v.forme === 'moto';
+  if (d?.ctRes === 'cv') return {date: ajoute(d.date, {mois: 2}), cv: true, duree: 61};
+  let date = '', duree = moto ? 1095 : 730;
+  if (d) {
+    let base = d.date;
+    for (const p of l.slice(1)) if (p.ctRes === 'cv' && base <= ajoute(p.date, {mois: 3})) base = p.date; else break;
+    date = d.prochainDate || ajoute(base, {mois: moto ? 36 : 24, jours: -1});
+  } else {
+    const c = v.dateCirc || v.dateFab;
+    if (c && !(moto && c < '2022')) { const p = ajoute(c, {mois: moto ? 60 : 48, jours: -1}); if (p >= jour()) { date = p; duree = moto ? 1826 : 1461; } }
+  }
+  if (v.ctDate && v.ctDate > date) date = v.ctDate;
+  return date ? {date, duree, note: !!d?.prochainDate && !d.rappelFait && date === d.prochainDate} : {inconnu: true};
+};
+
+/* ---------- Rappels ---------- */
+export const rappels = id => {
+  const actifs = D.vehicules.filter(v => !v.archive && (!id || v.id === id)), ids = new Set(actifs.map(v => v.id));
+  const plans = D.planifies.filter(p => !p.fait && !(p.ech && p.tacite && !p.quand));
+  const cts = actifs.map(v => ({v, c: controle(v)})).filter(({v, c}) => c.date && !c.note && !plans.some(p => p.vehiculeId === v.id && p.type === CT && p.date <= c.date))
+    .map(({v, c}) => ({id: 'ct-' + v.id, ct: true, vehiculeId: v.id, type: CT, titre: c.cv ? 'Contre-visite' : CT, prochainDate: c.date}));
+  return [...D.entretiens, ...plans.map(p => ({...p, plan: true, prochainDate: p.date})), ...cts].filter(e => (e.prochainDate || e.prochainKm != null) && !e.rappelFait && ids.has(e.vehiculeId)).map(e => {
+    const jours = e.prochainDate ? ecart(jour(), e.prochainDate) : Infinity;
+    const reste = e.prochainKm != null ? e.prochainKm - (kmDe(e.vehiculeId)?.km ?? 0) : Infinity;
+    return {e, jours, reste, etat: jours < 0 || reste <= 0 ? 0 : jours <= (e.type === CT ? 60 : 30) || reste <= 1500 ? 1 : 2};
+  }).sort((a, b) => a.etat - b.etat || a.jours - b.jours || a.reste - b.reste);
+};
+
+/* ---------- Jauges : usure estimée depuis le dernier remplacement ---------- */
+export const ELEMENTS = {huile: 'Vidange', pneus: 'Pneus', freins: 'Freins'};
+const USUELS = {auto: {huile: {km: 15000, mois: 12}, pneus: {km: 40000, mois: 72}, freins: {km: 40000, mois: 0}}, moto: {huile: {km: 10000, mois: 12}, pneus: {km: 12000, mois: 60}, freins: {km: 20000, mois: 0}}};
+export const elementsDe = v => Object.keys(ELEMENTS).filter(k => k !== 'huile' || v.energie !== 'Électrique');
+export const intervalle = (v, k) => ({...USUELS[v.forme === 'moto' ? 'moto' : 'auto'][k], ...v.reglages?.[k]});
+export const devine = (type, texte) => {
+  const t = plat(texte), l = [];
+  if (type === REVISION || /vidange|filtres? a huile|huile moteur|\b\d{1,2}w-?\d\d\b/.test(t)) l.push('huile');
+  if (/\bpneus?\b/.test(t) && !/pression|crev|permut|equilibr|gonfl/.test(t)) l.push('pneus');
+  if (/plaquettes?|disques? de frein|\bfreins?\b/.test(t.replace(/(liquide|controle)( des?)? freins?/g, ''))) l.push('freins');
+  return l;
+};
+export const faits = e => e.fait || devine(e.type, [e.titre, ...(e.pieces || []).map(p => p.nom)].join(' '));
+const etatDe = r => r <= 0 ? 0 : r <= .2 ? 1 : 2;
+export const jauges = v => {
+  const l = recents(D.entretiens.filter(e => e.vehiculeId === v.id)), km = kmDe(v.id)?.km, circ = v.dateCirc || v.dateFab;
+  const r = elementsDe(v).map(k => {
+    const i = intervalle(v, k), e = l.find(e => faits(e).includes(k)), base = e || (circ ? {date: circ, km: 0} : null);
+    const parts = [];
+    if (base && i.km && base.km != null && km != null) parts.push({reste: 1 - (km - base.km) / i.km, km: base.km + i.km - km});
+    if (base?.date && i.mois) { const fin = ajoute(base.date, {mois: i.mois}); parts.push({reste: ecart(jour(), fin) / Math.max(1, ecart(base.date, fin)), jours: ecart(jour(), fin)}); }
+    const p = parts.sort((a, b) => a.reste - b.reste)[0];
+    /* sans remplacement noté, seul un véhicule encore assez neuf a une jauge */
+    if (!p || (!e && (p.reste <= 0 || km == null && i.km))) return {k, nom: ELEMENTS[k], inconnu: true};
+    return {k, nom: ELEMENTS[k], ...p, reste: Math.max(0, Math.min(1, p.reste)), etat: etatDe(p.reste)};
+  });
+  const c = controle(v);
+  if (!c.sans) { const j = c.date && ecart(jour(), c.date); r.push(c.date ? {k: 'ct', nom: c.cv ? 'Contre-visite' : CT, reste: Math.max(0, Math.min(1, j / c.duree)), jours: j, etat: j < 0 ? 0 : j <= 60 ? 1 : 2} : {k: 'ct', nom: CT, inconnu: true}); }
+  return r;
+};
+
+/* ---------- Dépenses et consommation ---------- */
+export const plein = r => r.qte != null;
+export const frais = ids => [
+  ...D.entretiens.map(e => ({date: e.date, v: e.vehiculeId, cat: 'entretien', type: e.type, s: cout(e)})),
+  ...D.releves.filter(plein).map(r => ({date: r.date, v: r.vehiculeId, cat: 'energie', type: r.unite === 'kWh' ? 'Recharges' : 'Carburant', s: r.prix || 0})),
+  ...D.planifies.filter(p => p.ech && p.fait).map(p => ({date: p.date, v: p.vehiculeId, cat: 'ech', type: p.type, s: p.montant || 0}))
+].filter(f => f.s && (!ids || ids.includes(f.v)));
+/* d'un plein complet au suivant, pleins partiels compris */
+export const conso = id => ['L', 'kWh'].map(u => {
+  const l = D.releves.filter(r => r.vehiculeId === id && plein(r) && (r.unite || 'L') === u && r.km != null).sort((a, b) => a.km - b.km || a.date.localeCompare(b.date));
+  let depuis = null, q = 0; const t = [];
+  for (const r of l) { if (depuis != null) q += r.qte; if (r.complet === false) continue; if (depuis != null && r.km > depuis) t.push({date: r.date, km: r.km - depuis, q, c: q / (r.km - depuis) * 100}); if (depuis == null || r.km > depuis) { depuis = r.km; q = 0; } }
+  const km = t.reduce((s, x) => s + x.km, 0);
+  return {u, n: l.length, trajets: t, moyenne: km ? t.reduce((s, x) => s + x.q, 0) / km * 100 : null, derniere: t.at(-1)?.c ?? null};
+}).filter(x => x.n);
+export const coutKm = id => {
+  const l = relevesDe(id), a = l.at(-1), b = l[0]; if (!a?.date || b.km - a.km < 500) return null;
+  return frais([id]).filter(f => f.date > a.date && f.date <= b.date).reduce((s, f) => s + f.s, 0) / (b.km - a.km) || null;
+};
+
+/* ---------- Échéances qui se renouvellent seules ----------
+   Rend les fiches à écrire. L'identifiant de la suivante dépend de sa date : deux appareils ne la créent pas en double. */
+export const suivante = p => {
+  if (!p.mois) return null;
+  const rang = (p.rang || 0) + 1, debut = p.debut || p.date, date = ajoute(debut, {mois: p.mois * rang});
+  if (p.fin && date > p.fin) return null;
+  const {id, ...d} = p, alerte = p.avant === '' || p.avant == null ? '' : ajoute(date, {jours: -p.avant});
+  return {id: id.split('_')[0] + '_' + date.replaceAll('-', ''), d: {...d, date, debut, rang, alerte, quand: alerte ? instant(alerte) : '', fait: false}};
+};
+export const renouveler = () => {
+  const l = [];
+  for (let p of D.planifies.filter(p => p.ech && p.tacite && !p.fait && p.date < jour())) for (let i = 0; i < 120 && p && p.date < jour(); i++) {
+    const {id, ...d} = p, s = suivante(p); l.push({id, d: {...d, fait: true}}); if (s) l.push(s); p = s && {id: s.id, ...s.d};
+  }
+  return l;
+};
+export const instant = (j, heure = '09:00') => { const d = versDate(j), [h, m] = heure.split(':').map(Number); d.setHours(h, m); return d.toISOString(); };
+
+/* ---------- Alertes des rappels ----------
+   Le serveur envoie les fiches « planifies » dont l'heure est venue. Chaque rappel (à refaire, contrôle technique) y pose
+   des fiches cachées (auto) : 30 et 7 jours avant la date, ou deux semaines avant d'atteindre le kilométrage estimé. */
+export const alertesAFaire = () => {
+  const voulu = new Map(), ici = new Date().toISOString(), base = e => ({auto: true, vehiculeId: e.vehiculeId, type: e.type, heure: '09:00', notes: '', fait: false});
+  for (const {e, reste} of rappels()) {
+    if (e.plan) continue;
+    if (e.prochainDate) for (const n of e.titre === 'Contre-visite' ? [14, 3] : [30, 7]) {
+      const alerte = ajoute(e.prochainDate, {jours: -n}), id = `auto-${e.id}-${n}`, a = parId('alertes', id), quand = instant(alerte);
+      if (quand > ici || a?.date === e.prochainDate) voulu.set(id, a?.date === e.prochainDate && a.titre === e.titre ? null : {...base(e), titre: e.titre, date: e.prochainDate, alerte, quand});
+    }
+    const r = rythme(e.vehiculeId);
+    if (e.prochainKm != null && r && reste > 0 && reste / r < 1500) {
+      const id = `auto-${e.id}-km`, a = parId('alertes', id), demain = ajoute(jour(), {jours: 1}), vise = ajoute(jour(), {jours: Math.round(reste / r) - 14}), alerte = vise > demain ? vise : demain;
+      const garde = a && a.ref === e.prochainKm && (a.quand <= ici || Math.abs(ecart(a.alerte, alerte)) < 7);
+      voulu.set(id, garde ? null : {...base(e), titre: `${e.titre} (vers ${e.prochainKm.toLocaleString('fr-FR')} km)`, date: '', ref: e.prochainKm, alerte, quand: instant(alerte)});
+    } else if (e.prochainKm != null && parId('alertes', `auto-${e.id}-km`)?.ref === e.prochainKm) voulu.set(`auto-${e.id}-km`, null);
+  }
+  return {poser: [...voulu].filter(x => x[1]), oter: D.alertes.filter(a => !voulu.has(a.id)).map(a => a.id)};
+};
+
+/* ---------- Grandes étapes d'un véhicule ---------- */
+export const etapes = v => {
+  const l = [], pas = v.forme === 'moto' ? 10000 : 50000, r = relevesDe(v.id).filter(x => x.date).reverse(), c = v.dateCirc || v.dateFab;
+  if (c) l.push({date: c, titre: v.dateCirc ? 'Première immatriculation' : 'Fabrication', genre: 'debut'});
+  if (v.dateAchat) l.push({date: v.dateAchat, titre: 'Achat', genre: 'achat'});
+  for (let i = 1; i < r.length; i++) { const a = r[i - 1], b = r[i]; if (b.km <= a.km) continue;
+    for (let k = (Math.floor(a.km / pas) + 1) * pas; k <= b.km; k += pas) l.push({date: ajoute(a.date, {jours: Math.round(ecart(a.date, b.date) * (k - a.km) / (b.km - a.km))}), titre: k.toLocaleString('fr-FR') + ' km', genre: 'km', env: k !== b.km}); }
+  return l;
+};

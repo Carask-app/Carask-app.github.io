@@ -3,6 +3,7 @@
 Suivi des entretiens du parc automobile familial : véhicules, entretiens, pièces, garages, factures, planning avec alertes.
 
 - `index.html`, `style.css`, `app.js` : écrans. `plateforme.js` : données locales, compte, synchronisation, factures, notifications. Aucune étape de construction.
+- `calculs.js` : contrôle technique, rappels, jauges, dépenses, consommation et alertes, sans affichage. `pdf.js` : dossier de revente.
 - `config.js` : adresse et clé **publique** Supabase, clé publique des notifications.
 - `supabase/schema.sql` : tables, fonctions et droits. `supabase/functions/alertes` : envoi des alertes.
 
@@ -16,3 +17,7 @@ Suivi des entretiens du parc automobile familial : véhicules, entretiens, pièc
 
 ## Photos des véhicules
 `photos.js` montre la photo choisie par la personne, sinon une photo libre du modèle trouvée sur Wikimedia Commons (auteur et licence affichés sur la fiche), sinon le dessin de `dessin.js`. La recherche envoie seulement la marque, le modèle et l'année à Wikimedia.
+
+## Fiches
+- `releves` : un relevé avec `qte` est un plein ou une recharge.
+- `planifies` : `ech` marque une échéance (assurance, crédit), `auto` une alerte cachée créée par l'appli pour un rappel ou un contrôle technique. Le serveur envoie toutes celles dont l'heure `quand` est venue.

@@ -237,7 +237,7 @@ export const essaiNotif = async () => { const a = await abonnement(); if (!a) th
 /* ---------- Sauvegarde : fiches et factures dans un seul fichier ---------- */
 const enB64 = b => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1] || ''); r.onerror = ko; r.readAsDataURL(b); });
 export const exporter = async avance => {
-  const s = {appli: 'autolob', version: 1, le: new Date().toISOString(), fiches: Object.fromEntries(COLS.map(c => [c, liste(c)])), factures: {}};
+  const s = {appli: 'autolob', version: 1, le: new Date().toISOString(), fiches: Object.fromEntries(COLS.map(c => [c, liste(c).filter(x => !x.auto)])), factures: {}};
   const l = [...s.fiches.entretiens.flatMap(e => e.factures || []), ...s.fiches.vehicules.filter(v => v.photo?.id).map(v => ({id: v.photo.id, nom: 'photo.jpg'}))];
   if (l.length && !ses) throw echec('Connectez-vous pour inclure les factures et les photos dans la sauvegarde.');
   for (const [n, f] of l.entries()) { avance?.(n + 1, l.length); const b = await factures.contenu(f.id); s.factures[f.id] = {nom: f.nom, type: b.type, contenu: await enB64(b)}; }
