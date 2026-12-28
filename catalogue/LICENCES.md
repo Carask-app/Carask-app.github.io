@@ -1,10 +1,15 @@
-# Listes de marques et de modèles
+# Listes de marques, de modèles et de versions
 
-`catalogue.json` est tiré de VehiclesDB (https://vehiclesdb.com, version 2026.12.2), sous licence Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/).
-Vehicle data by [VehiclesDB](https://vehiclesdb.com).
+`catalogue.json` (modèles) et `versions/` (finitions, moteurs, puissances) sont fabriqués par `fabriquer.py`. Ils restent sous licence Creative Commons Attribution 4.0 (https://creativecommons.org/licenses/by/4.0/).
 
-Modifications faites par Carask avec `fabriquer.py` : modèles présents en Europe seulement, noms remis en français, modèles vendus en France ajoutés, codes et doublons retirés.
-Le fichier `catalogue.json` reste sous licence CC BY 4.0. Les mentions demandées par les registres d'origine suivent, telles que fournies par VehiclesDB.
+Les noms des modèles viennent de `complements-auto.txt` et `complements-moto.txt`, écrits pour Carask. Les registres ci-dessous servent à les classer, à trouver leurs années et à décrire leurs versions. Une version n'est affichée que si l'un d'eux la contient.
+
+- **VehiclesDB** (version 2026.12.2), CC BY 4.0. Vehicle data by [VehiclesDB](https://vehiclesdb.com). Mentions des registres d'origine plus bas.
+- **ADEME**, consommations et émissions des véhicules vendus en France, éditions 2001 à 2015 et édition courante, [data.gouv.fr](https://www.data.gouv.fr/), [Licence Ouverte](https://www.etalab.gouv.fr/licence-ouverte-open-licence/).
+- **RDW**, registre néerlandais des immatriculations, [opendata.rdw.nl](https://opendata.rdw.nl/), domaine public (CC0). Seuls des totaux par modèle sont utilisés : aucune plaque n'est conservée.
+- **openvehicle-data** (version 0.10.0), [github.com/mirkobechini/openvehicle-data](https://github.com/mirkobechini/openvehicle-data), CC BY 4.0. Contient des données de l'Agence européenne pour l'environnement (EEA / DG CLIMA, CC BY 4.0), du RDW, de Traficom (CC BY 4.0) et de Wikidata (CC0).
+
+Modifications faites par Carask : noms réunis et remis en français, codes et doublons retirés, puissances converties de kW en chevaux, valeurs isolées écartées.
 
 ---
 

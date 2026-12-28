@@ -296,6 +296,7 @@ legend{font-size:21px;padding:0;margin-bottom:12px}
 .pile-c{display:grid;gap:26px}
 .opts,.annees{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}.annees{grid-template-columns:repeat(auto-fill,minmax(74px,1fr))}
 .opt{min-height:54px;padding:8px 16px;border:0;border-radius:16px;background:var(--sf);box-shadow:var(--omb);font-weight:640;text-align:left;overflow-wrap:anywhere}.annees .opt{padding:8px;text-align:center}
+.larges{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}.double{display:grid;gap:2px;align-content:center}.double span,.double small{color:var(--mu);font-size:14px;font-weight:500}
 @media(hover:hover){.opt:hover,.types button:hover{background:var(--sf2)}}
 .types button{background:var(--sf);box-shadow:var(--omb);border-radius:var(--r);padding:8px 8px 14px;gap:12px;text-align:center}.types .im{display:block;aspect-ratio:1.700;overflow:hidden;border-radius:16px}.types svg{width:100%;height:100%}
 .annees+.annees{margin-top:8px}

@@ -1,0 +1,422 @@
+auto|Renault|Clio=Clio Campus/Lutecia/Clio II/Clio III/Clio IV/Clio V/Clio 2/Clio 3/Clio 4/Clio 5/Clio 6/Clio Estate/Clio V6/Clio RS/Clio Storia,Mégane=Megane II/Megane III/Megane IV/Megane RS/Megane CC/Megane Coupé/Megane Estate/Megane 2/Megane 3/Megane 4,Mégane E-Tech=Megane Electric,Twingo=Twingo II/Twingo III/Twingo RS/Twingo E-Tech/Twingo 2/Twingo 3,Captur=Captur II/Captur E Tech,Scénic=Scenic II/Scenic III/Scenic IV/Scenic RX4/Megane Scenic/RX4/Scenic Xmod,Grand Scénic=Grand Scenic II/Grand Scenic III,Scénic E-Tech=Scenic Electric,Austral,Rafale,Symbioz,Arkana,Kadjar,Koleos=Koleos II,Espace=Espace II/Espace III/Espace IV/Espace V,Grand Espace,Laguna=Laguna II/Laguna III/Laguna Coupé/Laguna Estate/Laguna Nevada,Talisman=Talisman Estate,R5 E-Tech=Renault 5 E-Tech/5 E-Tech,R4 E-Tech=Renault 4 E-Tech/4 E-Tech,ZOE,Kangoo=Kangoo II/Kangoo III/Kangoo Be Bop/Be Bop/Grand Kangoo/Kangoo Combi,Trafic=Trafic Combi/Trafic Passenger/Trafic Generation/Trafic SpaceClass/Trafic II/Trafic III,Master=Master Combi/Master Bus,Modus,Grand Modus,Fluence=Fluence ZE,Latitude,Vel Satis,Avantime,Wind,Twizy,Safrane,Spider,Boreal,Filante,Super 5=Supercinq/R5 Super/Super 5 GT Turbo,Express=Express Combi/Extra,R3,R4=Renault 4/4L/R4 Clan,R5=Renault 5/R05/5 Alpine/5 Turbo/R5 Alpine/R5 Turbo,R6=Renault 6/R06,R7,R8=Renault 8/R8 Gordini,R9=Renault 9,R10=Renault 10,R11=Renault 11,R12=Renault 12,R14=Renault 14,R15=Renault 15,R16=Renault 16,R17=Renault 17,R18=Renault 18,R19=Renault 19,R20=Renault 20,R21=Renault 21/R21 Nevada/R21 Turbo,R25=Renault 25,R30=Renault 30,Fuego,Rodéo,Alpine GTA=GTA/Alpine V6 GT/Alpine V6 Turbo,4CV,Dauphine=Dauphine Gordini,Ondine,Floride,Caravelle,Frégate,Colorale,Juvaquatre,Monaquatre,Primaquatre,Celtaquatre,Vivaquatre,Logan,Duster,Sandero,Symbol,Thalia,Estafette
+auto|Peugeot|208=208 GTi,e-208=E-208,2008,e-2008=E-2008,308=308 SW/308 GTi,308 CC,e-308=E-308,3008=3008 Hybrid4,e-3008=E-3008,5008,e-5008=E-5008,408,e-408=E-408,508=508 SW/508 RXH,108=108 Top,107,106=106 Rallye/106 XSI/106 S16,1007,205=205 GTI/205 Rallye/205 Junior,206=206 RC/206 SW/206 S16,206+=206 Plus,206 CC,207=207 SW/207 RC,207+=207 Plus,207 CC,306=306 S16/306 Break,306 Cabriolet,307=307 SW/307 Break,307 CC,309=309 GTI/309 GTI 16,405=405 MI16/405 Break/405 SRI,406=406 Break,406 Coupé,407=407 SW,407 Coupé,605,607,806,807,4007,4008,301,Bipper=Bipper Tepee,Partner=Partner Tepee/Partner Combi/Ranch,Rifter,e-Rifter=E-Rifter,Traveller,e-Traveller=E-Traveller,Expert=Expert Tepee/Expert Combi/Expert Traveller,Boxer=Boxer Combi/Boxer Minibus,iOn=Ion,RCZ=RCZ R,Landtrek,104=104 ZS/104GL,201,202,203=203 C/203 Commerciale,204=204 Coupé/204 Cabriolet,301 (1932),302,304=304 Coupé/304 Cabriolet,305,401,402,403,404=404 Coupé/404 Cabriolet,504=504 Coupé/504 Cabriolet,505=505 GTI/505 Turbo,604,J5,P4
+auto|Citroën|C3=C3 II/C3 III,ë-C3=E-C3,C3 Aircross=C3 Aircross SUV,ë-C3 Aircross=E-C3 Aircross,C3 Picasso,C3 Pluriel,C4=C4 Coupé/C4 VTS,ë-C4=E-C4,C4 X,ë-C4 X=E-C4 X,C4 Cactus,C4 Aircross,C4 Picasso=C4 SpaceTourer,Grand C4 Picasso=Grand C4 SpaceTourer/Grand C4 Space Tourer,C5=C5 Tourer/C5 Break/C5 Cross Tourer,C5 X,C5 Aircross,ë-C5 Aircross=E-C5 Aircross,C1=C1 Airscape,C2=C2 VTS,C6,C8,C-Crosser,C-Élysée=C Elysee,C-Zéro=C-Zero,Berlingo=Berlingo Multispace/Berlingo Combi/Nouveau Berlingo,ë-Berlingo=E-Berlingo,Nemo=Nemo Combi,Jumpy=Jumpy Combi/Jumpy Multispace/Jumpy Atlante,Jumper=Jumper Combi/Jumper Minibus,SpaceTourer=Space Tourer,ë-SpaceTourer=E-SpaceTourer,E-Méhari=E Mehari,DS3=DS3 Racing/DS3 Cabrio,DS4,DS5,Saxo=Saxo VTS/Saxo VTR,Xsara=Xsara Coupé/Xsara VTS/Xsara Break,Xsara Picasso,Xantia=Xantia Activa/Xantia Break,XM,ZX=ZX 16V/ZX Volcane,AX=AX GT/AX Sport/AX GTI,BX=BX GTI/BX 16 Soupapes/BX Sport,CX=CX GTI/CX Turbo,GS=GS X2,GSA,Visa=Visa GTI,LNA,LN,SM,Évasion=Evasion/Synergie,2CV=2CV 4/2CV 6/2 CV/2CV Charleston/2CV Sahara,Dyane,Méhari=Mehari,Ami 6=Ami6,Ami 8=Ami8,Ami Super,Axel,ID 19=ID19/ID,ID 20=ID20,DS 19=DS19/DS,DS 20=DS20,DS 21=DS21,DS 23=DS23,Traction 7=Traction/7C,Traction 11=11 BL/11B/11 Légère/11 Normale/Traction Avant,Traction 15=15-Six/15 CV,Rosalie,C15,Acadiane,Type H=HY/H
+auto|DS|DS 3=DS3/DS 3 Cabrio,DS 3 Crossback=DS3 Crossback,DS 3 E-Tense,DS 4=DS4,DS 4 Crossback,DS 5=DS5,DS 7 Crossback=DS 7/DS7/DS7 Crossback,DS 9=DS9,N°4=N4/DS N4,N°8=N8/DS N8
+auto|Alpine|A110=Alpine A110,A106,A108,A290,A310,A390,A610,GTA=V6 GT/V6 Turbo
+auto|Dacia|Sandero=Sandero II/Sandero III,Sandero Stepway,Duster=Duster II/Duster III,Logan=Logan II/Logan III,Logan MCV=Logan Break,Lodgy=Lodgy Stepway,Dokker=Dokker Stepway,Jogger,Spring,Bigster,Striker,Solenza,1300,1310,1410,Nova
+auto|Simca|1000=1000 Rallye/Rallye 1/Rallye 2/Rallye 3,1100=1100 TI/1100 Special,1200S,1300,1301,1307,1308,1309,1500,1501,5,8,Aronde=Aronde P60,Ariane,Beaulieu,Chambord,Présidence,Vedette,Versailles,Régence,Trianon,Océane,Plein Ciel,Bagheera,Horizon,Rancho,1609,1610
+auto|Talbot|Horizon,Samba=Samba Cabriolet,Solara,1307,1308,1309,1510,Tagora,Rancho,Matra Murena,Matra Bagheera,Sunbeam=Sunbeam Lotus,Avenger
+auto|Matra|Bagheera,Murena,Rancho,Djet=Jet,530=M530,Espace
+auto|Panhard|Dyna X,Dyna Z,PL 17=PL17,Junior,24=24 CT/24 BT,17
+auto|Venturi|MVS Coupé,Atlantique,300,400,Transcup
+auto|Bugatti|Veyron,Chiron,Divo,EB 110=EB110,Tourbillon,Mistral,Type 35,Type 57
+auto|PGO|Cévennes=Cevennes,Speedster II,Hemera
+auto|Hommell|Berlinette,Barquette,RS
+auto|Volkswagen|Golf=Golf II/Golf III/Golf IV/Golf V/Golf VI/Golf VII/Golf VIII/Golf GTI/Golf R/Golf R32/Golf GTD/Golf GTE/Golf Variant/Golf SW/Golf Cabriolet/Golf Coccinelle/Golf Alltrack/Golf 1/Golf 2/Golf 3/Golf 4/Golf 5/Golf 6/Golf 7/Golf 8/E-Golf/Rabbit,Golf Plus,Golf Sportsvan,Polo=Polo GTI/Polo Classic/Polo Variant/Polo Coupé/Cross Polo,Passat=Passat Variant/Passat SW/Passat Alltrack/Passat GTE,Passat CC=CC/Volkswagen CC,Tiguan=Tiguan II/Tiguan III,Tiguan Allspace,T-Roc=T-Roc Cabriolet,T-Cross,Taigo,Tayron,Touareg,Touran=Cross Touran,Sharan,Arteon=Arteon Shooting Brake,Up!=Up/Cross Up/Up GTI,e-Up!=E-Up,ID.3=ID3,ID.4=ID4,ID.5=ID5,ID.7=ID7,ID.2=ID2,ID. Polo=ID Polo,ID. Cross=ID Cross,ID. Buzz=ID Buzz,Fox,Lupo=Lupo GTI/Lupo 3L,Bora=Bora Variant/Bora SW,Vento,Jetta,Santana,Corrado,Scirocco,Eos,New Beetle=New Beetle Cabriolet,Coccinelle=Beetle/Cox/The Beetle/Käfer/1200/1300/1302/1303,Karmann-Ghia=Karmann Ghia,Phaeton,XL1,Derby,K70,181,411,412,Type 3=1600 TL,Caddy=Caddy Life/Caddy Maxi/Caddy Combi,Multivan=California/Multivan T5/Multivan T6/Multivan T7,Caravelle,California,Transporter=Transporter Combi/Kombi,Combi=Combi T1/Combi T2/Combi T3/Bus/Type 2,Crafter=Crafter Combi,LT=LT 28/LT 35,Amarok,Iltis
+auto|Audi|A1=A1 Sportback/A1 Citycarver,S1,A2,A3=A3 Sportback/A3 Berline/A3 Cabriolet/A3 E-Tron/A3 Allstreet,S3,RS3=RS 3,A4=A4 Avant/A4 Cabriolet,A4 Allroad,S4,RS4=RS 4,A5=A5 Sportback/A5 Cabriolet/A5 Coupé/A5 Avant,S5,RS5=RS 5,A6=A6 Avant,A6 Allroad=Allroad,A6 e-tron,S6,RS6=RS 6,A7=A7 Sportback,S7,RS7=RS 7,A8=A8 L,S8,Q2,SQ2,Q3=Q3 Sportback,RS Q3=RSQ3,Q4 e-tron=Q4,Q5=Q5 Sportback,SQ5,Q6 e-tron=Q6,Q7,SQ7,Q8,SQ8,RS Q8=RSQ8,Q8 e-tron,e-tron=E-Tron Sportback,e-tron GT=RS E-Tron GT,TT=TT Roadster/TT Coupé,TTS,TT RS=TTRS,R8=R8 Spyder,50,60,75,80=80 Avant,90,100=100 Avant,200,S2,RS2,Cabriolet=Cabrio,Coupé=Coupe GT,Quattro=Ur-Quattro,V8
+auto|BMW|Série 1=1 Series/114/116/118/120/123/125/128/130/135/140/1er/114I/116D/116I/118D/118I/120D/120I/123D/125D/125I/130I/135I/M135/M135I/M140I/M140,Série 2=2 Series/214/216/218/220/225/228/230/235/240/216D/216I/218D/218I/220D/220I/225D/225I/228I/230E/230I/M235I/M240I/M235,Série 2 Active Tourer=2 Active Tourer/Active Tourer/225XE,Série 2 Gran Tourer=2 Gran Tourer/Gran Tourer,Série 2 Gran Coupé=2 Gran Coupe,Série 3=3 Series/315/316/318/320/323/324/325/328/330/335/340/315I/316D/316I/316G/316TI/318D/318I/318IS/318TD/318TDS/318TI/320D/320I/320E/320ED/320TD/323CI/323I/323TI/324D/324TD/325D/325I/325E/325TD/325TDS/325TI/325IX/325XI/328I/330D/330I/330E/330XD/330XI/335D/335I/340I/M340I/M340D/316CI/318CI/320CI/320CD/325CI/330CI/330CD,Série 4=4 Series/418/420/425/428/430/435/440/418D/418I/420D/420I/425D/428I/430D/430I/435D/435I/440I/M440I/M440D,Série 5=5 Series/518/520/523/524/525/528/530/535/540/545/550/518D/518I/520D/520I/520E/523I/524D/524TD/525D/525I/525E/525TD/525TDS/528I/528E/530D/530I/530E/530XD/535D/535I/540D/540I/545I/550I/550E/M550D/M550I/M535I,Série 5 Gran Turismo=5 Gran Turismo,Série 6=6 Series/628/630/633/635/640/645/650/628CSI/630I/630CI/633CSI/635D/635CSI/640D/640I/645CI/650I/M635CSI/650CI,Série 6 Gran Turismo=6 Gran Turismo,Série 7=7 Series/725/728/730/732/735/740/745/750/760/725D/725TDS/728I/730D/730I/730LD/732I/735I/740D/740I/740E/740LE/740LI/745D/745I/745E/745LE/750D/750I/750E/750LI/750IL/760I/760LI/M760LI,Série 8=8 Series/840/850/840D/840I/850I/850CI/840CI/M850I,1M=1 Series M,M2=M2 CS/M2 Competition,M3=M3 CS/M3 Touring/M3 CSL,M4=M4 CS/M4 CSL,M5=M5 Touring,M6=M6 Gran Coupé,M8,X1,X2,X3=X3M/X3 M,X4=X4M/X4 M,X5=X5M/X5 M,X6=X6M/X6 M,X7,XM,iX,iX1,iX2,iX3,i3=I3S,i4,i5,i7,i8,Z1,Z3=Z3 Roadster/Z3 Coupé/M Roadster/M Coupé/Z-3 Roadster,Z4=Z4 M,Z8,2002=2002 TII/2002 Turbo,1502,1600,1602,1800,2000,2500,2800,3.0 CS=3.0CS/3.0CSL/2800CS,3.0 S=3.0S/3.0SI,501,502,503,507,600,700,Isetta=Isetta 250/Isetta 300
+auto|Mini|Mini=Cooper/One/Cooper S/Cooper D/Cooper SD/One D/Hatch/MINI 3 Portes/MINI 5 Portes/Cooper SE/John Cooper Works/JCW,Cabrio=Convertible/Cooper Cabrio/Cabriolet,Clubman=Cooper Clubman/One Clubman,Countryman=Cooper Countryman/One Countryman,Paceman=Cooper Paceman,Coupé=Cooper Coupé,Roadster=Cooper Roadster,Aceman,Austin Mini=1000/Mini 1000/Mini 850/Mini Classic
+auto|Mercedes-Benz|Classe A=A-Class/A 140/A 150/A 160/A 170/A 180/A 190/A 200/A 210/A 220/A 250/A 35/A 45/A140/A150/A160/A170/A180/A190/A200/A210/A220/A250/A35/A45/168/169/176/177,Classe B=B-Class/B 150/B 160/B 170/B 180/B 200/B 220/B 250/B150/B160/B170/B180/B200/B220/B250,Classe C=C-Class/C 160/C 180/C 200/C 220/C 230/C 240/C 250/C 270/C 280/C 300/C 320/C 350/C 400/C 43/C 450/C 55/C 63/C160/C180/C200/C220/C230/C240/C250/C270/C280/C300/C320/C350/C400/C43/C36/C55/C63/202/203/204/205/206/C32/C30,Classe E=E-Class/E 200/E 220/E 230/E 240/E 250/E 270/E 280/E 290/E 300/E 320/E 350/E 400/E 420/E 430/E 43/E 450/E 500/E 53/E 55/E 63/E200/E220/E230/E240/E250/E270/E280/E290/E300/E320/E350/E400/E420/E430/E43/E450/E500/E53/E55/E63/E50/E60/211/212/213/210/E 50,Classe S=S-Class/S 280/S 300/S 320/S 350/S 400/S 420/S 430/S 450/S 500/S 55/S 560/S 580/S 600/S 63/S 65/S280/S300/S320/S350/S400/S420/S430/S450/S500/S55/S560/S580/S600/S63/S65/S250/S 250/221/222/223,Classe G=G-Class/G 230/G 270/G 300/G 320/G 350/G 400/G 450/G 500/G 55/G 580/G 63/G 65/G230/G270/G300/G320/G350/G400/G450/G500/G55/G580/G63/G65/230 GE/240 GD/250 GD/280 GE/290 GD/300 GD/300 GE/350 GD/230 G/463/200 GE,Classe M (ML)=ML/ML 230/ML 250/ML 270/ML 280/ML 300/ML 320/ML 350/ML 400/ML 420/ML 430/ML 450/ML 500/ML 55/ML 63/ML230/ML250/ML270/ML280/ML300/ML320/ML350/ML400/ML420/ML430/ML500/ML55/ML63/163/164/166,Classe R=R-Class/R 280/R 300/R 320/R 350/R 500/R 63/R280/R300/R320/R350/R500/R63,Classe V=V-Class/V 200/V 220/V 230/V 250/V 280/V 300/V200/V220/V230/V250/V280/V300,Classe T=T-Class/T 160/T 180/T160/T180,Classe X=X-Class/X 220/X 250/X 350/X220/X250/X350,Classe CL=CL/CL 420/CL 500/CL 55/CL 600/CL 63/CL 65/CL420/CL500/CL55/CL600/CL63/CL65,CLA=CLA 180/CLA 200/CLA 220/CLA 250/CLA 35/CLA 45/CLA180/CLA200/CLA220/CLA250/CLA35/CLA45/CLA Shooting Brake,CLC=CLC 160/CLC 180/CLC 200/CLC 220/CLC 230/CLC 250/CLC 350/CLC180/CLC200/CLC220,CLE=CLE 200/CLE 220/CLE 300/CLE 450/CLE 53/CLE200/CLE220/CLE300/CLE450,CLK=CLK 200/CLK 220/CLK 230/CLK 240/CLK 270/CLK 280/CLK 320/CLK 350/CLK 430/CLK 500/CLK 55/CLK 63/CLK200/CLK220/CLK230/CLK240/CLK270/CLK280/CLK320/CLK350/CLK430/CLK500/CLK55/CLK63/200 CLK,CLS=CLS 220/CLS 250/CLS 300/CLS 320/CLS 350/CLS 400/CLS 450/CLS 500/CLS 53/CLS 55/CLS 63/CLS220/CLS250/CLS300/CLS320/CLS350/CLS400/CLS450/CLS500/CLS53/CLS55/CLS63,GLA=GLA 180/GLA 200/GLA 220/GLA 250/GLA 35/GLA 45/GLA180/GLA200/GLA220/GLA250/GLA35/GLA45,GLB=GLB 180/GLB 200/GLB 220/GLB 250/GLB 35/GLB180/GLB200/GLB220/GLB250/GLB35,GLC=GLC 200/GLC 220/GLC 250/GLC 300/GLC 350/GLC 400/GLC 43/GLC 63/GLC200/GLC220/GLC250/GLC300/GLC350/GLC400/GLC43/GLC63/GLC Coupé,GLE=GLE 250/GLE 300/GLE 350/GLE 400/GLE 43/GLE 450/GLE 500/GLE 53/GLE 580/GLE 63/GLE250/GLE300/GLE350/GLE400/GLE43/GLE450/GLE500/GLE53/GLE63/GLE Coupé,GLK=GLK 200/GLK 220/GLK 250/GLK 280/GLK 300/GLK 320/GLK 350/GLK200/GLK220/GLK250/GLK280/GLK300/GLK320/GLK350,GL=GL 320/GL 350/GL 420/GL 450/GL 500/GL 55/GL 63/GL320/GL350/GL420/GL450/GL500/GL63,GLS=GLS 350/GLS 400/GLS 450/GLS 500/GLS 580/GLS 600/GLS 63/GLS350/GLS400/GLS450/GLS500/GLS580/GLS63,EQA=EQA 250/EQA 300/EQA 350/EQA250/EQA300/EQA350,EQB=EQB 250/EQB 300/EQB 350/EQB250/EQB300/EQB350,EQC=EQC 400/EQC400,EQE=EQE 300/EQE 350/EQE 43/EQE 500/EQE 53/EQE300/EQE350/EQE500/EQE SUV,EQS=EQS 450/EQS 500/EQS 53/EQS 580/EQS450/EQS580/EQS SUV,EQT,EQV=EQV 250/EQV 300,SL=SL 280/SL 300/SL 320/SL 350/SL 400/SL 43/SL 500/SL 55/SL 600/SL 63/SL 65/SL280/SL300/SL320/SL350/SL400/SL500/SL55/SL600/SL63/SL65/280 SL/300 SL/320 SL/350 SL/380 SL/420 SL/450 SL/500 SL/560 SL/230 SL/250 SL/600 SL,SLC=SLC 180/SLC 200/SLC 250/SLC 300/SLC 43/SLC180/SLC200/SLC300,SLK=SLK 200/SLK 230/SLK 250/SLK 280/SLK 300/SLK 32/SLK 320/SLK 350/SLK 55/SLK200/SLK230/SLK250/SLK280/SLK300/SLK320/SLK350/SLK55,SLR McLaren=SLR,SLS AMG=SLS,AMG GT=GT/GT 43/GT 53/GT 63/GT S/GT C/GT R/AMG GT 4 Portes,Citan=Citan Tourer/Citan Combi,Viano,Vito=Vito Combi/Vito Tourer/Combi,Vaneo,Sprinter=Sprinter Combi,Marco Polo,190=190 D/190 E/190E/190 (W201)/201/190D,190 SL=190SL,170=170 V/170 S/170 D/170 DS,180=180 D (1953)/180 B,200=200 D/200 E/200 T/200 TE/200 TD/200E/200D,220=220 D/220 S/220 SE/220 E,230=230 E/230 CE/230 TE/230 C/230 S/230 T/230E,240 D=240,250=250 D/250 S/250 SE/250 C/250 CE/250 TD/250D,260 E=260 E/260 SE/260,280=280 E/280 S/280 SE/280 SEL/280 CE/280 TE/280 C,300=300 D/300 E/300 CE/300 SE/300 SEL/300 TD/300 TE/300 D Turbo/300 CD/300 E-24/300E/300D/300 Adenauer/124,320 E=320 CE/320 TE/320,350 SE=350 SEL/350/350 S,380 SE=380 SEL/380 SEC/380,400 E=400 SE/400,420 SE=420 SEL/420 SEC/420/E 420,450 SE=450 SEL/450 SLC/450,500 E=500 SE/500 SEL/500 SEC/500,560 SEL=560 SEC/560,600=600 SE/600 SEL/600 SEC,Unimog
+auto|Maybach|57,62,Classe S,GLS
+auto|Smart|Fortwo=Fortwo Coupé/Fortwo Cabrio/Smart Cabrio/Smart Coupé/City Coupé/Smart/For Two/City-Coupe/Fortwo Electric Drive,Forfour=For Four,Roadster=Roadster Coupé,Crossblade,#1=Hashtag One,#3=Hashtag Three,#5=Hashtag Five
+auto|Opel|Corsa=Corsa GSI/Corsa OPC/Corsa B/Corsa C/Corsa D/Corsa E/Corsa F/Nouvelle Corsa,Corsa-e=Corsa Electric/E-Corsa,Astra=Astra GTC/Astra OPC/Astra Sports Tourer/Astra Break/Astra Caravan/Astra Coupé/Astra Cabriolet/Astra TwinTop/Astra Electric/Astra Classic/Astra F/Astra G/Astra H/Astra J/Astra K,Mokka=Mokka X/Mokka-e/Mokka Electric,Crossland=Crossland X,Grandland=Grandland X/Grandland Electric,Frontera,Karl,Adam=Adam S/Adam Rocks,Agila,Meriva,Zafira=Zafira Tourer/Zafira OPC,Zafira Life=Zafira-e Life,Vectra=Vectra GTS/Vectra Break/Vectra Caravan/Vectra OPC,Insignia=Insignia Sports Tourer/Insignia Grand Sport/Insignia OPC/Insignia Country Tourer,Signum,Omega=Omega Break,Senator,Monza,Tigra=Tigra TwinTop,Calibra,Speedster,GT=GT Roadster,Cascada,Ampera,Ampera-e,Antara,Monterey,Sintra,Combo=Combo Life/Combo Tour/Combo Electric,Vivaro=Vivaro Combi,Movano=Movano Combi,Kadett=Kadett GSI/Kadett GTE,Ascona,Manta,Rekord,Commodore,Olympia,Kapitän=Kapitan,Admiral,Diplomat,Campo
+auto|Ford|Fiesta=Fiesta ST/Fiesta XR2/Fiesta Active/Fiesta Classic,Focus=Focus ST/Focus RS/Focus SW/Focus CC/Focus Coupé Cabriolet/Focus Active/Focus Clipper/Focus Electric,Puma=Puma ST/Puma Gen-E,Kuga=Kuga FHEV/Kuga PHEV,EcoSport=Eco Sport,Mustang=Mustang GT/Mustang Shelby/Shelby GT500,Mustang Mach-E=Mach-E,Capri,Explorer,Ka=Sportka,Ka+=Ka Plus,StreetKa=Street Ka,Fusion,B-Max=BMax,C-Max=CMax/Focus C-Max,Grand C-Max,S-Max=SMax,Galaxy,Mondeo=Mondeo SW/Mondeo ST220/Mondeo Clipper,Edge,Escort=Escort RS Cosworth/Escort XR3i/Escort Cabriolet,Sierra=Sierra Cosworth/Sierra XR4i,Orion,Scorpio,Granada,Taunus,Cortina,Consul,Probe,Cougar,Maverick,Bronco,Ranger=Ranger Raptor,F-150=F150,Thunderbird,Fairlane,Falcon,Galaxie,GT,GT40,RS200,Anglia,Vedette,Model A=Ford A,Model T=Ford T,Crown Victoria,Expedition,Excursion,Taurus,Focus C-Max,Tourneo Connect=Grand Tourneo Connect,Tourneo Courier,Tourneo Custom,Tourneo,Transit=Transit Combi/Transit Kombi,Transit Connect,Transit Custom
+auto|Fiat|500=500 Abarth/500 Hybrid/500C/500 Cabriolet/500 C/Cinquecento 500,500e=500 Electric/500 Électrique/500 Elettrica,500X,500L=500L Living/500L Trekking,600=600 Hybrid/600 D/600 Multipla,600e,Panda=Panda 4x4/Panda Cross/Pandina,Grande Panda,Tipo=Tipo SW/Tipo Cross/Tipo Break,Punto=Punto GT/Punto Classic/Punto Cabriolet,Grande Punto,Punto Evo,Uno=Uno Turbo,Bravo,Brava,Stilo=Stilo Multiwagon,Croma,Idea,Multipla,Ulysse=E-Ulysse,Scudo=Scudo Combi/Scudo Panorama/E-Scudo,Ducato=Ducato Combi/Ducato Panorama,Doblo=Doblo Panorama/E-Doblo/Doblò,Qubo=Qubo L,Fiorino=Fiorino Combi,Freemont,Sedici,Seicento=600 Sporting,Cinquecento,Palio=Palio Weekend,Marea=Marea Weekend,Tempra,Tipo (1988),Regata,Ritmo=Ritmo Abarth,Argenta,Coupé=Coupe Fiat/Coupé Fiat/Coupe 2.0/Coupe,Barchetta,X1/9=X1-9,124=124 Coupé/124 Sport,124 Spider=Spider 124/Spider,125,126,127,128,130,131=131 Abarth/131 Mirafiori,132,850=850 Coupé/850 Spider,1100,1500,Dino,Topolino (1936)=500 Topolino,Fullback,Talento,Strada,Linea,Campagnola
+auto|Abarth|500=500C,595=595 Competizione/595 Turismo,695=695 Biposto,500e,600e,Grande Punto,Punto Evo,Punto,124 Spider
+auto|Alfa Romeo|Giulietta,Giulia=Giulia Quadrifoglio,Stelvio=Stelvio Quadrifoglio,Tonale,Junior,MiTo=Mito,147=147 GTA,156=156 Sportwagon/156 GTA/156 Crosswagon,159=159 Sportwagon,166,146,145,155,164,GT,GTV,Spider,Brera,4C=4C Spider,8C=8C Competizione,75=Alfa 75,33=Alfa 33,90,Alfasud,Alfasud Sprint=Sprint,Alfetta,Alfetta GTV=GTV6,Alfa 6,Arna,Giulia (1962)=Giulia Super/Giulia 1300/Giulia 1600/Giulia GT/Giulia Sprint,Giulietta (1954)=Giulietta Sprint/Giulietta Spider,Montreal,1750=1750 Berlina/1750 GTV,2000=2000 GTV/2000 Berlina,2600,Junior Zagato,33 Stradale,SZ=RZ
+auto|Lancia|Ypsilon=Y/Ypsilon HF/Lancia Ypsilon,Y10=Autobianchi Y10,Delta=Delta Integrale/Delta HF,Musa,Lybra,Thesis,Thema=Thema 8.32,Kappa=K,Phedra,Zeta,Voyager,Flavia,Dedra,Prisma,Beta=Beta Coupé/Beta HPE/Beta Montecarlo,Gamma,Fulvia=Fulvia Coupé,Flaminia,Aurelia,Appia,Stratos,Trevi,037=Rally 037
+auto|Autobianchi|A112,A111,Bianchina,Y10,Primula
+auto|Innocenti|Mini,Small,Elba,Mille
+auto|SEAT|Ibiza=Ibiza Cupra/Ibiza ST/Ibiza SC/Ibiza FR/Ibiza SportCoupe,Leon=Leon ST/Leon SC/Leon Cupra/Leon FR/Leon Sportstourer/Leon X-Perience,Arona,Ateca,Tarraco,Alhambra,Altea=Altea XL/Altea Freetrack,Toledo,Exeo=Exeo ST,Mii=Mii Electric,Cordoba=Cordoba Vario/Cordoba SX,Arosa,Marbella,Malaga,Ronda,Fura,Panda,Inca,Terra,600,850,127,131
+auto|Cupra|Formentor,Leon=Leon Sportstourer,Ateca,Born,Tavascan,Terramar,Raval
+auto|Škoda|Fabia=Fabia Combi/Fabia RS/Fabia Scout,Octavia=Octavia Combi/Octavia RS/Octavia Scout,Superb=Superb Combi,Kodiaq,Karoq,Kamiq,Scala,Enyaq=Enyaq IV/Enyaq Coupé/Enyaq Coupe IV,Elroq,Epiq,Peaq,Yeti,Roomster,Rapid=Rapid Spaceback,Citigo=Citigo-e,Felicia=Felicia Combi,Favorit,Forman,105,120=120 L,130,1000 MB,110 R
+auto|Toyota|Yaris=Yaris TS/Yaris GRMN/Yaris Hybride,GR Yaris=Yaris GR,Yaris Cross,Yaris Verso,Aygo,Aygo X,Corolla=Corolla Touring Sports/Corolla TS/Corolla Compact/Corolla Liftback/Corolla SW/Corolla Hatchback,Corolla Verso,Corolla Cross,Auris=Auris Touring Sports/Auris Hybride,C-HR=CHR,C-HR+=CHR+,RAV4=RAV 4/RAV4 Hybride,Urban Cruiser,Land Cruiser=Land Cruiser 100/Land Cruiser 120/Land Cruiser 150/Land Cruiser 200/Land Cruiser 250/Land Cruiser 70/Land Cruiser SW/Land Cruiser BJ/HDJ/KDJ/HZJ/BJ/KZJ,Land Cruiser V8,Highlander=Kluger,Prius,Prius+=Prius Plus,Prius Plug-in,Avensis=Avensis SW,Avensis Verso,Camry,Carina=Carina E/Carina II,Corona,Celica=Celica GT-Four,MR2=MR,Supra=GR Supra/Supra GR,GT86,GR86=GR 86,Paseo,Starlet,Tercel,Previa,Picnic,Verso,Verso-S,iQ=IQ,Mirai,bZ4X=BZ4X,ProAce City Verso,ProAce Verso,ProAce=Proace Combi,Hiace,Hilux=Hi-Lux,4Runner,FJ Cruiser,Crown,Cressida,Lite-Ace,Tundra,Tacoma,Sienna,Sequoia,2000GT,1000
+auto|Lexus|CT=CT 200H/CT200/CT200H,ES=ES 300H/ES300/ES300H/ES350,GS=GS 300/GS 250/GS 450H/GS300/GS430/GS450H/GS460/GS250/GS 430/GS F/GS300H,IS=IS 200/IS 220D/IS 250/IS 300H/IS200/IS200D/IS220D/IS250/IS300/IS300H/IS F,LBX,LC=LC 500/LC500/LC500H,LFA,LM=LM 350H/LM350H,LS=LS 400/LS 430/LS 460/LS 500/LS 600H/LS400/LS430/LS460/LS500/LS500H/LS600H,NX=NX 200T/NX 300H/NX200T/NX300/NX300H/NX350H/NX450H,RC=RC 300H/RC300H/RC200T/RC F,RX=RX 300/RX 330/RX 350/RX 400H/RX 450H/RX 500H/RX300/RX330/RX350/RX400H/RX450H/RX500H,RZ=RZ 450E/RZ300E/RZ450E,SC=SC 430/SC430,UX=UX 250H/UX 200/UX250H/UX300E/UX300H,TZ
+auto|Nissan|Qashqai=Qashqai J10/Qashqai J11/Qashqai J12,Qashqai+2=Qashqai +2/Qashqai Plus 2,Juke=Juke Nismo,Micra=Micra C+C/Micra CC/March,Leaf=Leaf E+,Ariya,X-Trail=XTrail,Note=E-Note,Pulsar,Almera=Almera Berline,Almera Tino,Primera=Primera Break/Primera Traveller,Sunny,Pixo,Cube,Murano,Pathfinder,Patrol=Patrol GR/Patrol Y60/Patrol Y61,Terrano=Terrano II/Terrano 2,370Z=370 Z,350Z=350 Z,300ZX=300 ZX,280ZX=280 ZX,240Z=260Z/240 Z,200SX=200 SX/Silvia,180SX=180 SX,100NX=100 NX,GT-R=GTR,Skyline=Skyline GT-R,Z,Maxima=Maxima QX,Serena,Evalia,NV200=NV200 Combi/E-NV200 Evalia,Townstar=Townstar Combi,Vanette,Prairie,Bluebird,Cherry,Stanza,Laurel,Figaro,Pao,Navara=NP300 Navara/NP300,King Cab,Primastar=Primastar Combi,NV300=NV300 Combi,Interstar=Interstar Combi,NV400,Kubistar
+auto|Infiniti|Q30,Q50,Q60,Q70,QX30,QX50,QX70,QX56,EX30=EX 30/EX30D,EX37=EX 37,FX30=FX 30/FX30D,FX35,FX37=FX 37,FX45,FX50=FX 50,G35,G37=G 37,M30=M 30/M30D,M35=M35H,M37=M 37
+auto|Datsun|240Z,260Z,280ZX,100A,120Y,Bluebird,Cherry,Sunny,Violet,1200
+auto|Honda|Civic=Civic Type R/Civic Tourer/Civic Aerodeck/Civic Coupé/Civic Hybrid/Civic SI,Jazz=Jazz Crosstar/Fit,CR-V=CRV/CR-V Hybrid,HR-V=HRV/HRV Hybrid,ZR-V=ZRV,e:Ny1=ENY1/E NY1,Honda e=E/Honda-e,Accord=Accord Tourer/Accord Type R/Accord Coupé/Accord Break,FR-V=FRV,CR-Z=CRZ,CRX=CR-X/Civic CRX,Insight,Prelude,Legend,Integra=Integra Type R,NSX,S2000=S 2000,S500,S600,S800,Concerto,Logo,Shuttle,Stream,Ballade,Quintet,N600=N 600,Beat,Aerodeck,Odyssey,Element,Pilot,Super-N
+auto|Mazda|Mazda2=2/Mazda 2/Mazda2 Hybrid,Mazda3=3/Mazda 3/Mazda3 MPS,Mazda5=5/Mazda 5,Mazda6=6/Mazda 6/Mazda6 Wagon/Mazda6 FW,Mazda6e=6E,CX-3=CX3,CX-30=CX30,CX-5=CX5,CX-6e=CX6E,CX-60=CX60,CX-7=CX7,CX-80=CX80,CX-9=CX9,MX-30=MX30,MX-5=MX5/Miata/MX-5 RF,MX-3=MX3,MX-6=MX6,RX-7=RX7,RX-8=RX8,121,323=323F,626,929,Demio,Premacy,MPV,Tribute,Xedos 6=Xedos6,Xedos 9=Xedos9,BT-50=BT50,B2500=B 2500/Série B,E2200,Cosmo
+auto|Mitsubishi|Space Star,ASX=RVR,Outlander=Outlander PHEV,Eclipse Cross,Eclipse,Colt=Colt CZC/Colt CZT,Lancer=Lancer Evolution/Lancer Evo/Lancer SW/Lancer Sportback,Galant,Carisma,Pajero=Montero/Pajero II/Pajero III/Pajero Long/Pajero Court,Pajero Pinin=Pinin,Pajero Sport=Montero Sport/Challenger,Grandis,Space Runner,Space Wagon,Space Gear,L200=L 200,L300=L 300,L400,i-MiEV=I-MIEV/IMIEV,3000 GT=3000GT/GTO,Sigma,Starion,Cordia,Tredia,Sapporo,Santamo
+auto|Suzuki|Swift=Swift Sport/Swift GTI/Swift SX,Ignis=Ignis Sport,Vitara,e Vitara=E-Vitara,Grand Vitara=Grand Vitara XL-7/XL7/Grand Vitara V6,Jimny=Jimny Pro/Jimny Cabriolet,S-Cross=SX4 S-Cross/SX4 SCross,SX4,Swace,Across,Baleno,Celerio,Splash,Alto,Wagon R=Wagon R+/Wagon R Plus,Liana,Kizashi,Samurai=SJ413 Samurai/Santana Samurai,SJ410=SJ 410,SJ413=SJ 413,LJ80=LJ 80,X-90=X90,Cappuccino,Super Carry
+auto|Subaru|Impreza=Impreza WRX/Impreza WRX STI/WRX/WRX STI/Impreza GT,Forester,Outback=Legacy Outback,Legacy,XV,Crosstrek,BRZ,Levorg,Justy=Justy J12,Trezia,Tribeca=B9 Tribeca,SVX,Solterra,E-Outback,Uncharted,Libero,Leone,L-Series,Vivio
+auto|Isuzu|D-Max=DMax,Trooper,Gemini,Rodeo
+auto|Daihatsu|Sirion,Cuore,Terios,Materia,Copen,Charade,Trevis,YRV,Move,Gran Move,Feroza,Rocky,Applause,Taft,Fourtrak,Young RV
+auto|Hyundai|i10,Inster,i20=i20 N/i20 Active,i30=i30 N/i30 SW/i30 Fastback/i30 CW,i40=i40 SW,Kona=Kona Electric/Kona N/Kona Hybrid,Tucson=Tucson Hybrid,Santa Fe=Santa Fe Hybrid,Grand Santa Fe,Bayon,ix20,ix35,ix55,Ioniq=Ioniq Hybrid/Ioniq Electric,Ioniq 3,Ioniq 5=Ioniq5,Ioniq 6=Ioniq6,Ioniq 9,Nexo,Veloster,Coupé=Coupe FX/Tiburon/S-Coupé/Scoupe,Genesis=Genesis Coupé,Grandeur,Azera,Sonata,Elantra=Lantra,Accent,Getz,Atos=Atos Prime,Matrix,Trajet,Terracan,Galloper,Satellite,H-1=H1/H-1 People,Staria,Pony,Excel,Stellar
+auto|Kia|Picanto,Rio,Ceed=Cee'd/Ceed SW/Cee'd SW,ProCeed=Pro_Cee'd/Pro Ceed/Pro Cee'd,XCeed=X-Ceed,Stonic,Niro=E-Niro/Niro EV,Sportage,Sorento,EV2,EV3,EV4,EV5,EV6,EV9,K4,PV5,Soul=E-Soul/Soul EV,Optima=Optima SW,Stinger,Venga,Carens,Carnival,Magentis,Cerato,Opirus,Shuma,Sephia,Clarus,Joice,Retona,Pride,Pregio,Besta,Mohave
+auto|Volvo|C30,C40,C70,S40,S60,S70,S80,S90,V40=V40 Cross Country,V50,V60=V60 Cross Country,V70=V70 Cross Country,V90=V90 Cross Country,XC40,XC60,XC70,XC90,EX30,EX40,EX60,EX90,EC40,ES90,EM90,850,940,960,740,760,780,480,440,460,340,343,345,360,240=242/244/245,260=262/264/265,140=142/144/145,164,Amazon=121/122/P120/P220,P1800=1800 S/1800 E/1800 ES/P1800S,PV444,PV544,66
+auto|Saab|9-3=93/9.3/9-3 Cabriolet/9-3 Sport-Hatch,9-5=95/9.5/9-5 Estate,9-4X,9-7X,900=900 Turbo,9000,90,99,95 (1959)=V4 Break,96,Sonett
+auto|Land Rover|Range Rover=Range Rover P38/Range Rover Vogue/Range Rover Classic,Range Rover Sport,Range Rover Velar=Velar,Range Rover Evoque=Evoque/Evoque Cabriolet,Discovery=Discovery 3/Discovery 4/Discovery 5/Discovery II,Discovery Sport,Defender=Defender 90/Defender 110/Defender 130,Freelander=Freelander 2,Série I=Series I,Série II=Series II/88/109,Série III=Series III,90,110
+auto|Jaguar|XE,XF=XF Sportbrake,XJ=XJ6/XJ8/XJ12/XJR/XJS Berline/Sovereign/XJ40/Daimler Sovereign,X-Type=X Type,S-Type=S Type,F-Type=F Type,E-Pace,F-Pace,I-Pace,XK=XK8/XKR/XK Coupé,XJS=XJ-S,XJ220,E-Type=Type E,Mk II=MK2/Mark II,Mk X,S-Type (1963),420,240,340,XK120=XK 120,XK140=XK 140,XK150=XK 150
+auto|Rover|25,45,75=75 Tourer,Streetwise,CityRover,100=111/114/115,200=211/214/216/218/220/216 Coupé,400=414/416/418/420/416 Tourer,600=618/620/623,800=820/825/827/Vitesse,Mini,Metro,Maestro,Montego,SD1=2000 SD1/3500 SD1,P4,P5,P6=2000/2200/3500,2600
+auto|MG|MG3=3,MG4=4,MG5=5,MG4 Urban,MGS5=S5,MGS6=S6,HS=EHS/MG HS,ZS=ZS EV/MG ZS,Marvel R,Cyberster,IM5,IM6,MGA,MGB=MGB GT/MGB Roadster,MGC,MGF=F,TF,TC,TD,Midget,RV8,ZR,ZT=ZT-T,ZS (2001)=ZS 180,Metro,Montego
+auto|Austin|Mini,Metro,Maestro,Montego,Allegro,Maxi,Princess,A30,A35,A40,A55,Ambassador,1100,1300,Seven
+auto|Austin-Healey|100,3000,Sprite
+auto|Triumph|Spitfire,TR2,TR3,TR4,TR5,TR6,TR7,TR8,GT6,Stag,Herald,Vitesse,Dolomite,2000,1300,1500,Acclaim
+auto|Morris|Minor,Mini,Marina,Ital,1100,Oxford
+auto|Lotus|Elise,Exige,Evora,Emira,Eletre,Emeya,Evija,Europa,Elan,Esprit,Excel,Eclat,Elite,Seven,340R,2-Eleven
+auto|Caterham|Seven=Super Seven/7,Seven 165,Seven 170,Seven 270,Seven 275,Seven 355,Seven 360,Seven 420,Seven 485,Seven 620,21
+auto|Morgan|4/4,Plus 4,Plus 6,Plus 8,Plus Four,Plus Six,Roadster,Aero 8,Aeromax,3 Wheeler,Super 3,Supersport
+auto|TVR|Chimaera,Griffith,Cerbera,Tuscan,Tamora,T350,Sagaris,S,Vixen,Taimar
+auto|Aston Martin|DB4,DB5,DB6,DB7,DB9,DB11,DB12,DBS,DBX,Vantage=V8 Vantage/V12 Vantage,Vanquish,Virage,Rapide,Cygnet,Valkyrie,Valhalla,V8,Lagonda
+auto|Bentley|Continental GT=Continental GTC/Continental,Continental Flying Spur,Flying Spur,Bentayga,Arnage,Azure,Brooklands,Mulsanne,Turbo R,Eight,S1,S2,S3,T1,T2
+auto|Rolls-Royce|Phantom,Ghost,Wraith,Dawn,Cullinan,Spectre,Silver Shadow,Silver Spirit,Silver Spur,Silver Seraph,Silver Cloud,Silver Wraith,Corniche,Camargue
+auto|McLaren|540C,570S,570GT,600LT,620R,650S,675LT,720S,750S,765LT,MP4-12C=12C,Artura,GT,GTS,P1,Senna,Elva,W1,F1
+auto|Ferrari|296=296 GTB/296 GTS,F8=F8 Tributo/F8 Spider,488=488 GTB/488 Spider/488 Pista,458=458 Italia/458 Spider/458 Speciale,F430=430 Scuderia/F430 Spider,360=360 Modena/360 Spider/Challenge Stradale,F355=355,348=348 TB/348 TS,328=328 GTB/328 GTS,308=308 GTB/308 GTS/308 GT4,Mondial=Mondial 8/Mondial T,Testarossa=512 TR/512M/F512 M,F40,F50,Enzo,LaFerrari=La Ferrari,F80,California=California T,Portofino=Portofino M,Roma=Roma Spider,Amalfi,Purosangue,849 Testarossa,12Cilindri=12 Cilindri,812=812 Superfast/812 GTS/812 Competizione,F12=F12 Berlinetta/F12 TDF,599=599 GTB/599 GTO,575M=575 Maranello/575M Maranello,550=550 Maranello/550 Barchetta,612=612 Scaglietti,456=456 GT/456M,FF,GTC4 Lusso=GTC4,SF90=SF90 Stradale/SF90 Spider,400=400I,412,365,330,275,250,246 Dino=Dino,512 BB=BB 512
+auto|Lamborghini|Urus,Huracán=Huracan,Gallardo,Aventador,Revuelto,Temerario,Murciélago=Murcielago,Diablo,Countach,Miura,Espada,Jalpa,Urraco,Jarama,LM002,Reventón=Reventon
+auto|Maserati|Ghibli,Quattroporte,Levante,Grecale,GranTurismo=Gran Turismo,GranCabrio=Gran Cabrio,MC20,GT2 Stradale,MCPura,3200 GT=3200GT,Coupé=4200/4200 GT,Spyder,GranSport=Gran Sport,Biturbo,222,Shamal,Merak,Bora,Khamsin,Indy,Mexico,Mistral,Sebring,3500 GT
+auto|De Tomaso|Pantera,Mangusta,Deauville,Longchamp,Guarà
+auto|Porsche|911=911 Carrera/911 Turbo/911 GT3/911 Targa/Carrera/911 (964)/911 (993)/911 (996)/911 (997)/911 (991)/911 (992)/Carrera 4S,718 Boxster=718 Spyder,718 Cayman=718/718 Cayman GT4,Boxster=Boxster S,Cayman=Cayman S/Cayman GT4/Cayman R,Cayenne=Cayenne S/Cayenne E-Hybrid/Cayenne Coupé,Macan=Macan S/Macan Electric,Panamera=Panamera Sport Turismo,Taycan=Taycan Cross Turismo/Taycan Sport Turismo,Carrera GT,918 Spyder,356,550,912,914,924,928,944,959,968
+auto|Jeep|Avenger,Renegade,Compass,Cherokee=Cherokee XJ/Cherokee KJ/Cherokee KL,Grand Cherokee=Grand Cherokee ZJ/Grand Cherokee WJ/Grand Cherokee WK2,Wrangler=Wrangler JK/Wrangler TJ/Wrangler YJ/Wrangler Unlimited,Commander,Patriot,Liberty,Gladiator,Recon,CJ-5=CJ5,CJ-7=CJ7,Wagoneer=Grand Wagoneer,Willys
+auto|Chrysler|PT Cruiser,Voyager,Grand Voyager,300C=300 C,300M=300 M,Crossfire,Sebring,Neon,Stratus,Le Baron=LeBaron,Saratoga,New Yorker,Vision,Viper,Pacifica,ES,Simca 160=160/180
+auto|Dodge|Caliber,Journey,Nitro,Avenger,Challenger,Charger,Durango,Dakota,Viper,Grand Caravan,Caravan,Ram,Magnum,Neon,Dart
+auto|Ram|1500=Ram 1500,2500,3500,ProMaster
+auto|Chevrolet|Matiz,Spark,Aveo,Kalos,Lacetti,Nubira,Cruze,Epica,Evanda,Rezzo,Tacuma,Captiva,Orlando,Trax,Malibu,Volt,Corvette=Corvette C3/Corvette C4/Corvette C5/Corvette C6/Corvette C7/Corvette C8/Corvette Stingray,Camaro,HHR,Tahoe,Suburban,Blazer=S10 Blazer,TrailBlazer,Silverado,Colorado,Impala,Bel Air,Caprice,Chevelle,Nova,El Camino,Astro,Express,Alero,Lumina,Monte Carlo,Beretta,SSR,Avalanche,Equinox
+auto|Cadillac|Lyriq,Optiq,Vistiq,Escalade,CTS,ATS,BLS,SRX,STS,XLR,XT4,XT5,XT6,CT5,CT6,Seville,DeVille=De Ville,Eldorado,Fleetwood,Allanté,DTS,Brougham
+auto|Hummer|H1,H2,H3
+auto|Buick|Riviera,Skylark,Electra,LeSabre,Roadmaster,Century,Regal,Enclave
+auto|Pontiac|Firebird=Trans Am,GTO,Grand Prix,Fiero,Trans Sport,Bonneville,Solstice,Vibe,Catalina
+auto|Lincoln|Continental,Navigator,Town Car,Aviator,Mark
+auto|GMC|Sierra,Yukon,Savana,Jimmy,Canyon,Acadia,Hummer EV
+auto|Tesla|Model 3,Model Y,Model S,Model X,Roadster,Cybertruck
+auto|Polestar|1,2,3,4,5
+auto|BYD|Atto 2,Atto 3,Dolphin,Dolphin Surf,Seal,Seal U,Seal 6,Seal 5,Sealion 5,Sealion 7,Han,Tang,Dolphin G
+auto|XPeng|G3,G6,G9,P5,P7,P7+,X9
+auto|Leapmotor|T03,C10,B10,B05
+auto|Lynk & Co|01=1,02=2,08=8
+auto|Geely|EX5,Starray,E2,EX2
+auto|Zeekr|001,X,7X,7GT
+auto|Nio|ET5,ET7,EL6,EL7,EL8,ES8,Firefly
+auto|Ora|Funky Cat,03,07
+auto|Hongqi|E-HS9,EH7,EHS5,EHS7
+auto|Seres|3,5
+auto|Aiways|U5,U6
+auto|Fisker|Ocean,Karma
+auto|VinFast|VF 6,VF 7,VF 8,VF 9
+auto|Lucid|Air,Gravity
+auto|Omoda|5,7,9,E5
+auto|Jaecoo|5,7,8
+auto|Changan|Deepal S05,Deepal S07
+auto|DFSK|Glory 580,Seres 3,Fengon 5,K01
+auto|Maxus|Euniq 5,Euniq 6,Mifa 9,T90,Deliver 9
+auto|KGM|Torres,Actyon,Korando,Tivoli,Rexton,Musso
+auto|SsangYong|Korando,Tivoli,XLV,Rexton,Rexton Sports,Musso,Actyon=Actyon Sports,Kyron,Rodius,Torres,Family
+auto|Mia|Mia=Mia L/Mia U
+auto|Bolloré|Bluecar,Bluesummer
+auto|INEOS|Grenadier,Quartermaster
+auto|Lada|Niva=4x4/Niva Legend/Taiga,Samara=Sagona,Kalina,Priora,110,111,112,1200,1300,1500,1600,2104,2105,2107,Granta,Vesta,Largus,Urban
+auto|Daewoo|Matiz,Lanos,Nubira,Leganza,Kalos,Lacetti,Rezzo,Tacuma,Evanda,Nexia,Espero,Korando,Musso,Rexton,Aranos
+auto|Mahindra|Bolero,Goa,Scorpio,XUV500,KUV100,Thar,CJ
+auto|Tata|Indica,Indigo,Safari,Telcoline,Xenon,Sierra
+auto|Santana|300,350,Samurai,PS-10,2500
+auto|UAZ|Hunter,Patriot,469
+auto|Trabant|601,1.1,P50,P60
+auto|Wartburg|353,311,1.3
+auto|FSO|Polonez,125p,Caro
+auto|Zastava|Yugo,Koral,Florida,101
+auto|Aro|10,24
+auto|Mega|Club,Ranch,Track,Monte Carlo
+auto|Auverland|A3,A4
+auto|NSU|Prinz,Ro 80,TT,1200
+auto|Microcar|Virgo
+auto|Donkervoort|D8,F22
+auto|KTM|X-Bow
+auto|Wiesmann|MF3,MF4
+auto|Westfield|Seven,SEi
+auto|DeLorean|DMC-12
+auto|Alpina|B3,B4,B5,B6,B7,B8,B10,B12,D3,D4,D5,XD3,XD4,XB7
+auto|Genesis|G70,G80,G90,GV60,GV70,GV80
+auto|EBRO|S400,S700,S800,S900
+auto|Evo|3,4,5,6,Cross 4
+auto|DR|1,3,4,5,6,7
+auto|SWM|G01,G01F,G03F,G05
+utilitaire|Renault|Kangoo=Kangoo Express/Kangoo Van/Kangoo ZE/Kangoo E-Tech/Kangoo Rapid/Kangoo Compact/Kangoo Maxi/Grand Volume,Express=Express Van/Extra/Rapid/R5 Express,Trafic=Trafic Fourgon/Trafic Van/Trafic E-Tech/Trafic II/Trafic III,Master=Master Fourgon/Master E-Tech/Master ZE/Master Benne/Master Plateau,Mascott,Maxity,Midlum,Premium,Clio Société=Clio Van/Clio Affaires,Mégane Société=Megane Van/Megane Affaires,Captur Société,Twingo Société,ZOE Société=ZOE Van,Super 5 Société,R4 F4=4L Fourgonnette/F4/R4 Fourgonnette/F6,Estafette,Alaskan,Arkana Société,Goélette,SG2,B70,B80,B90,B110,B120,Messenger,Magnum,Kerax,Gamme D,Gamme T
+utilitaire|Peugeot|Partner=Partner Van/e-Partner/E-Partner/Partner Origin,Expert=Expert Fourgon/e-Expert/E-Expert,Boxer=Boxer Fourgon/e-Boxer/E-Boxer/Boxer Benne/Boxer Plateau,Bipper=Bipper Van,J5,J7,J9,208 Affaire=208 Société/208 Van,207 Affaire=207 Société/207 Van,206 Affaire=206 Société/206 Van,308 Affaire=308 Société/308 Van,307 Affaire=307 Société,2008 Affaire=2008 Société,3008 Affaire=3008 Société,508 Affaire,205 Affaire=205 Société/205 Multi/205 Fourgonnette,106 Affaire=106 Société,306 Affaire=306 Société,404 Bâchée=404 Pick-up,504 Pick-up=504 Bâchée,403 Bâchée=403 Pick-up,Pick Up,Landtrek,D3,D4,Q3A,DMA
+utilitaire|Citroën|Berlingo=Berlingo Van/Berlingo Fourgon/Berlingo First/ë-Berlingo Van/E-Berlingo Van,Jumpy=Jumpy Fourgon/ë-Jumpy/E-Jumpy,Jumper=Jumper Fourgon/ë-Jumper/E-Jumper/Jumper Benne/Jumper Plateau,Nemo=Nemo Van,C15=C15D/C15E/C 15,C25=C25D/C25E/C 25,C35=C 35,Acadiane,2CV Fourgonnette=2CV AZU/AZU/AK/2CV AK,Type H=HY/H/HZ/Tube,C3 Société=C3 Entreprise/C3 Affaires,C4 Société=C4 Entreprise,C2 Société=C2 Entreprise,C1 Société,Saxo Société=Saxo Entreprise,Xsara Société=Xsara Entreprise,AX Société=AX Entreprise,Visa Société,C3 Aircross Société,C4 Cactus Société,C5 Aircross Société,Ami Cargo=My Ami Cargo,Belphégor
+utilitaire|Fiat|Ducato=Ducato Fourgon/E-Ducato/Ducato Maxi/Ducato Benne/Ducato Plateau/230/244/250/290/280,Scudo=E-Scudo/Scudo Fourgon,Doblo Cargo=Doblo/E-Doblo/Doblò,Fiorino=Fiorino Cargo,Talento,Fullback,Panda Van=Panda Société,Punto Van=Punto Société,500 Van,Strada,Tipo Van=Tipo Société,238,242,Ulysse Van,Titano
+utilitaire|Ford|Transit=Transit Fourgon/E-Transit/Transit 2T/Transit Plateau/Transit Benne/Transit 260/Transit 280/Transit 300/Transit 350,Transit Custom=E-Transit Custom/Tourneo Custom Van,Transit Connect,Transit Courier=E-Transit Courier,Ranger=Ranger Raptor/Ranger Wildtrak,Fiesta Van=Fiesta Affaires,Focus Van=Focus Affaires,Courier,Escort Van=Escort Express,P100,Maverick,F-150=F150,F-250=F250,F-350=F350,Econoline=E-150,Puma Van
+utilitaire|Mercedes-Benz|Sprinter=eSprinter/E-Sprinter/Sprinter Fourgon/208 D/210 D/211/213/216/311/313/315/316/317/319/411/413/416/419/511/513/515/516/518/519/308 D/310 D/312 D/408 D/410 D/412 D/314/214/212 D/416 CDI/211 CDI/313 CDI/311 CDI/411 CDI/413 CDI/516 CDI/513 CDI/519 CDI/319 CDI/316 CDI/314 CDI/515 CDI/511 CDI/208 CDI/209 CDI/215 CDI/218 CDI/309 CDI/318 CDI/216 CDI/213 CDI/518 CDI/308 CDI/418 CDI,Vito=eVito/E-Vito/Vito Fourgon/108/109/110/111/112/113/114/115/116/119/120/108 D/110 D/109 CDI/110 CDI/111 CDI/112 CDI/113 CDI/114 CDI/115 CDI/116 CDI/119 CDI/120 CDI/108 CDI/122 CDI/116 V/114 V,Citan=eCitan/E-Citan/Citan Fourgon/108 CDI Citan/109 CDI Citan,Vario=814 D/616 D/612 D/512 D/614 D/618 D/815 D/613 D/816 D,T1=207 D/209 D/307 D/308 D (T1)/310/407 D/409 D/410 D (T1)/TN/207D/307D/407D/409D/508 D/408 D (T1)/210/310 D (T1),T2=L 608 D/508 D (T2)/608 D/609 D/709 D/711 D/809 D/811 D/814 D (T2)/L 508/L 406,MB 100=MB100/MB 100 D/100 D,Classe X=X-Class/X 220/X 250/X 350,Classe V Fourgon,Atego,Actros,Axor,Unimog,Classe G Pick-up
+utilitaire|Volkswagen|Transporter=Transporter T4/Transporter T5/Transporter T6/Transporter T7/Transporter T3/e-Transporter/E-Transporter/T4/T5/T6/T7/T3/Transporter Van,Caddy=Caddy Van/Caddy Cargo/Caddy Maxi/Caddy Pick-up,Crafter=e-Crafter/E-Crafter/Crafter Van/Crafter 30/Crafter 35/Crafter 50,LT=LT 28/LT 31/LT 35/LT 46/LT28/LT31/LT35/LT45/LT46/LT 45,ID. Buzz Cargo=ID Buzz Cargo,Amarok,Golf Van=Golf Société,Polo Van=Polo Société,Up! Van,Saveiro,Taro,Combi Fourgon
+utilitaire|Opel|Combo=Combo Cargo/Combo-e/Combo-e Cargo/Combo Van/Combo Electric,Vivaro=Vivaro-e/Vivaro Van/Vivaro Electric/Vivaro Fourgon,Movano=Movano-e/Movano Van/Movano Electric/Movano Fourgon,Corsa Van=Corsa Société/Corsavan,Astra Van=Astra Société,Arena,Campo,Bedford Blitz=Blitz,Kadett Van
+utilitaire|Iveco|Daily=eDaily/E-Daily/Daily 35/Daily 50/35S/35C/35 S 13/29L/50C/65C/70C/72C/35S12/35S14/35S16/35C13/35C15/35C18/35S11/35S13/35S15/35S18/40C/49.10/35.10/35.8/35-8/35-10/35-12/Daily City,Eurocargo,Massif,Eurotech,Stralis,Jolly,TurboDaily=Turbo Daily,Trakker,S-Way
+utilitaire|Nissan|NV200=e-NV200/E-NV200,NV250,NV300,NV400,Primastar,Interstar=Interstar-e,Townstar=Townstar Van,Kubistar,Navara=NP300 Navara/NP300/Pick-Up/D40/D22/D23,King Cab=Pick-up/Pick Up,Cabstar=NT400/NT400 Cabstar/Atleon Cabstar,Atleon=NT500,Vanette=Vanette Cargo,Trade,Urvan,Serena Cargo,L35,ECO-T
+utilitaire|Toyota|ProAce=Proace Electric/Proace Van,ProAce City=Proace City Electric,ProAce Max=Proace Max Electric,Hiace=Hi-Ace,Hilux=Hi-Lux/Hilux Revo,Dyna,Land Cruiser Utilitaire=Land Cruiser Van,Yaris Van=Yaris Affaires,Corolla Commercial=Corolla Van,LiteAce=Lite-Ace/Lite Ace
+utilitaire|Dacia|Dokker Van=Dokker,Logan Van,Logan Pick-up=Logan Pick Up,Duster Pick-up=Duster Pickup,Duster Société=Duster Van,Spring Cargo,Sandero Société,Pick-Up
+utilitaire|MAN|TGE=eTGE/E-TGE/TGE 3.140/TGE 3.180/TGE 5.180,TGL,TGM,TGS,TGX
+utilitaire|Isuzu|D-Max=DMax,N-Series=NPR/NLR/NMR/NNR/NQR/Série N/M21/M27/M30/N35/M55/L35,F-Series,Campo,Midi
+utilitaire|Mitsubishi|L200=L 200,L300=L 300,Canter,Pajero Van,Outlander Van
+utilitaire|Mitsubishi Fuso|Canter=eCanter/E-Canter,Fighter
+utilitaire|Maxus|eDeliver 3=E-Deliver 3,eDeliver 5=E-Deliver 5,eDeliver 7=E-Deliver 7,eDeliver 9=E-Deliver 9,Deliver 7,Deliver 9,T90=T90 EV,eTerron 9=E-Terron 9,V80=EV80
+utilitaire|Land Rover|Defender=Defender 90/Defender 110/Defender 130,Discovery Commercial,Freelander Commercial,Range Rover Commercial
+utilitaire|Hyundai|H-1=H1/H-1 Van/H200/H 200,H100=H 100,H350=H 350,Staria,Porter,ST1
+utilitaire|Kia|PV5=PV5 Cargo,K2500=K 2500/K2700/K2900,Pregio,Besta,Ceres
+utilitaire|Piaggio|Porter=Porter Electric,Porter NP6=NP6,Ape 50=Ape,Ape TM,Ape Classic,Quargo
+utilitaire|Goupil|G2,G3,G4,G5,G6
+utilitaire|Mazda|BT-50=BT50,B2500=B-2500/B 2500/Série B,E2000=E2200/E 2200
+utilitaire|Suzuki|Carry=Super Carry,Jimny Pro
+utilitaire|SEAT|Inca,Terra,Ibiza Van,Leon Van
+utilitaire|Škoda|Pick-up=Felicia Pick-up/Favorit Pick-up,Fabia Praktik=Praktik,Roomster Praktik
+utilitaire|Ram|1500,2500,3500
+utilitaire|Dodge|Ram=Ram 1500/Ram 2500/Ram 3500,Dakota
+utilitaire|Chevrolet|Silverado,Express,Colorado,Astro,C10,S10
+utilitaire|GMC|Sierra,Savana,Canyon
+utilitaire|Jeep|Gladiator
+utilitaire|SsangYong|Musso,Rexton Sports,Actyon Sports
+utilitaire|KGM|Musso,Musso EV,Torres EVX Van
+utilitaire|DFSK|K01,K02,C31,C32,C35,EC35
+utilitaire|INEOS|Quartermaster,Grenadier Utility Wagon
+utilitaire|LDV|Maxus,Convoy,Pilot,V80
+utilitaire|Daihatsu|Hijet
+utilitaire|Renault Trucks|Maxity,Midlum,Premium,Master,Master Red Edition,Trafic,Mascott,D,D Wide,C,K,T,Kerax,Magnum
+utilitaire|DAF|400,LF,CF,XF,XG,XD
+utilitaire|Scania|P,G,R,S
+utilitaire|Volvo|FL,FE,FM,FH,FMX
+utilitaire|Saviem|SG2,SG3,SG4,SB2,J4
+utilitaire|Aixam Pro|D-Truck=D Truck,e-Truck=E-Truck,Mega Multitruck=Multitruck,Mega e-Worker
+utilitaire|Ligier|Pulse 3,Pulse 4,Flex,Be Up
+utilitaire|Bolloré|Bluetility,Blueutility
+utilitaire|Microcar|Dué Cargo,Flex
+utilitaire|Farizon|SV,V7E,H9E
+utilitaire|BYD|ETP3,E-Vali
+utilitaire|Foton|Tunland,Toano
+utilitaire|Mahindra|Goa Pick-up=Goa,Scorpio Pick-up,Genio
+utilitaire|Tata|Xenon,Telcoline,Loadbeta,Pick-up
+utilitaire|Great Wall|Steed,Wingle,Poer
+utilitaire|Lada|Niva Pick-up,Niva Van
+utilitaire|Bedford|Blitz,CF,Rascal
+auto|BMW|ActiveHybrid 3,ActiveHybrid 5,ActiveHybrid 7,ActiveHybrid X6,Série 7=M760E/M760LI,Série 2 Active Tourer=223I Active Tourer/M Active Tourer,Série 1=M135,Série 2=223,3.0 CS=3.0 CSI,2002=Touring 2002,1802
+auto|Volkswagen|Buggy=Buggy LM/Buggy Coccinelle
+auto|Alfa Romeo|Giulietta=Alfa Giulietta,MiTo=Alfa Mito,Spider=Alfa Spider/Spyder/Duetto/916,Brera=Alfa Brera,145=Alfa 145,146=Alfa 146,155=Alfa 155,90=Alfa 90
+auto|Mercedes-Benz|Classe V=V-Klasse/MPolo,Classe A=A-Klasse/AMG A 35/AMG A 45/A E-Cell,Classe B=B-Klasse/B Electric Drive,Classe C=C-Klasse/AMG C 63/AMG C 43/AMG C63,Classe E=E-Klasse/AMG E 53/AMG E 63/AMG E 43/E 180,Classe G=AMG G 63/G 280/G 290,GLE=AMG GLE 53/AMG GLE 43/AMG GLE 63,GLC=AMG GLC 43/AMG GLC 63,CLA=AMG CLA 45/AMG CLA 35,GLA=AMG GLA 45/AMG GLA 35,GLB=AMG GLB 35,Classe S=AMG S 63,SL=AMG SL 63/AMG SL 43/AMG SL 55
+auto|DS|DS 3=3,DS 3 Crossback=3 Crossback,DS 4=4,DS 7 Crossback=7 Crossback,DS 9=9,N°8=No 8,N°4=No 4
+auto|MG|MGB=B/BGT/B GT/B Tourer,MGA=A,MGC=C-GT/C,TA,TB,J2,Magnette,MGF=RD,MGS9=S9,RX6,1300,ZT=ZTT
+auto|Fiat|500=Nuova 500,500 (1957)=500 D/500 F/500 L (1968)/500 R/500 Giardiniera/Berlina 500,Barchetta=183,850=Sport 850,Coupé=175,133
+auto|Citroën|DS 19=D Special/D Super/DSuper,DS 23=DSuper 5,2CV=AZ/AZAM/AZL,C-Triomphe=C4 Triomphe,Bijou,Burton
+auto|Volvo|Amazon=Amazone/P 130/131/P-130/13134/221,PV544=544/P 544,PV444=444,P1800=P 1800
+auto|DAF|33,44,46,55=55 Coupé,66=66 Coupé/66 Marathon,600,750,Daffodil
+auto|Audi|SQ6 e-tron=SQ6,Q9,S e-tron GT,RS e-tron GT,F103=72/Super 90
+auto|Ford|Escape,Nugget=Transit Custom Nugget,Windstar,Taunus=12 M/15 M/17 M/20 M,Torino=Gran Torino,Popular,Prefect,Zephyr,Zodiac,LTD,Ranchero,Escort=Escort MK1/Escort Mexico,Transit=Kombi/E-Transit,Jeep GPW=GPW,Vendôme,Abeille,Comète
+auto|Peugeot|206=206 Escapade,Quadrilette,307=307 Escapade
+auto|Smart|Fortwo=EQ Fortwo/Electric Drive,Forfour=EQ Forfour
+auto|Porsche|Boxster=986/987/981/Boxter,911=930/964/993/996/997/991/992,Cayman=987C
+auto|Chevrolet|Corvette=Corvette Convertible/Corvette Coupé,Trans Sport,Bolt,Corsica,Corvair,Uplander,Chevy Van,Monza,Vega,Biscayne,3100,Cobalt,Menlo
+auto|Mini|Mini=MINI Hatch,Austin Mini=Mini 1300/Mini Cooper 1300/1275 GT/1100/850/1300 Cooper
+auto|Saab|96=96 V4,Sonett=Sonett III
+auto|Austin-Healey|3000=Healey 3000/3000 MK III,Sprite=Healey Sprite,100=100-6/100/6
+auto|Austin|Moke=Mini Moke,A60,2200,Champ
+auto|Cadillac|DeVille=Coupe de Ville/Sedan de Ville,Series 62=62,XTS,Calais,Catera
+auto|Toyota|GT86=86,Aristo,Altezza,Chaser,Century,Crown,Soarer,Alphard,Estima,Ist,Granvia,Tazz
+auto|Opel|Kadett=Kadett City/Kadett C/Kadett D/Kadett E/City,Corsa=Corsa A/Corsa City,GT=1900 GT
+auto|Kia|Seltos,Morning,Elan,Mentor
+auto|Chrysler|Town & Country=Town and Country,Newport,Windsor,Imperial,Valiant,Cordoba,300,LHS
+auto|Lexus|LX=LX 470/LX470/LX 570/LX570/LX 450/LX450/LX600
+auto|Land Rover|Freelander=LR2,101,88,109
+auto|Matra|Murena=Talbot Murena,Bagheera=Simca Bagheera,Rancho=Talbot Rancho/Simca Rancho,Djet=Matra-Bonnet Djet
+auto|Suzuki|SC100=SC 100/SC100GX/Whizzkid,Vitara=Vitara Cabriolet/TA/Vitara SE416,Every,XL-7,Fronte,SJ410=SJ 410/LJ 410,Swift=SA310/SA 310/SF413
+auto|Subaru|Mini Jumbo,E12=E10/Libero E12,XT=1.8 XT,1800=1.8 GL,360,WRX
+auto|Datsun|1000,280Z=280 Z,Stanza,120Y=120A,1600=Fairlady,2000,Laurel
+auto|Hyundai|XG=XG 350/XG 30/XG 25,Tucson=Tuscon,Creta,Atos=Atoz,Terracan
+auto|Triumph|TR250=TR 250,2500=2.5 PI/2500 TC,Mayflower
+auto|Mazda|818,616,R100,1000,1200,1300,1500,1800,RX-2,RX-3,RX-4,929=929 Coupé
+auto|Buick|Special,Park Avenue,Wildcat,Super,Encore,Skyhawk,Gran Sport,Rendezvous
+auto|Nissan|Rogue,Altima,Sentra,Tiida,240SX,Fairlady Z,Kicks,Elgrand,Quest,Armada,Titan,Micra=Micra Electric
+auto|Pontiac|Le Mans,Ventura,Chieftain,Tempest,Sunbird,Sunfire,Grand Am,Parisienne,Montana
+auto|Dodge|Coronet,Stealth,Polara,WC=WC 51/WC 52/WC 54/WC 56,Intrepid,Stratus,Monaco,Lancer
+auto|Mitsubishi|Space Star=Mirage
+auto|Oldsmobile|Cutlass,98=Ninety-Eight,88=Delta 88,Toronado,442,Aurora,Silhouette
+auto|Daimler|Sovereign,Double Six,V8 250=2.5 V8,DS420,Super Eight,XJ,SP250
+auto|Auto Union|1000=1000 S/1000 SP,Munga
+auto|DKW|Junior,F12,F102,F89,3=6,Munga
+auto|Hotchkiss|Anjou,Artois,Grégoire,686,864,M201=Jeep M201
+auto|Delahaye|135,148,175,235,VLR
+auto|Salmson|S4,S4E,Randonnée,2300 S
+auto|Delage|D6,D8
+auto|Rosengart|LR2,LR4,LR539
+auto|Facel Vega|FV,HK500,Facel II,Facellia,Facel III,Facel 6,Excellence
+auto|CG|1000,1200 S,1300
+auto|Ligier|JS2
+auto|Monica|560
+auto|Vauxhall|Astra,Corsa,Viva,Cavalier,Vectra,VX220,Chevette,Zafira,Insignia,Frontera,Victor
+auto|LTI|TX1,TXII,TX4,FX4,Fairway
+auto|LEVC|TX
+auto|Vanden Plas|Princess
+auto|Volkswagen-Porsche|914
+auto|Dangel|Berlingo 4x4,Partner 4x4,504 4x4,505 4x4,C25 4x4,J5 4x4
+auto|Chery|Tiggo 4,Tiggo 7,Tiggo 8,Tiggo 9,QQ
+auto|Dongfeng|Box,Forthing T5,Fengon 580,Fengon ix5,Mage
+auto|MW Motors|Luka
+auto|Mobilize|Limo,Duo 80=Duo
+auto|Microlino|Edition=Microlino
+auto|Willys|Jeep MB=MB/Willys MB/Jeep Willys,CJ-2A=CJ2A,CJ-3B=CJ3B/CJ-3A,M38=M38A1
+auto|Secma|F16=F16 Turbo,F440 DCi=F440
+auto|Aixam|Mega
+auto|Think|City
+auto|Burton|2CV
+auto|Bertone|Freeclimber=Freeclimber 2,X1/9
+auto|Maserati|MC12=MC 12
+auto|Aston Martin|One-77=ONE-77,Vanquish=V12 Vanquish/Vanquish S,Vantage=V12 Zagato
+auto|Ferrari|F430=430,575M=575/Superamerica,Monza SP1=Monza SP2
+auto|Lamborghini|Veneno,Sián,Centenario
+auto|Leapmotor|B03X
+auto|Geely|EX5=E5/Geely E5,Monjaro
+auto|Omoda|4
+utilitaire|Mercedes-Benz|Sprinter=903.6/904.6/906/901.6/905/906 KA 30/906 KA 35/906 AC 35/907/910,Vito=639 Vito/447 Vito/638 Vito/639,Classe V Fourgon=V-Klasse,Classe X=X-Klasse
+utilitaire|Iveco|Daily=35C16/35C14/35C17/35C21/35S21/35S17/40C18/40C15/35C12/50C18/40C12/50C15/29L11/29L12/29L13/29L14/35C11/35C10/35C9/35S10/35S9/40C10/40C11/40C13/40C14/40C16/40C17/50C11/50C13/50C14/50C16/50C17/50C21/60C15/65C14/65C15/65C17/65C18/70C15/70C17/70C18/70C21,eJolly=EJOLLY,eSuperJolly=ESUPERJOLLY
+utilitaire|Volkswagen|Combi Fourgon=Combi T1 Fourgon/Combi T2 Fourgon,Transporter=7HK/70X02A/Transport,LT=2DX0AE
+utilitaire|Citroën|2CV Fourgonnette=AK 400/AK400/AKS 400/AK 350,Type H=HY 78/HY 72/HW,Acadiane=Dyane Fourgonnette,Méhari=Mehari,Ami 8 Service
+utilitaire|Ford|F-100=F100,Ranchero,Bantam
+utilitaire|Chevrolet|Chevy Van=G20/G10/G30,3100,C/K=K1500/K2500/K30/C1500/C20
+utilitaire|Dodge|D-Series=D200/D 200/W200/W 200/D100,B-Series=B200/B 200/B300,Ram Van,WC=WC 51/WC 52
+utilitaire|Isuzu|N-Series=NLR85/NNR85/NPR70/NPR85
+utilitaire|Mitsubishi|L200=Double Cab 4WD Van Intense L200
+utilitaire|StreetScooter|Work,Work L
+utilitaire|Addax|MT10,MT15
+utilitaire|Alkè|ATX 100,ATX 210,ATX 240,ATX 320,ATX 330,ATX 340
+utilitaire|Cenntro|Metro,Logistar 100,Logistar 200,Logistar 260
+utilitaire|Renault|Zoom,4 Fourgonnette
+utilitaire|Unimog|U 401,U 406,U 411,U 421,U 1300,U 2150
+utilitaire|Berliet|Dalmas,GAK,GLC,GLR,GBC
+utilitaire|Simca|Aronde Messagère,1100 VF=VF2/VF3
+utilitaire|Talbot|Express,1100 VF2
+utilitaire|Chrysler|Ram Van
+auto|Aston Martin|DB2=DB2/4,DBX=DBX707,Speedster
+auto|Austin|A50,1800,Westminster,FX4
+auto|Bentley|R Type,Mark VI,Continental R,S=S Type
+auto|Buick|Envision,Lucerne,Reatta,Apollo,Estate Wagon,Invicta
+auto|BYD|e6
+auto|Cadillac|ELR,Sixty Special
+auto|Chevrolet|Apache,Cavalier,Celebrity,Chevette,Citation,Fleetline,Fleetmaster,Kingswood,Nomad,Sonic,Tracker,Traverse,Styleline,Stylemaster,Coach,HHR,Lumina APV,Sportvan
+auto|Chrysler|200,Concorde,Fifth Avenue,Royal,TC by Maserati=TC
+auto|Citroën|5 HP=5 CV/Trèfle,B14,AC4,C4 (1928)
+auto|Daihatsu|Charmant,Domino,Mira,F20
+auto|Daimler|Conquest,Majestic,Super V8,Six
+auto|Datsun|180B,Cedric,Patrol,510
+auto|DFSK|Fengon 500,Fengon 7=E5
+auto|Dodge|A100,Aries,Aspen,Custom,Diplomat,Shadow,Spirit,Super Bee,Demon
+auto|Ferrari|512=512 S,308=208 GTB/208 GTS
+auto|Ford|Fairmont,Flex,Freestar,Aerostar,Pinto,Corsair,Custom,Model A=Tudor/Fordor,Pilot,Shelby Cobra=Cobra
+auto|GMC|Envoy,Safari,Sonoma,Suburban,Terrain,Vandura
+auto|Honda|City,Clarity,Crosstour,Elysion,N-Box,Ridgeline,S660,Stepwgn=Stepwagon,Acty,Inspire
+auto|Hyundai|Grand Starex=Starex,Santamo,Venue,Veracruz,Equus,Solaris
+auto|Infiniti|QX60,EX35,M45
+auto|Isuzu|Piazza,VehiCROSS
+auto|Jaguar|Mk I=MK1/Mark 1,Mk IX=Mark IX,SS100,XJ=X300/X308/X350/XJ Vanden Plas
+auto|Jeep|CJ=CJ-3/CJ-6/CJ-8,Commanche=Comanche
+auto|Kia|K5,Forte,Telluride,Rondo,Carnival=Sedona,Spectra
+auto|Lada|2101=1200 L,2102,2103,2106,2121=Niva 2121,Kalina=1117/1118/1119,Priora=2170/2171/2172,Granta=2190/2192/2194
+auto|Lancia|2000,Montecarlo=Monte Carlo,Voyager=Grand Voyager,A112
+auto|Lexus|GX=GX 460/GX460/GX470/GX550,HS
+auto|Lincoln|LS,MKX,MKZ,MKC,Corsair,Versailles,Zephyr
+auto|Lotus|Omega
+auto|Maserati|Biturbo=424/425/430/420,Karif,Kyalami
+auto|Mazda|110 S,Bongo,Xedos,B2600,Protege,Biante
+auto|Mercedes-Benz|219,180=180 Ponton
+auto|MG|1100,PA
+auto|Mitsubishi|Attrage,Delica,FTO,Galloper,Pajero=Shogun,Celeste,Minicab
+auto|Morris|1300,1800,Cowley
+auto|Nissan|Cedric,Cefiro,Cima,Figaro,Frontier,Fuga,Gloria,President,S-Cargo,Stagea,Versa,Xterra
+auto|NSU|1000=1000 TT,110
+auto|Oldsmobile|Bravada,F-85=F85,Super 88,Starfire,Vista Cruiser,Omega
+auto|Opel|P4,Olympia Rekord
+auto|Panhard|Dyna,CD,X86
+auto|Pontiac|G6,Star Chief=Starchief,Streamliner,Grand Ville
+auto|Porsche|918 Spyder=918
+auto|Rolls-Royce|Silver Dawn,Silver Ghost,Park Ward,Flying Spur,20/25,25/30
+auto|Rover|P3=60/80/90/95/110,827 Sterling=Sterling
+auto|Saab|92,93,95 (1959)=95
+auto|Simca|1200=1200 S Coupé
+auto|Škoda|100=100 L,110=110 L,1200,1202,Kylaq
+auto|Subaru|Ascent,1600,Sambar
+auto|Suzuki|Hustler,Fronx,Ertiga
+auto|Toyota|Avalon,bB,Caldina,Fortuner,Fun Cargo,Harrier,Mark II,Mark X,Matrix,Noah,Ractis,Sienta,Vellfire,Venza,Vitz,Voxy,Will,Grand Highlander,GR Corolla,Granace
+auto|Triumph|1200=1200 Herald,Toledo
+auto|TVR|Tasmin=280i,350i,290
+auto|Vauxhall|Agila,Ampera,Carlton,Cresta,Crossland X,Firenza,Grandland X,Magnum,Meriva,Mokka,Nova,Royale,Signum,Tigra,Velox,Ventora,Viscount,Adam,Combo Life
+auto|Volkswagen|1500=Type 3 1500,1600=Variant 1600,Atlas,Taos,Routan,Eurovan,Schwimmwagen=166,Kübelwagen,Country Buggy,Gol,Voyage
+auto|Volvo|Duett=P210/Duet 210,C202=Laplander,C303,EX30 Cross Country
+auto|Wartburg|1000,312
+auto|Zastava|750,1100
+auto|XPeng|P7i
+auto|Alvis|TA 14,TC 21,TD 21,TE 21,TF 21
+auto|Amphicar|770
+auto|Armstrong Siddeley|Sapphire,Hurricane
+auto|Borgward|Isabella,Hansa 1500
+auto|Goggomobil|T 250,TS 250,T 300,TS 300,T 400
+auto|Lloyd|Alexander,LP 400,LP 600
+auto|Messerschmitt|KR 175,KR 200,TG 500
+auto|Vespa|400
+auto|Velam|Isetta
+auto|Biscuter|100
+auto|Inaltera|GTP
+auto|Lynx|Eventer
+auto|Noble|M12,M400,M600
+auto|Pagani|Zonda,Huayra,Utopia
+auto|Koenigsegg|CC8S,CCR,CCX,Agera,Regera,Jesko,Gemera
+auto|Spyker|C8
+auto|Ginetta|G4,G15,G40,G50
+auto|Artega|GT
+auto|Gumpert|Apollo
+auto|Dallara|Stradale
+auto|Ariel|Atom,Nomad
+auto|Xiaomi|SU7,YU7
+auto|Rivian|R1T,R1S,R2
+auto|Scion|FR-S,tC,xB
+auto|Volga|M21=GAZ M21/M-21,M24=GAZ 24
+auto|ZAZ|965,968
+auto|FAW|Besturn,Hongqi H9
+auto|BAIC|X55,Beijing 5,BJ30,BJ40,X35
+auto|JAC|iEV7S,JS4,e-JS4
+auto|Bestune|T77,T90
+auto|Skywell|ET5
+auto|Togg|T10X,T10F
+auto|Forthing|T5,Friday,U-Tour
+auto|Hopium|Machina
+utilitaire|Citroën|C25=290/280/280 L,Dyane Fourgonnette
+utilitaire|Peugeot|J5=290/280 L/280L/290 L/290L,Boxer=230 L/230L/244 L/244L/230/250
+utilitaire|Ford|F-1=F1,E-250,E-350,F-10,Model TT=TT,Transit Connect=Tourneo Connect Van
+utilitaire|Chevrolet|Apache,C/K=Cheyenne/K10/C10 Cheyenne/Stepside,3200,3600,El Camino
+utilitaire|Dodge|Power Wagon,D-Series=D150/D350
+utilitaire|GMC|Vandura,Syclone
+utilitaire|Honda|Acty
+utilitaire|Jeep|Comanche,J10,J20
+utilitaire|Vauxhall|Movano,Vivaro,Combo,Astravan
+utilitaire|Toyota|Pick-up,T3500
+utilitaire|Maxus|T60
+utilitaire|Mazda|B2000,B2200,E-Series=E Series
+utilitaire|Mitsubishi|Minicab
+utilitaire|Subaru|Sambar,Baja
+utilitaire|LEVC|VN5
+utilitaire|Etesia|ET Lander,Bull
+utilitaire|Garia|Utility
+utilitaire|Dangel|Berlingo 4x4,Partner 4x4,Boxer 4x4,Jumper 4x4,Expert 4x4,Jumpy 4x4,Ducato 4x4,ProAce 4x4
+utilitaire|Bremach|T-Rex,Job
+utilitaire|Giotti Victoria|Gladiator
+utilitaire|Gruau|Electron II,Microbus
+auto|Alfa Romeo|1300,1600
+auto|Austin|10,Sprite,A110=Healey 3000
+auto|Acura|MDX,NSX,Integra,TSX,TL,RDX,Legend
+auto|Aion|V,UT,Y Plus,S
+auto|AMC|Javelin,AMX,Pacer,Gremlin,Rambler,Eagle,Hornet,Matador
+auto|DS|DS 5=DS5,DS 7=DS 7 Crossback/DS7
+auto|FAW|E-HS9
+auto|JAC|E30X
+auto|Jensen|Interceptor,Healey=Jensen-Healey,541,FF
+auto|Mercury|Cougar,Comet,Monterey,Marquis=Grand Marquis,Eight,Montclair,Capri,Montego,Sable,Cyclone
+auto|Plymouth|Barracuda=Cuda,Belvedere,Fury,Road Runner,Satellite,Valiant,GTX,Duster,Prowler,Savoy,Voyager,Special De Luxe
+auto|Panther|Kallista,Lima,J72
+auto|Polski Fiat|125p,126p
+auto|Reliant|Scimitar=Scimitar GTE/Scimitar SS1,Robin,Regal,Rialto
+auto|Voyah|Free,Dream,Courage
+auto|Ora|05=Ora 5
+auto|Trabant|601=P601/P 601/P601L/601 S
+auto|Vauxhall|Grandland,Crossland
+auto|Willys|MB=Jeep/MB Jeep,CJ-2A,CJ-3B,CJ-5,Station Wagon,M38
+auto|Renault|R4=4,R5=5,R6=6,R8=8,R9=9,R10=10,R11=11,R12=12,R14=14,R15=15,R16=16,R17=17,R18=18,R19=19,R20=20,R21=21,R25=25,R30=30
+utilitaire|Daihatsu|Midget
+utilitaire|DFSK|EC31,EC75
+utilitaire|Farizon|Supervan=SV
+utilitaire|Goupil|G4=G4L,G5,G6
+utilitaire|Hyundai|iLoad
+utilitaire|Isuzu|Grafter
+utilitaire|Vauxhall|Corsavan
+utilitaire|Mazda|B-Series=B Series

@@ -223,7 +223,7 @@ const pages = {
     const v = parId('vehicules', id);
     if (!v) return `<div class="wrap page">${vide('Ce véhicule n’existe plus.', '<a class="btn" href="#vehicules">Revenir à l’accueil</a>')}</div>`;
     const l = recents(D.entretiens.filter(e => e.vehiculeId === id)), k = kmDe(id), r = rappels(id), p = Ph.photo(v), dep = blocDepenses([id]), c = controle(v);
-    const fiche = [['Marque et modèle', [v.marque, v.modele].filter(Boolean).join(' ')], ['Année', v.annee], ['Date de fabrication', fdate(v.dateFab)], ['1re immatriculation', fdate(v.dateCirc)], ['Prochain contrôle technique', c.date ? fdate(c.date) : ''], ['Date d’achat', fdate(v.dateAchat)], ['Énergie', v.energie], ['Conducteur habituel', v.conducteur], ['N° de série (VIN)', v.vin]].filter(x => x[1]);
+    const fiche = [['Marque et modèle', [v.marque, v.modele].filter(Boolean).join(' ')], ['Version', v.version], ['Année', v.annee], ['Date de fabrication', fdate(v.dateFab)], ['1re immatriculation', fdate(v.dateCirc)], ['Prochain contrôle technique', c.date ? fdate(c.date) : ''], ['Date d’achat', fdate(v.dateAchat)], ['Énergie', v.energie], ['Conducteur habituel', v.conducteur], ['N° de série (VIN)', v.vin]].filter(x => x[1]);
     const rel = recents(D.releves.filter(r => r.vehiculeId === id && !plein(r)));
     return `<section class="fh">${image(v)}<div class="bt"><a href="#vehicules" aria-label="Retour à l’accueil">${ic(I.retour)}</a><span></span><button data-do="photo" data-id="${esc(id)}" aria-label="Changer la photo">${ic(I.photo)}</button><button data-do="vehicule" data-id="${esc(id)}" aria-label="Modifier la fiche">${ic(I.crayon)}</button></div><div class="ti wrap"><h1>${esc(nomV(v))}</h1><p class="ident">${plaque(v)}${[age(v), v.energie, v.conducteur].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('')}</p></div></section>
     <div class="wrap page">${autresV(v)}<div class="cols"><div><div class="compteur"><div>${k ? odometre(k.km) : '<b>Kilométrage à relever</b>'}${k ? `<span class="dim">relevé le ${fdate(k.date)}</span>` : ''}</div><button class="btn alt" data-do="releve" data-v="${esc(id)}">${ic(I.compteur)}Relever</button></div>
@@ -311,7 +311,7 @@ const noteAlerte = () => infos.notif === 'actif' ? 'La notification arrivera sur
 const formes = {
   plan: p => [p.id ? 'Modifier la planification' : 'Planifier un entretien', `<div class="champs">${choix('x-vehiculeId', 'Véhicule', [...(p.vehiculeId ? [] : [['', 'Choisir…']]), ...D.vehicules.filter(v => !v.archive || v.id === p.vehiculeId).map(v => [v.id, nomV(v)])], p.vehiculeId || '')}${choix('x-type', 'Type', [...(p.type ? [] : [['', 'Choisir…']]), ...typesAvec([p.type]).map(t => [t, t])], p.type || '')}${champ('x-titre', 'Travaux à faire', p.titre, 'placeholder="Changer les pneus avant"', 'Facultatif, le type sert de titre sinon', 'large')}${champ('x-date', 'Date prévue', p.date, 'type="date" required')}</div>
     <fieldset><legend>Alerte</legend><div class="champs">${champ('x-alerte', 'M’alerter le', p.alerte, 'type="date" required')}${champ('x-heure', 'À', p.heure || '09:00', 'type="time" required')}</div><p class="dim">${noteAlerte()}</p></fieldset>${zone('x-notes', 'Notes', p.notes)}`],
-  vehicule: v => [v.id ? 'Modifier le véhicule' : 'Nouveau véhicule', `<button type="button" class="btn alt large" data-do="choisir">${v.marque ? 'Changer de modèle dans la liste' : 'Choisir dans la liste'}</button><div class="champs">${champ('x-marque', 'Marque', v.marque)}${champ('x-modele', 'Modèle', v.modele)}${champ('x-annee', 'Année', v.annee, 'inputmode="numeric" maxlength="4" autocomplete="off"')}${choix('x-energie', 'Énergie', [['', 'Non précisée'], ...ENERGIES.map(e => [e, e])], v.energie || '')}${champ('x-nom', 'Nom dans l’appli', v.nom, 'placeholder="La Clio de maman"', 'Facultatif si marque et modèle sont remplis')}${champ('x-immat', 'Immatriculation', v.immat, 'autocapitalize="characters" autocomplete="off"')}${champ('x-dateCirc', '1re immatriculation', v.dateCirc, 'type="date"', 'Case B de la carte grise. Sert à calculer le contrôle technique.')}${champ('x-dateFab', 'Date de fabrication', v.dateFab, 'type="date"', 'Facultatif')}${champ('x-dateAchat', 'Date d’achat', v.dateAchat, 'type="date"')}${v.id ? '' : champ('x-km', 'Kilométrage actuel', v.kmSaisi, KM)}${choix('x-forme', 'Carrosserie', Object.entries(FORMES), v.forme || 'citadine')}${champ('x-couleur', 'Couleur', v.couleur || '#d8dade', 'type="color"')}${champ('x-conducteur', 'Conducteur habituel', v.conducteur)}${champ('x-vin', 'N° de série (VIN)', v.vin, 'autocomplete="off"')}${zone('x-notes', 'Notes', v.notes)}</div><fieldset><legend>Contrôle technique</legend>${champ('x-ctDate', 'Prochain contrôle, si vous connaissez la date', v.ctDate, 'type="date"', 'Facultatif : la date limite du tampon ou de la vignette. Sinon, Carask la calcule avec la 1re immatriculation et votre dernier contrôle noté.')}<label class="k"><input type="checkbox" id="x-ctSans" ${v.ctSans ? 'checked' : ''}> Pas de contrôle technique pour ce véhicule</label></fieldset>${v.id ? `<label class="k"><input type="checkbox" id="x-archive" ${v.archive ? 'checked' : ''}> Véhicule vendu ou plus utilisé</label>` : ''}`],
+  vehicule: v => [v.id ? 'Modifier le véhicule' : 'Nouveau véhicule', `<button type="button" class="btn alt large" data-do="choisir">${v.marque ? 'Changer de modèle dans la liste' : 'Choisir dans la liste'}</button><div class="champs">${champ('x-marque', 'Marque', v.marque)}${champ('x-modele', 'Modèle', v.modele)}${champ('x-version', 'Version', v.version, 'maxlength="80" placeholder="1.6 Sport 136 ch"', 'Facultatif : finition, moteur, puissance')}${champ('x-annee', 'Année', v.annee, 'inputmode="numeric" maxlength="4" autocomplete="off"')}${choix('x-energie', 'Énergie', [['', 'Non précisée'], ...ENERGIES.map(e => [e, e])], v.energie || '')}${champ('x-nom', 'Nom dans l’appli', v.nom, 'placeholder="La Clio de maman"', 'Facultatif si marque et modèle sont remplis')}${champ('x-immat', 'Immatriculation', v.immat, 'autocapitalize="characters" autocomplete="off"')}${champ('x-dateCirc', '1re immatriculation', v.dateCirc, 'type="date"', 'Case B de la carte grise. Sert à calculer le contrôle technique.')}${champ('x-dateFab', 'Date de fabrication', v.dateFab, 'type="date"', 'Facultatif')}${champ('x-dateAchat', 'Date d’achat', v.dateAchat, 'type="date"')}${v.id ? '' : champ('x-km', 'Kilométrage actuel', v.kmSaisi, KM)}${choix('x-forme', 'Carrosserie', Object.entries(FORMES), v.forme || 'citadine')}${champ('x-couleur', 'Couleur', v.couleur || '#d8dade', 'type="color"')}${champ('x-conducteur', 'Conducteur habituel', v.conducteur)}${champ('x-vin', 'N° de série (VIN)', v.vin, 'autocomplete="off"')}${zone('x-notes', 'Notes', v.notes)}</div><fieldset><legend>Contrôle technique</legend>${champ('x-ctDate', 'Prochain contrôle, si vous connaissez la date', v.ctDate, 'type="date"', 'Facultatif : la date limite du tampon ou de la vignette. Sinon, Carask la calcule avec la 1re immatriculation et votre dernier contrôle noté.')}<label class="k"><input type="checkbox" id="x-ctSans" ${v.ctSans ? 'checked' : ''}> Pas de contrôle technique pour ce véhicule</label></fieldset>${v.id ? `<label class="k"><input type="checkbox" id="x-archive" ${v.archive ? 'checked' : ''}> Véhicule vendu ou plus utilisé</label>` : ''}`],
   releve: r => ['Kilométrage', `${r.choix ? '' : `<p>${esc(nomV(parId('vehicules', r.vehiculeId)))}</p>`}<div class="champs">${r.choix ? choix('x-vehiculeId', 'Véhicule', [['', 'Choisir…'], ...D.vehicules.filter(v => !v.archive).map(v => [v.id, nomV(v)])], '') : ''}${champ('x-km', 'Kilométrage au compteur', r.km, KM + ' required')}${champ('x-date', 'Date du relevé', r.date || jour(), 'type="date" required')}</div>`],
   garage: g => [g.id ? 'Modifier le garage' : 'Nouveau garage', `<div class="champs">${champ('x-nom', 'Nom du garage', g.nom, 'required')}${champ('x-tel', 'Téléphone', g.tel, 'type="tel"')}${champ('x-adresse', 'Adresse', g.adresse, '', '', 'large')}${zone('x-notes', 'Notes', g.notes)}</div>`],
   entretien: e => [e.id ? 'Modifier l’entretien' : 'Nouvel entretien', `<div class="lecture"><label class="btn alt large">${ic(I.dossier)}Remplir avec une facture<input type="file" id="x-lire" accept="application/pdf,image/*"></label><p class="dim" id="x-lire-etat" role="status">Photo ou PDF, lu sur votre appareil. Au premier usage, il télécharge environ 6 Mo.</p></div><div class="champs">${choix('x-vehiculeId', 'Véhicule', [...(e.vehiculeId || D.vehicules.filter(v => !v.archive).length === 1 ? [] : [['', 'Choisir…']]), ...D.vehicules.filter(v => !v.archive || v.id === e.vehiculeId).map(v => [v.id, nomV(v)])], e.vehiculeId)}${choix('x-type', 'Type', [...(e.type ? [] : [['', 'Choisir…']]), ...typesAvec([e.type]).map(t => [t, t])], e.type || '')}${champ('x-titre', 'Travaux effectués', e.titre, 'required placeholder="Vidange et filtre à huile"', '', 'large')}${champ('x-date', 'Date', e.date || jour(), 'type="date" required')}${champ('x-km', 'Kilométrage', e.km, KM)}${choix('x-ctRes', 'Résultat du contrôle', [['', 'Non précisé'], ['ok', 'Favorable'], ['cv', 'Contre-visite à passer']], e.ctRes || '')}</div>
@@ -379,54 +379,91 @@ const ouvrir = (genre, base = {}) => {
   if (!$('dlg').open) $('dlg').showModal();
 };
 /* ---------- Choix du véhicule dans des listes ---------- */
-const ETAPES = ['type', 'marque', 'modele', 'annee', 'energie'], QUESTIONS = ['Quel véhicule ?', 'Quelle marque ?', 'Quel modèle ?', 'Quelle année ?', 'Quelle énergie ?'];
+const ETAPES = ['type', 'marque', 'modele', 'annee', 'version', 'energie'], QUESTIONS = ['Quel véhicule ?', 'Quelle marque ?', 'Quel modèle ?', 'Quelle année ?', 'Quelle version ?', 'Quelle énergie ?'];
+const SAISIES = {type: ['Swift Sport, Shadow 125, Kangoo…', 'Chercher un véhicule'], marque: ['Chercher une marque ou un modèle', 'Marque'], modele: ['Chercher ou écrire un modèle', 'Modèle'], version: ['Chercher ou écrire une version', 'Version']};
 const LOUPE = '<circle cx="11" cy="11" r="6.500"/><path d="m16 16 4.500 4.500"/>', CROIX = '<path d="M6 6l12 12M18 6 6 18"/>';
 const ouvrirChoix = (base = {}, retour = false) => {
   S = {genre: 'choix', id: base.id || '', base, retour, et: 0, c: {}, q: ''};
-  Cat.charger().catch(() => {}).finally(() => { if (S?.genre === 'choix') { if (!Cat.pret()) S.panne = true; if (S.et) dessineChoix(); } });
+  Cat.charger().catch(() => {}).finally(() => { if (S?.genre === 'choix') { if (!Cat.pret()) S.panne = true; majListe(); } });
   dessineChoix(); if (!$('dlg').open) $('dlg').showModal();
 };
 const optChoix = (v, t, extra = '') => `<button type="button" class="opt" data-do="choix" data-v="${esc(v)}">${t}${extra}</button>`;
 const groupe = (t, corps) => corps ? `<section>${t ? `<h3>${t}</h3>` : ''}${corps}</section>` : '';
+const majListe = () => { if ($('cx-l')) $('cx-l').innerHTML = listeChoix(); };
+/* Les versions d'une marque arrivent à part : la liste se redessine quand elles sont là. */
+const versionsDe = (type, marque) => Cat.chargerVersions(type, marque).catch(() => { if (S?.genre === 'choix') S.panneV = true; }).then(() => { if (S?.genre === 'choix' && !sauterVersion() && (S.q.trim() || ETAPES[S.et] === 'version')) majListe(); });
+const etiquette = v => `<b>${esc(v.nom)}</b><small>${[ENERGIES[v.energie], v.de && (v.de === v.a ? v.de : `${v.de} à ${v.a}`)].filter(Boolean).join(' · ')}</small>`;
+const optVersion = (v, i, saut = '', avant = '') => `<button type="button" class="opt double" data-do="choix" data-v="${esc(v.nom)}" data-w="${i}"${saut}>${avant}${etiquette(v)}</button>`;
+/* Résultats qui sautent des étapes : un modèle trouvé dans toutes les marques, ou une version précise. */
+const raccourcis = (q, type, marque) => {
+  const l = marque ? [] : Cat.partout(q, type), saut = (t, b, m) => ` data-t="${t}" data-b="${esc(b)}" data-m="${esc(m)}"`, vus = new Set(), vs = [];
+  for (const x of marque ? [{type, marque}] : l.slice(0, 3)) {
+    const k = x.type + x.marque; if (vus.has(k)) continue; vus.add(k);
+    if (!Cat.versionsPretes(x.type, x.marque) && !(S.demandees ||= new Set()).has(k)) { S.demandees.add(k); versionsDe(x.type, x.marque); }
+    vs.push(...Cat.chercherVersions(x.type, x.marque, q, 12).map(o => optVersion(o.v, o.i, saut(x.type, x.marque, o.modele), `<span>${esc(x.marque + ' ' + o.modele)}</span>`)));
+  }
+  return groupe('Versions trouvées', vs.length ? `<div class="opts larges">${vs.slice(0, 12).join('')}</div>` : '')
+    + groupe('Modèles trouvés', l.length ? `<div class="opts larges">${l.map(x => `<button type="button" class="opt double" data-do="choix" data-v="${esc(x.nom)}"${saut(x.type, x.marque, x.nom)}><b>${esc(x.marque + ' ' + x.nom)}</b><small>${Cat.TYPES.find(t => t[0] === x.type)[1]}</small></button>`).join('')}</div>` : '');
+};
 const listeChoix = () => {
   const {c, q} = S, e = ETAPES[S.et], an = new Date().getFullYear();
+  if (e === 'type' && q.trim()) return !Cat.pret() && !S.panne ? '<p class="dim">Chargement de la liste…</p>' : raccourcis(q, '', '') || '<p class="dim">Rien trouvé. Effacez, choisissez le type de véhicule, puis écrivez la marque et le modèle.</p>';
   if (e === 'type') return `<div class="grille types">${Cat.TYPES.map(([k, t, forme]) => `<button type="button" data-do="choix" data-v="${k}"><span class="im">${dessin({forme, couleur: '#8cc8ff'})}</span><b>${t}</b></button>`).join('')}</div>`;
   if (e === 'annee') {
     const m = Cat.modeles(c.type, c.marque).find(x => x.nom === c.modele), l = (de, a) => { const r = []; for (let i = de; i >= a; i--) r.push(optChoix(i, i)); return r.length ? `<div class="annees">${r.join('')}</div>` : ''; };
     const debut = m?.de ? Math.max(1920, m.de - 1) : 0, fin = m?.a ? Math.min(an, m.a + 1) : an;
     return debut ? groupe('Les plus probables', l(fin, debut)) + groupe('Autres années', l(an, fin + 1) + l(debut - 1, 1920)) : l(an, 1920);
   }
-  if (e === 'energie') return `<div class="opts">${(c.type === 'moto' ? ['Essence', 'Électrique', 'Autre'] : c.type === 'sanspermis' ? ['Diesel', 'Électrique', 'Essence'] : ENERGIES).map(x => optChoix(x, x)).join('')}</div>`;
+  if (e === 'energie') return `<div class="opts">${(c.type === 'moto' || c.type === 'quad' ? ['Essence', 'Électrique', 'Autre'] : c.type === 'sanspermis' ? ['Diesel', 'Électrique', 'Essence'] : ENERGIES).map(x => optChoix(x, x)).join('')}</div>`;
   if (!Cat.pret() && !S.panne) return '<p class="dim">Chargement de la liste…</p>';
+  const ecrire = l => q.trim() && !Cat.exact(l, q) ? `<button type="button" class="btn alt large" data-do="choix" data-v="${esc(q.trim())}">Utiliser « ${esc(q.trim())} »</button>` : '';
+  if (e === 'version') {
+    const t = Cat.versions(c.type, c.marque, c.modele).map((v, i) => ({...v, i})); if (!t.length) return '<p class="dim">Chargement des versions…</p>';
+    const vues = Cat.chercher(t, q), bonne = v => !c.annee || v.de - 1 <= +c.annee && v.a + 1 >= +c.annee, l = x => x.length ? `<div class="opts larges">${x.map(v => optVersion(v, v.i)).join('')}</div>` : '';
+    return groupe(c.annee ? `Vendues vers ${esc(c.annee)}` : '', l(vues.filter(bonne))) + groupe('Autres années', l(vues.filter(v => !bonne(v)))) + ecrire(t);
+  }
   const tout = e === 'marque' ? Cat.marques(c.type) : Cat.modeles(c.type, c.marque), l = Cat.chercher(tout, q), opts = x => x.length ? `<div class="opts">${x.map(o => optChoix(o.nom, esc(o.nom))).join('')}</div>` : '';
-  const libre = q.trim() && !Cat.exact(tout, q) ? `<button type="button" class="btn alt large" data-do="choix" data-v="${esc(q.trim())}">Utiliser « ${esc(q.trim())} »</button>` : '';
-  if (q.trim()) return opts(l) + libre;
+  /* un début de marque suffit ; sinon la recherche va aussi voir dans les modèles et les versions */
+  if (q.trim()) return opts(l) + (e === 'marque' && Cat.debute(tout, q) ? '' : raccourcis(q, c.type, e === 'marque' ? '' : c.marque)) + ecrire(tout);
   if (!tout.length) return `<p class="dim">${S.panne ? 'La liste n’a pas pu être chargée.' : 'Aucun modèle connu pour cette marque.'} Écrivez le nom ci-dessus.</p>`;
   const tri = (a, b) => a.nom.localeCompare(b.nom, 'fr', {numeric: true});
   if (e === 'marque') return groupe('Les plus courantes', opts(tout.filter(m => m.rang).sort((a, b) => a.rang - b.rang))) + groupe('Toutes les marques', opts([...tout].sort(tri)));
   return tout.length > 16 ? groupe('Les plus courants', opts(tout.slice(0, 12))) + groupe('Tous les modèles', opts([...tout].sort(tri))) : opts(tout);
 };
 const dessineChoix = () => {
-  const e = ETAPES[S.et], saisie = e === 'marque' || e === 'modele', deja = [S.c.marque, S.c.modele, S.c.annee].filter(Boolean).join(' ');
-  $('dlg').innerHTML = `<form id="f-choix" class="photo choisir"><div class="tete"><div class="tt">${S.et || S.retour ? `<button type="button" class="rond" data-do="choixretour" aria-label="Revenir">${ic(I.retour)}</button>` : ''}<h2 id="dlgt" tabindex="-1">${QUESTIONS[S.et]}</h2><button type="button" class="rond" data-do="fermer" aria-label="Fermer">${ic(CROIX)}</button></div>${deja ? `<p class="dim">${esc(deja)}</p>` : ''}${saisie ? `<div class="recherche">${ic(LOUPE, 22)}<input id="cx-q" type="search" enterkeyhint="done" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="60" placeholder="${e === 'marque' ? 'Chercher ou écrire une marque' : 'Chercher ou écrire un modèle'}" aria-label="${e === 'marque' ? 'Marque' : 'Modèle'}" value="${esc(S.q)}"></div>` : ''}</div><div id="cx-l" class="pile-c">${listeChoix()}</div><div class="fin">${S.et > 2 ? '<button type="button" class="lien" data-do="choix" data-v="">Je ne sais pas</button>' : '<button type="button" class="lien" data-do="choixmain">Remplir la fiche moi-même</button>'}${saisie ? '<p class="credit">Liste d’après <a href="https://vehiclesdb.com" target="_blank" rel="noopener">VehiclesDB</a> (CC BY 4.0), complétée pour la France. <a href="catalogue/LICENCES.md" target="_blank" rel="noopener">Sources</a></p>' : ''}</div></form>`;
+  const e = ETAPES[S.et], saisie = SAISIES[e], deja = [S.c.marque, S.c.modele, S.c.annee].filter(Boolean).join(' ');
+  $('dlg').innerHTML = `<form id="f-choix" class="photo choisir"><div class="tete"><div class="tt">${S.et || S.retour ? `<button type="button" class="rond" data-do="choixretour" aria-label="Revenir">${ic(I.retour)}</button>` : ''}<h2 id="dlgt" tabindex="-1">${QUESTIONS[S.et]}</h2><button type="button" class="rond" data-do="fermer" aria-label="Fermer">${ic(CROIX)}</button></div>${deja ? `<p class="dim">${esc(deja)}</p>` : ''}${saisie ? `<div class="recherche">${ic(LOUPE, 22)}<input id="cx-q" type="search" enterkeyhint="done" autocomplete="off" autocapitalize="words" spellcheck="false" maxlength="80" placeholder="${saisie[0]}" aria-label="${saisie[1]}" value="${esc(S.q)}"></div>` : ''}</div><div id="cx-l" class="pile-c">${listeChoix()}</div><div class="fin">${S.et > 2 ? '<button type="button" class="lien" data-do="choix" data-v="">Je ne sais pas</button>' : '<button type="button" class="lien" data-do="choixmain">Remplir la fiche moi-même</button>'}${saisie ? '<p class="credit">D’après <a href="https://vehiclesdb.com" target="_blank" rel="noopener">VehiclesDB</a> et <a href="https://github.com/mirkobechini/openvehicle-data" target="_blank" rel="noopener">openvehicle-data</a> (CC BY 4.0), l’ADEME et le registre néerlandais RDW, complétés pour la France. <a href="catalogue/LICENCES.md" target="_blank" rel="noopener">Sources</a></p>' : ''}</div></form>`;
   $('dlg').scrollTop = 0; $('dlgt').focus();
 };
 const finirChoix = () => {
-  const {type, marque, modele, annee, energie, forme} = S.c, b = S.base, ancien = {auto: 'citadine', utilitaire: 'utilitaire', moto: 'moto', sanspermis: 'citadine'}[type];
+  const {type, marque, modele, annee, version, energie, forme} = S.c, b = S.base, ancien = {auto: 'citadine', utilitaire: 'utilitaire', moto: 'moto', quad: 'moto', sanspermis: 'citadine', campingcar: 'utilitaire'}[type];
   /* une carrosserie déjà choisie reste si elle va avec le type */
   const garde = b.forme && (type === 'auto' ? !['moto', 'utilitaire'].includes(b.forme) : b.forme === ancien);
-  const d = {...b, ...(type ? {marque: marque ?? b.marque ?? '', modele: marque ? modele || '' : b.modele || '', forme: forme || (garde ? b.forme : ancien)} : {}), ...(annee ? {annee} : {}), ...(energie ? {energie} : {})};
+  const d = {...b, ...(type ? {marque: marque ?? b.marque ?? '', modele: marque ? modele || '' : b.modele || '', version: marque ? version || '' : b.version || '', forme: forme || (garde ? b.forme : ancien)} : {}), ...(annee ? {annee} : {}), ...(energie ? {energie} : {})};
   ouvrir('vehicule', d); S.modifie = !!type || !!d.marque; $('dlg').scrollTop = 0;
 };
-const choisir = v => {
-  const e = ETAPES[S.et]; S.c[e] = v;
-  if (e === 'modele') S.c.forme = Cat.modeles(S.c.type, S.c.marque).find(m => m.nom === v)?.forme || '';
-  if (S.et === ETAPES.length - 1) return finirChoix();
-  S.et++; S.q = ''; dessineChoix();
+/* v : valeur choisie ; w : rang de la version ; t, b, m : type, marque et modèle quand la recherche saute des étapes */
+const choisir = ({v, w, t, b, m}) => {
+  const c = S.c, e = m ? 'modele' : ETAPES[S.et];
+  if (m) { c.type = t; c.marque = b; c.modele = m; S.et = 2; } else c[e] = v;
+  if (e === 'modele') c.forme = Cat.modeles(c.type, c.marque).find(x => x.nom === c.modele)?.forme || '';
+  if (w) { const x = Cat.versions(c.type, c.marque, c.modele)[w]; c.version = x.nom; c.energie = ENERGIES[x.energie]; }
+  /* la version et l'énergie déjà connues ne sont pas redemandées */
+  do S.et++; while (c[ETAPES[S.et]]);
+  if (S.et >= ETAPES.length) return finirChoix();
+  S.q = ''; if (c.marque) versionsDe(c.type, c.marque);
+  if (!sauterVersion()) dessineChoix();
+};
+/* Aucune version connue pour ce modèle : l'étape est passée, le champ reste dans la fiche. */
+const sauterVersion = () => {
+  if (ETAPES[S.et] !== 'version' || Cat.versions(S.c.type, S.c.marque, S.c.modele).length || !S.panneV && !Cat.versionsPretes(S.c.type, S.c.marque)) return false;
+  S.et++; S.q = ''; dessineChoix(); return true;
 };
 const reculer = () => {
   if (!S.et) return S.retour ? (S.c = {}, finirChoix()) : fermer();
-  delete S.c[ETAPES[S.et]]; S.et--; delete S.c[ETAPES[S.et]]; S.q = ''; dessineChoix();
+  do delete S.c[ETAPES[S.et--]]; while (ETAPES[S.et] === 'version' && !Cat.versions(S.c.type, S.c.marque, S.c.modele).length);
+  for (const e of [ETAPES[S.et], 'version', 'energie']) delete S.c[e];
+  S.q = ''; dessineChoix();
 };
 /* ---------- Choix de la photo ---------- */
 const ouvrirPhoto = v => {
@@ -476,7 +513,7 @@ const nombre = (id, lab, entier) => { const n = lire(val(id)); if (Number.isNaN(
 const exige = (id, m) => { const v = val(id); if (!v) throw {champ: id, message: m}; return v; };
 const ecrire = (col, id, data) => db.set(col + '/' + id, data);
 /* ce que contient le formulaire du véhicule */
-const vehiculeSaisi = () => { const b = S.base; return {...b, nom: val('x-nom'), marque: val('x-marque'), modele: val('x-modele'), annee: val('x-annee'), immat: val('x-immat').toUpperCase(), dateFab: val('x-dateFab'), dateCirc: val('x-dateCirc'), ctDate: val('x-ctDate'), ctSans: $('x-ctSans').checked, dateAchat: val('x-dateAchat'), forme: val('x-forme'), couleur: val('x-couleur'), energie: val('x-energie'), conducteur: val('x-conducteur'), vin: val('x-vin').toUpperCase(), notes: val('x-notes'), archive: !!$('x-archive')?.checked, cree: b.cree || Date.now()}; };
+const vehiculeSaisi = () => { const b = S.base; return {...b, nom: val('x-nom'), marque: val('x-marque'), modele: val('x-modele'), version: val('x-version'), annee: val('x-annee'), immat: val('x-immat').toUpperCase(), dateFab: val('x-dateFab'), dateCirc: val('x-dateCirc'), ctDate: val('x-ctDate'), ctSans: $('x-ctSans').checked, dateAchat: val('x-dateAchat'), forme: val('x-forme'), couleur: val('x-couleur'), energie: val('x-energie'), conducteur: val('x-conducteur'), vin: val('x-vin').toUpperCase(), notes: val('x-notes'), archive: !!$('x-archive')?.checked, cree: b.cree || Date.now()}; };
 const enreg = {
   async plan() {
     const b = S.base, type = exige('x-type', 'Choisissez le type.');
@@ -560,7 +597,7 @@ const creerDossier = async (v, o) => {
   let image = null, credit = '';
   if (p) try { image = await jpeg(p.src); if (p.p) credit = `Photo du modèle : ${p.a || 'auteur inconnu'}${p.l ? ', ' + p.l : ''}, Wikimedia Commons.`; } catch {}
   if (!image) image = await jpeg(svg()).catch(() => null);
-  return dossier({titre: nomV(v), sousTitre: [v.nom && [v.marque, v.modele].filter(Boolean).join(' '), v.energie, age(v)].filter(Boolean).join(' · '), image, credit, le: fdate(jour()),
+  return dossier({titre: nomV(v), sousTitre: [v.nom && [v.marque, v.modele].filter(Boolean).join(' '), v.version, v.energie, age(v)].filter(Boolean).join(' · '), image, credit, le: fdate(jour()),
     faits: [['Année', v.annee], ['Kilométrage', k ? `${fkm(k.km)} (${fdate(k.date)})` : ''], ['Prochain contrôle technique', c.date ? `au plus tard le ${fdate(c.date)}` : ''], ['1re immatriculation', fdate(v.dateCirc)], ['Date de fabrication', fdate(v.dateFab)], ['Acheté le', fdate(v.dateAchat)], ['Énergie', v.energie], ...(o.immat ? [['Immatriculation', v.immat], ['N° de série (VIN)', v.vin]] : [])].filter(x => x[1]),
     etat: o.etat ? jauges(v).filter(j => !j.inconnu && j.k !== 'ct').map(j => [j.nom, `${etatJ(j)}, ${detailJ(j).toLowerCase()}`]) : [],
     releves: relevesDe(v.id).filter(r => r.date).reverse().map(r => ({date: r.date, km: r.km, jour: fdate(r.date)})),
@@ -623,7 +660,7 @@ const actions = {
   exporter: (d, b) => auCompte(b, async () => { const f = await P.exporter(avancement); telecharger(`carask-sauvegarde-${jour()}.json`, f); $('c-etat').textContent = ''; toast('Sauvegarde téléchargée.'); }),
   vehicule: d => d.id ? ouvrir('vehicule', parId('vehicules', d.id)) : ouvrirChoix(),
   choisir: () => ouvrirChoix({...vehiculeSaisi(), id: S.id || undefined, kmSaisi: val('x-km')}, true),
-  choix: d => choisir(d.v), choixretour: reculer, choixmain: finirChoix,
+  choix: d => choisir(d), choixretour: reculer, choixmain: finirChoix,
   garage: d => ouvrir('garage', d.id ? parId('garages', d.id) : {}),
   releve: d => ouvrir('releve', d.id ? parId('releves', d.id) : {vehiculeId: d.v}),
   entretien: d => {
@@ -727,7 +764,7 @@ document.addEventListener('submit', ev => { ev.preventDefault();
     await P[ev.submitter?.value === 'inscription' ? 'inscription' : 'connexion']($('c-mail').value, mdp);
   });
   if (ev.target.id === 'f-stations') { $('f-ville').blur(); if (F.ville.trim()) Carb.chercherTexte(F.ville, carburant(), +F.rayon); return; }
-  if (ev.target.id === 'f-choix') { const p = $('cx-l').querySelector('[data-do=choix]'); if (S.q.trim() && p) choisir(p.dataset.v); return; }
+  if (ev.target.id === 'f-choix') { const p = $('cx-l').querySelector('[data-do=choix]'); if (S.q.trim() && p) choisir(p.dataset); return; }
   if (ev.target.id === 'f-photo') { $('ph-q').blur(); return chercherPhotos(); }
   const g = S.genre; travailler(enreg[g], 'Enregistré.'); });
 $('dlg').addEventListener('cancel', ev => { ev.preventDefault(); S?.genre === 'choix' ? reculer() : S?.modifie ? erreur('Des saisies ne sont pas enregistrées. Touchez « Annuler » pour les abandonner.') : fermer(); });
