@@ -122,8 +122,8 @@ nav a:hover{color:var(--tx)}nav a[aria-current]{color:var(--tint);font-weight:70
 .sous{display:block;font-size:14.500px;font-weight:450;color:var(--mu);overflow-wrap:anywhere}
 
 /* Raccourcis en photo */
-.outils{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.photo-c{position:relative;border:0;padding:12px;aspect-ratio:.78;max-height:230px;width:100%;border-radius:var(--r);overflow:hidden;display:flex;align-items:flex-end;text-align:left;color:#fff;background:linear-gradient(#070b1200 34%,#070b12d9),var(--photo) center/cover #1a2230;transition:transform .2s}
+.outils{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.photo-c{position:relative;border:0;padding:12px;aspect-ratio:1.150;max-height:210px;width:100%;border-radius:var(--r);overflow:hidden;display:flex;align-items:flex-end;text-align:left;color:#fff;background:linear-gradient(#070b1200 34%,#070b12d9),var(--photo) center/cover #1a2230;transition:transform .2s}
 .photo-c b{font-size:clamp(14px,4vw,18px);line-height:1.15;font-weight:720}
 .photo-c .ic{position:absolute;left:11px;top:11px;padding:7px;width:36px;height:36px;border-radius:50%;background:#070b1280}
 
@@ -159,6 +159,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}
 th{text-align:left;font-weight:600;color:var(--mu)}
 th,td{padding:8px 10px 8px 0;border-bottom:1px solid var(--ln);vertical-align:top;overflow-wrap:anywhere}
 th:last-child,td:last-child{padding-right:0}.n{text-align:right;white-space:nowrap}
+.outils+.liste,section+.liste{margin-top:-18px}.papiers{gap:0}.pap{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 12px;padding:6px 0}.pap+.pap{border-top:1px solid var(--ln)}.pap b{font-weight:600}.pap label{position:relative;overflow:hidden;cursor:pointer}.pap input{position:absolute;inset:0;opacity:0;cursor:pointer}.pap label:has(:focus-visible){outline:2px solid var(--ac);outline-offset:3px;border-radius:8px}.pap .docs{grid-column:1/-1;padding-bottom:8px}
 .docs{display:flex;flex-wrap:wrap;gap:8px}
 .docs>*{display:inline-flex;align-items:center;gap:12px;background:var(--sf2);border-radius:14px;padding:6px 15px;min-height:46px;max-width:100%;overflow-wrap:anywhere}
 .docs span button:last-child{border:0;background:none;padding:0;color:var(--no);font-weight:650;min-height:44px}

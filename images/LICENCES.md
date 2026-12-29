@@ -11,7 +11,6 @@ Toutes ces photos sont libres de droits : CC0 ou marque du domaine public. Elles
 | garages.webp | CC0 1.0 | [a059ca8f3a61a079b9b04638956961a9](https://pd12m.s3.us-west-2.amazonaws.com/images/be03d745-ab0d-55d6-a4ff-05f8979c86e0.jpeg) |
 | stations.webp | CC0 1.0 | [5dc9dc0e613cd63518f93a69e3fc39a5](https://pd12m.s3.us-west-2.amazonaws.com/images/fde578c1-1e1e-5ddb-828d-d6ef29f41c2c.jpeg) |
 | trajet.webp | CC0 1.0 | [e88b0d7028ecb4f3ff564071ec78d18d](https://pd12m.s3.us-west-2.amazonaws.com/images/7d3e15c7-cde5-5c47-ade5-e0926f15aefd.jpeg) |
-| tutos.webp | CC0 1.0 | [302888ad6a5ae050882ccdf87093707d](https://pd12m.s3.us-west-2.amazonaws.com/images/761c62d8-e3d0-5cc2-afa8-e898d0c20a7b.jpeg) |
 | depenses.webp | CC0 1.0 | [ecd80099adab955297cbb8a0c10de5dd](https://pd12m.s3.us-west-2.amazonaws.com/images/3a0488cb-e4b6-5ea6-a388-53fce55d662a.jpeg) |
 | compte.webp | CC0 1.0 | [1c5af338a0deacb61386b83cdb061545](https://pd12m.s3.us-west-2.amazonaws.com/images/04dcc0f2-22ed-5e58-a828-978025da4560.jpeg) |
 

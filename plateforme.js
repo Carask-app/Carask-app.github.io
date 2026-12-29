@@ -195,11 +195,11 @@ const FICHIERS = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'];
 export const factures = {
   async upload(f) {
     const type = f.type || (/\.pdf$/i.test(f.name) ? 'application/pdf' : '');
-    if (!ses) throw echec('Connectez-vous dans « Mon compte » pour joindre une facture.');
+    if (!ses) throw echec('Connectez-vous dans « Mon compte » pour joindre un fichier.');
     if (!FICHIERS.includes(type)) throw echec('Choisissez un PDF ou une photo JPEG, PNG ou WebP.');
     const id = crypto.randomUUID();
     try { await avec(at => appel(`/storage/v1/object/factures/${ses.uid}/${id}`, f, {jeton: at, brut: true, type})); }
-    catch (e) { if (e.status === 403 || e.code === 'Unauthorized') throw echec('Votre espace de factures est plein (100 Mo ou 300 fichiers). Supprimez d’anciennes factures.'); throw e; }
+    catch (e) { if (e.status === 403 || e.code === 'Unauthorized') throw echec('Votre espace est plein (100 Mo ou 300 fichiers). Supprimez d’anciennes factures.'); throw e; }
     return {id};
   },
   async adresse(id) { const r = await avec(at => appel(`/storage/v1/object/sign/factures/${ses.uid}/${id}`, {expiresIn: 300}, {jeton: at})); return SB + '/storage/v1' + r.signedURL; },
@@ -239,7 +239,7 @@ export const essaiNotif = async () => { const a = await abonnement(); if (!a) th
 const enB64 = b => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1] || ''); r.onerror = ko; r.readAsDataURL(b); });
 export const exporter = async avance => {
   const s = {appli: 'autolob', version: 1, le: new Date().toISOString(), fiches: Object.fromEntries(COLS.map(c => [c, liste(c).filter(x => !x.auto)])), factures: {}};
-  const l = [...s.fiches.entretiens.flatMap(e => e.factures || []), ...s.fiches.vehicules.filter(v => v.photo?.id).map(v => ({id: v.photo.id, nom: 'photo.jpg'}))];
+  const l = [...s.fiches.entretiens.flatMap(e => e.factures || []), ...s.fiches.vehicules.filter(v => v.photo?.id).map(v => ({id: v.photo.id, nom: 'photo.jpg'})), ...s.fiches.vehicules.flatMap(v => v.papiers || [])];
   if (l.length && !ses) throw echec('Connectez-vous pour inclure les factures et les photos dans la sauvegarde.');
   for (const [n, f] of l.entries()) { avance?.(n + 1, l.length); const b = await factures.contenu(f.id); s.factures[f.id] = {nom: f.nom, type: b.type, contenu: await enB64(b)}; }
   return new Blob([JSON.stringify(s)], {type: 'application/json'});
@@ -266,6 +266,11 @@ export const importer = async (fichier, avance) => {
     if (c === 'vehicules' && d.photo?.id) {
       const p = s.factures?.[d.photo.id];
       if (p) { avance?.(++n, nb); d.photo = {id: (await factures.upload(new File([Uint8Array.from(atob(p.contenu), k => k.charCodeAt(0))], p.nom, {type: p.type}))).id}; }
+    }
+    if (c === 'vehicules' && Array.isArray(d.papiers)) {
+      const l = [];
+      for (const f of d.papiers) { const p = s.factures?.[f.id]; if (!p) { l.push(f); continue; } avance?.(++n, nb); l.push({...f, id: (await factures.upload(new File([Uint8Array.from(atob(p.contenu), k => k.charCodeAt(0))], p.nom, {type: p.type}))).id}); }
+      d.papiers = l;
     }
     if (c === 'planifies' && !d.quand && d.alerte) d.quand = instant(d.alerte, d.heure);
     poser(`${c}/${id}`, d);

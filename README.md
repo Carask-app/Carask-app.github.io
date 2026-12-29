@@ -11,7 +11,6 @@ Suivi des entretiens du parc automobile familial : véhicules, entretiens, pièc
 - `catalogue.js` et `catalogue/` : listes de marques et de modèles, d'après VehiclesDB (CC BY 4.0, voir `catalogue/LICENCES.md`). Pour les refaire : `python3 catalogue/fabriquer.py <copie du dépôt vehiclesdb>`.
 - `carburants.js` : prix des stations, d'après le fichier de l'État (data.economie.gouv.fr, Licence Ouverte 2.0). La ville écrite ou la position arrondie à un kilomètre part seulement quand la personne cherche.
 - `enseignes/` : enseigne de chaque station par numéro officiel, d'après OpenStreetMap (ODbL, voir `enseignes/LICENCE.md`).
-- `tutoriels.js` : liens vers des recherches de vidéos et les guides d'Autodoc Club. Rien n'est chargé dans l'appli.
 - `pieces.js` : pièces courantes par famille, selon le type et l'énergie du véhicule et liens pour trouver une référence. Les références affichées sont seulement celles notées par la personne.
 - `robots.js` : contrôle anti-robot de Cloudflare (Turnstile) à la connexion et à l'inscription, chargé seulement sur cette page et seulement si `TURNSTILE_CLE` est remplie dans `config.js`.
 - `config.js` : adresse et clé **publique** Supabase, clé publique des notifications.
@@ -29,6 +28,7 @@ Suivi des entretiens du parc automobile familial : véhicules, entretiens, pièc
 `photos.js` montre la photo choisie par la personne, sinon une photo libre du modèle trouvée sur Wikimedia Commons (auteur et licence affichés sur la fiche), sinon le dessin de `dessin.js`. La recherche envoie seulement la marque, le modèle et l'année à Wikimedia.
 
 ## Fiches
+- `vehicules` : `papiers` (carte grise, assurance), rangés comme les factures ; `trajets` (favoris) ; `hiver` (rappel des pneus hiver).
 - `releves` : un relevé avec `qte` est un plein ou une recharge.
 - `planifies` : `ech` marque une échéance (assurance, crédit), `auto` une alerte cachée créée par l'appli pour un rappel ou un contrôle technique. Le serveur envoie toutes celles dont l'heure `quand` est venue.
 

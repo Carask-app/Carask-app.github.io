@@ -2,13 +2,12 @@
 import * as P from './plateforme.js';
 import * as Ph from './photos.js';
 import {scene as dessin} from './dessin.js';
-import {D, REVISION, CT, ELEMENTS, PRINCIPAUX, jour, versDate, plat, anneeDe, ajoute, ecart, parId, recents, cout, relevesDe, kmDe, controle, rappels, jauges, elementsDe, intervalle, devine, faits, plein, frais, conso, coutKm, dernierPrix, trajet, suivante, renouveler, instant, alertesAFaire, plansFaits} from './calculs.js';
+import {D, REVISION, CT, ELEMENTS, PRINCIPAUX, jour, versDate, plat, anneeDe, ajoute, ecart, parId, recents, hiver, cout, relevesDe, kmDe, controle, rappels, jauges, elementsDe, intervalle, devine, faits, plein, frais, conso, coutKm, dernierPrix, trajet, suivante, renouveler, instant, alertesAFaire, plansFaits} from './calculs.js';
 import {dossier, jpeg} from './pdf.js';
 import {lireFichier, analyser} from './facture.js';
 import * as Camp from './campagnes.js';
 import * as Cat from './catalogue.js';
 import * as Carb from './carburants.js';
-import * as Tuto from './tutoriels.js';
 import * as Pcs from './pieces.js';
 import * as Iti from './itineraire.js';
 import * as Robots from './robots.js';
@@ -47,6 +46,7 @@ const I = {
   bouclier: '<path d="M12 3.500 19 6v5.500c0 4.500-3 7.500-7 9-4-1.500-7-4.500-7-9V6z"/><path d="m9 12 2.200 2.200L15 10"/>', eclat: '<path d="M11 4c.8 4.500 2 5.700 6.500 6.500C13 11.300 11.800 12.500 11 17c-.8-4.500-2-5.700-6.500-6.500C9 9.700 10.200 8.500 11 4zM18 15c.4 2 1 2.600 3 3-2 .4-2.600 1-3 3-.4-2-1-2.600-3-3 2-.4 2.600-1 3-3z"/>',
   points: '<path d="M6 12h.01M12 12h.01M18 12h.01"/>', piece: '<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>', compteur: '<path d="M4.500 18a9 9 0 1 1 15 0"/><path d="m12 14 4-5"/>', alerte: '<path d="M12 4 2.800 19.500h18.400z"/><path d="M12 10v4M12 17h.01"/>', pompe: '<path d="M5 20V6a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v14M3.500 20h12M5 11h9M14 9l3.500 2.500V17a1.500 1.500 0 0 0 3 0V9L17 6"/>', eclair: '<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>', euro: '<path d="M18 6.500A7 7 0 1 0 18 17.500M4 10.500h9M4 13.500h8"/>', pneu: '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="3.500"/><path d="M12 3.500v5M12 15.500v5M3.500 12h5M15.500 12h5"/>', frein: '<circle cx="12" cy="12" r="5"/><path d="M5 5.500a9.500 9.500 0 0 0 0 13M19 5.500a9.500 9.500 0 0 1 0 13M12 9.500v3M12 15h.01"/>', dossier: '<path d="M6 3.500h8l4.500 4.500v12.500H6zM14 3.500V8h4.500M9 12.500h6M9 16h6"/>', clef: '<circle cx="8" cy="15" r="4"/><path d="m11 12 8.500-8.500M16 7l3 3"/>', reglage: '<path d="M4 8h9M17 8h3M4 16h3M11 16h9"/><circle cx="15" cy="8" r="2"/><circle cx="9" cy="16" r="2"/>',
   air: '<path d="M3.500 9.500h11a2.500 2.500 0 1 0-2.500-2.500M3.500 13.500h14.500a2.500 2.500 0 1 1-2.500 2.500M3.500 17.500h7"/>', filtre: '<rect x="3.500" y="6" width="17" height="12" rx="2"/><path d="M7.700 6v12M12 6v12M16.300 6v12"/>', batterie: '<rect x="3.500" y="8" width="17" height="11" rx="2"/><path d="M7 8V5.500M17 8V5.500M6.500 13.500h4M15.500 11.500v4M13.500 13.500h4"/>', distrib: '<circle cx="7" cy="7.500" r="1"/><circle cx="15.500" cy="15" r="2"/><path d="M9.700 4.600a4 4 0 0 0-5.500 5.500l7 8.500a5.500 5.500 0 0 0 7.700-7.600z"/>', liquide: '<circle cx="12" cy="12" r="8.500"/><path d="M12 7c2 2.600 3.300 4 3.300 5.900a3.300 3.300 0 0 1-6.600 0C8.700 11 10 9.600 12 7z"/>', essuie: '<path d="M3 13c5-6 13-6 18 0M12 19 7.500 10.500"/><circle cx="12" cy="19" r="1.200"/>', phare: '<path d="M10 6c-4 0-6 3-6 6s2 6 6 6c1.500-4 1.500-8 0-12zM14.500 8H20M15 12h5.500M14.500 16H20"/>', route: '<path d="M8 20 10.500 4M16 20 13.500 4M12 6v2M12 11v2M12 16v3"/>', video: '<rect x="3.500" y="5.500" width="17" height="13" rx="3"/><path d="m10.500 9.500 4 2.500-4 2.500z"/>', ici: '<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.500"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>', lieu: '<path d="M12 21c4.500-5 6.500-8 6.500-11a6.500 6.500 0 0 0-13 0c0 3 2 6 6.500 11z"/><circle cx="12" cy="10" r="2.200"/>',
+  etoile: '<path d="m12 4 2.400 5 5.500.700-4 3.800 1 5.500-4.900-2.700L7.100 19l1-5.500-4-3.800 5.500-.700z"/>',
   agenda: '<rect x="3.500" y="5" width="17" height="15" rx="3"/><path d="M3.500 10h17M8 3v4M16 3v4"/>'
 };
 const GENRE = {[REVISION]: ['goutte', 'rev'], Entretien: ['goutte', 'rev'], 'Réparation': ['cle', 'rep'], 'Contrôle technique': ['bouclier', 'ct'], 'Nettoyage véhicule': ['eclat', 'net'], ...Object.fromEntries(ECHEANCES.map(t => [t, ['euro', 'ech']]))};
@@ -84,11 +84,11 @@ const lienFacture = f => `<button type="button" class="lien" data-do="facture" d
 const vide = (t, bouton = '') => `<div class="vide"><p>${t}</p>${bouton}</div>`;
 const lignes = (l, avecV) => `<div class="liste">${l.map(e => ligne(e, avecV)).join('')}</div>`;
 const quandAlerte = p => `${fdate(p.alerte)} à ${(p.heure || '09:00').replace(':', '\u00a0h\u00a0')}`;
-const cocher = e => e.tacite ? '' : `<button class="ck" data-do="${e.ech ? 'echfait' : e.plan ? 'planfait' : e.ct ? 'ctfait' : 'refait'}" data-id="${esc(e.id)}" aria-label="C’est fait : ${esc(e.titre)}">${ic(I.ok)}</button>`;
+const cocher = e => e.tacite ? '' : `<button class="ck" data-do="${e.ech ? 'echfait' : e.plan ? 'planfait' : e.hiver ? 'hiverfait' : e.ct ? 'ctfait' : 'refait'}" data-id="${esc(e.id)}" aria-label="C’est fait : ${esc(e.titre)}">${ic(I.ok)}</button>`;
 const blocRappels = (l, avecV) => `<div class="liste">${l.map(r => {
   const {e, etat} = r, d = e.prochainDate && versDate(e.prochainDate);
-  const sous = [avecV && nomV(parId('vehicules', e.vehiculeId)), e.prochainKm != null && 'à ' + fkm(e.prochainKm), e.ech && e.montant != null && feur(e.montant), e.tacite && 'renouvelée automatiquement', e.plan && e.alerte && 'alerte le ' + quandAlerte(e), e.ct && 'date limite'].filter(Boolean).map(esc).join('\u00a0· ');
-  return `<div class="row"><span class="date${etat ? '' : ' tard'}">${d ? `<b>${d.getDate()}</b>${d.toLocaleDateString('fr-FR', {month: 'short'})}<small>${d.getFullYear()}</small>` : ic(I.compteur, 30)}</span><div class="mi"><span class="when${etat ? '' : ' bad'}">${delai(r)}</span><b>${esc(e.titre)}</b><span class="sous">${sous}</span>${e.plan && e.notes ? `<span class="sous note">${esc(e.notes)}</span>` : ''}${e.ct ? `<button class="lien" data-do="vehicule" data-id="${esc(e.vehiculeId)}">Corriger la date</button>` : `<button class="lien" data-do="${e.ech ? 'ech' : e.plan ? 'plan' : 'clore'}" data-id="${esc(e.id)}">${e.plan ? 'Modifier' : 'Ne plus rappeler'}</button>`}</div>${cocher(e)}</div>`;
+  const sous = [avecV && nomV(parId('vehicules', e.vehiculeId)), e.prochainKm != null && 'à ' + fkm(e.prochainKm), e.ech && e.montant != null && feur(e.montant), e.tacite && 'renouvelée automatiquement', e.plan && e.alerte && 'alerte le ' + quandAlerte(e), e.ct && 'date limite', e.hiver && (e.titre.startsWith('Monter') ? 'obligation en montagne jusqu’au 31 mars' : 'obligation en montagne finie le 31 mars')].filter(Boolean).map(esc).join('\u00a0· ');
+  return `<div class="row"><span class="date${etat ? '' : ' tard'}">${d ? `<b>${d.getDate()}</b>${d.toLocaleDateString('fr-FR', {month: 'short'})}<small>${d.getFullYear()}</small>` : ic(I.compteur, 30)}</span><div class="mi"><span class="when${etat ? '' : ' bad'}">${delai(r)}</span><b>${esc(e.titre)}</b><span class="sous">${sous}</span>${e.plan && e.notes ? `<span class="sous note">${esc(e.notes)}</span>` : ''}${e.ct ? `<button class="lien" data-do="vehicule" data-id="${esc(e.vehiculeId)}">Corriger la date</button>` : `<button class="lien" data-do="${e.ech ? 'ech' : e.plan ? 'plan' : e.hiver ? 'hiveroff' : 'clore'}" data-id="${esc(e.id)}">${e.plan ? 'Modifier' : 'Ne plus rappeler'}</button>`}</div>${cocher(e)}</div>`;
 }).join('')}</div>`;
 
 /* ---------- Jauges et graphiques ---------- */
@@ -107,8 +107,10 @@ const blocJauges = v => {
   return `<div class="jauges">${vues.map(j => jauge(j, v)).join('')}</div>${reste.length ? `<div class="anoter"><p class="dim">Notez leur dernier changement pour les suivre aussi :</p><div>${reste.map(j => `<button class="chip" data-do="jauge" data-k="${j.k}" data-id="${esc(v.id)}">${ic(I[PICTO[j.k]], 20)}${j.nom}</button>`).join('')}</div></div>` : ''}`;
 };
 const fond = p => `--photo:url(images/${p}.webp)`;
-/* raccourcis vers les pages stations, trajet et tutoriels */
-const outils = (id, cl = '') => `<section class="${cl}">${tt2('Sur la route et au garage')}<div class="outils">${[['stations', 'pompe', 'Prix des carburants'], ['trajet', 'route', 'Coût d’un trajet'], ['tutos', 'video', 'Tutoriels']].map(([p, i, t]) => `<button class="photo-c" style="${fond(p)}" data-do="outil" data-p="${p}" data-v="${esc(id || '')}">${ic(I[i], 36)}<b>${t}</b></button>`).join('')}</div></section>`;
+/* raccourcis vers les pages stations et trajet ; sur la fiche, les vidéos du modèle */
+const videos = v => 'https://www.youtube.com/results?' + new URLSearchParams({search_query: ['entretien', v.marque, v.modele, anneeDe(v), 'tutoriel'].filter(Boolean).join(' ')});
+const outils = (id, cl = '') => `<section class="${cl}">${tt2('Sur la route')}<div class="outils">${[['stations', 'pompe', 'Prix des carburants'], ['trajet', 'route', 'Coût d’un trajet']].map(([p, i, t]) => `<button class="photo-c" style="${fond(p)}" data-do="outil" data-p="${p}" data-v="${esc(id || '')}">${ic(I[i], 36)}<b>${t}</b></button>`).join('')}</div></section>`;
+const blocVideos = v => v.marque && v.modele ? `<div class="liste"><a class="row" href="${esc(videos(v))}" target="_blank" rel="noopener noreferrer"><span class="tuile rev">${ic(I.video, 28)}</span><div class="mi"><b>Tutoriels vidéo</b><span class="sous">Recherche YouTube pour ${esc([v.marque, v.modele, anneeDe(v)].filter(Boolean).join(' '))}</span></div>${ic(I.suite)}</a></div>` : '';
 /* courbe du kilométrage : un point par relevé, valeur affichée en touchant */
 const courbe = id => {
   const l = relevesDe(id).filter(r => r.date).reverse().filter((r, i, t) => !i || r.date !== t[i - 1].date || r.km !== t[i - 1].km); if (l.length < 2 || l[0].date === l.at(-1).date) return '';
@@ -138,6 +140,19 @@ const blocEch = v => {
   const l = D.planifies.filter(p => p.ech && !p.fait && p.vehiculeId === v.id).sort((a, b) => a.date.localeCompare(b.date)); if (!l.length) return '';
   return `<section>${tt2('Assurance et échéances', `<button class="lien" data-do="ech" data-v="${esc(v.id)}">Ajouter</button>`)}<div class="carte liens-l">${l.map(p => `<button class="rel" data-do="ech" data-id="${esc(p.id)}"><span>${esc(p.titre)}<small>${[fdate(p.date), (REPETE.find(r => r[0] === String(p.mois || 0)) || REPETE[0])[1].toLowerCase()].join('\u00a0· ')}</small></span><b>${p.montant != null ? feur(p.montant) : ''}</b>${ic(I.suite, 18)}</button>`).join('')}</div></section>`;
 };
+/* ---------- Papiers : photos ou PDF, rangés avec les factures dans l'espace privé du compte ---------- */
+const PAPIERS = ['Carte grise', 'Assurance', 'Autre papier'];
+let envoiPapier = '';
+const blocPapiers = v => {
+  const l = v.papiers || []; if (!actif() && !l.length) return P.enLigne ? `<section>${tt2('Papiers')}<div class="carte"><p class="dim">Avec un compte, gardez ici une photo de la carte grise et de l’assurance.</p><a class="lien" href="#compte">Se connecter</a></div></section>` : '';
+  return `<section>${tt2('Papiers')}<div class="carte papiers">${PAPIERS.map(g => { const x = l.filter(p => p.genre === g), cle = v.id + g; return `<div class="pap"><b>${g}</b><label class="lien">${envoiPapier === cle ? 'Envoi…' : 'Ajouter'}<input type="file" data-papier="${g}" data-id="${esc(v.id)}" multiple accept="application/pdf,image/*" aria-label="Ajouter : ${g}" ${envoiPapier ? 'disabled' : ''}></label>${x.length ? `<div class="docs">${x.map((p, i) => `<span><button type="button" class="lien" data-do="facture" data-id="${esc(p.id)}" aria-label="Ouvrir : ${g}${x.length > 1 ? `, ${i + 1}` : ''}">${x.length > 1 ? `Ouvrir ${i + 1}` : 'Ouvrir'}</button><button type="button" data-do="otepapier" data-v="${esc(v.id)}" data-id="${esc(p.id)}">Retirer</button></span>`).join('')}</div>` : ''}</div>`; }).join('')}</div></section>`;
+};
+const ajouterPapiers = async (id, genre, l) => {
+  if (envoiPapier || !l.length) return; envoiPapier = id + genre; rendre();
+  try { for (const f of l) { const g = await Ph.alleger(f), r = await assets.upload(g), v = parId('vehicules', id); if (!v) { await assets.delete(r.id); break; } await db.update('vehicules/' + id, {papiers: [...(v.papiers || []), {id: r.id, nom: g.name, genre}]}); } toast('Papier enregistré.'); }
+  catch (e) { toast(messageErreur(e)); }
+  envoiPapier = ''; rendre();
+};
 /* ---------- Rappels constructeur ---------- */
 const blocCampagnes = v => {
   if (v.archive) return '';
@@ -151,11 +166,11 @@ const blocCampagnes = v => {
 const bandeauCampagnes = l => { const x = l.map(v => ({v, c: Camp.campagnes(v)})).filter(({c}) => c.fiable && c.liste.length); return x.length ? `<div class="liste z1">${x.map(({v, c}) => `<a class="row" href="#v-${esc(v.id)}" data-vers="campagnes"><span class="tuile alerte">${ic(I.alerte, 28)}</span><div class="mi"><b>${pl(c.liste.length, 'rappel')} constructeur à vérifier</b><span class="sous">${esc(nomV(v))}</span></div>${ic(I.suite)}</a>`).join('')}</div>` : ''; };
 
 /* ---------- Pages ---------- */
-const F = {q: '', v: '', type: '', par: '', qp: '', vp: '', vd: '', pleins: false, campagnes: false, ov: '', carb: '', rayon: '10', tri: 'prix', ville: '', tde: '', ta: '', tsans: '', tcl: '', tkm: '', tar: '', tc: '', tp: '', tpeage: '', tn: '1'};
+const F = {q: '', v: '', type: '', par: '', qp: '', vp: '', vd: '', pleins: false, campagnes: false, ov: '', carb: '', rayon: '10', tri: 'prix', ville: '', tde: '', ta: '', tsans: '', tcl: '', tkm: '', tar: '', tc: '', tp: '', tpeage: '', tn: '1', fav: ''};
 const chips = (cle, l, tous = true) => `<div class="rail chips" id="chips">${tous ? `<button class="chip${F[cle] ? '' : ' on'}" data-do="filtre" data-c="${cle}" data-id="">Tous</button>` : ''}${l.map(v => `<button class="chip${F[cle] === v.id ? ' on' : ''}" data-do="filtre" data-c="${cle}" data-id="${esc(v.id)}">${image(v, true)}${esc(nomV(v))}</button>`).join('')}</div>`;
 const trouve = (q, ...champs) => { const t = plat(champs.join(' ')); return plat(q).split(/\s+/).every(m => t.includes(m)); };
 const filtres = () => recents(D.entretiens).filter(e => (!F.v || e.vehiculeId === F.v) && (!F.type || e.type === F.type) && (!F.par || (F.par === 'moi' ? e.par !== 'garage' : F.par === 'garage' ? e.par === 'garage' : e.garageId === F.par)) && trouve(F.q, e.titre, e.notes, e.type, auteur(e), nomV(parId('vehicules', e.vehiculeId)), ...(e.pieces || []).flatMap(p => [p.nom, p.ref])));
-/* véhicule des pages stations, trajet et tutoriels */
+/* véhicule des pages stations et trajet */
 const outilV = () => { const l = D.vehicules.filter(v => !v.archive); return l.find(v => v.id === F.ov) || l[0]; };
 const choixOutil = () => { const l = D.vehicules.filter(v => !v.archive); F.ov = outilV()?.id || ''; return l.length > 1 ? chips('ov', l, false) : ''; };
 const carburant = () => F.carb || Carb.pour(outilV());
@@ -176,16 +191,17 @@ const listes = {
     const v = outilV(), d = trajetDe(v), n = (k, defaut = null) => { const x = lire(F[k]); return x == null ? defaut : x; }, {T} = Iti, r = T.etat === 'ok' ? T.r : null;
     if (T.etat === 'attente') return '<p class="dim" role="status">Calcul de la route, des péages et du prix du carburant…</p>';
     const pe = r && Iti.peages(+classeDe(v)), km = n('tkm', r?.km), c = n('tc', d.c), prix = n('tp', d.prix), peage = n('tpeage', pe ? pe.total : 0), nb = n('tn', 1), err = T.etat === 'erreur' ? `<p class="err" role="alert">${esc(T.message)}</p>` : '';
+    const garde = r ? `<button type="button" class="btn alt" data-do="${F.fav ? 'oterfavori' : 'garder'}">${ic(I.etoile, 20)}${F.fav ? 'Retirer des favoris' : 'Garder ce trajet'}</button>` : '';
     if ([km, c, prix, peage, nb].some(Number.isNaN)) return '<p class="err" role="alert">Entrez des nombres valides.</p>';
     if (!km) return err || (T.de && !T.a && F.ta || T.a && !T.de && F.tde ? '<p class="dim">Touchez une adresse dans la liste pour la choisir.</p>' : '');
-    if (!c || !prix) return `${err}<p class="dim">Indiquez ${[!c && 'la consommation', !prix && 'le prix'].filter(Boolean).join(' et ')} pour voir le coût.</p>`;
+    if (!c || !prix) return `${err}<p class="dim">Indiquez ${[!c && 'la consommation', !prix && 'le prix'].filter(Boolean).join(' et ')} pour voir le coût.</p>${garde}`;
     const t = trajet(v, {km, retour: F.tar === 'oui', c, prix, peage, n: nb}), q = (x, m = 1) => x.toLocaleString('fr-FR', {maximumFractionDigits: m}), x2 = F.tar === 'oui' ? 2 : 1, est = '<em class="est">estimé</em>';
     const lg = (dt, dd, sous = '') => `<div class="lg"><dt>${dt}${sous ? `<small>${sous}</small>` : ''}</dt><dd>${dd}</dd></div>`, duree = m => { const h = Math.floor(m / 60), x = Math.round(m % 60); return h ? `${h} h${x ? ' ' + String(x).padStart(2, '0') : ''}` : `${x} min`; };
     const main = k => F[k].trim() ? 'corrigé par vous' : '', etr = pe?.etranger.filter(x => x.km > 1 && Iti.PAYS[x.c]).map(x => Iti.PAYS[x.c]) || [], vig = pe?.vignettes.map(x => Iti.PAYS[x]) || [];
     const notes = r ? [r.secours && 'Le service qui connaît les péages ne répond pas : la distance vient de l’IGN et les péages ne sont pas comptés. Réessayez plus tard, ou écrivez leur montant plus bas.', !r.secours && !pe && 'Les péages n’ont pas pu être calculés. Réessayez, ou écrivez leur montant plus bas.', pe?.inconnus && `${pl(pe.inconnus, 'péage')} au prix inconnu sur la route : non compté${pe.inconnus > 1 ? 's' : ''}.`, etr.length && `Péages non comptés hors de France : ${etr.join(', ')}. Ajoutez-les plus bas si vous connaissez leur montant.`, vig.length && `Vignette d’autoroute à prévoir, non comptée : ${vig.join(', ')}.`, r.bac && 'La route prend un ferry ou un train : son billet n’est pas compté.'].filter(Boolean) : [];
     const detail = pe && !F.tpeage.trim() && pe.lignes.length ? `<details class="dpeages"><summary>Détail des péages de l’aller</summary><dl>${pe.lignes.map(l => lg(esc(l.nom) + (l.estime ? ` ${est}` : ''), feur(l.p), [l.estime && `${q(l.km, 0)} km comptés au prix moyen du kilomètre`, l.note && esc(l.note[0].toUpperCase() + l.note.slice(1))].filter(Boolean).join('. '))).join('')}</dl></details>` : '';
     const lp = r || t.peage ? lg('Péages' + (pe?.estime && !F.tpeage.trim() ? ` ${est}` : ''), r && !pe && !F.tpeage.trim() ? 'Non comptés' : pe && !t.peage && !pe.inconnus ? 'Aucun' : feur(t.peage), main('tpeage') || (pe ? [`Tarifs officiels 2026, ${CLASSES[+classeDe(v)][1].toLowerCase()}`, pe.estime && `dont ${feur(pe.estime * x2)} estimés`].filter(Boolean).join(', ') : '')) : '';
-    return `${err}${nums([['pour le trajet', feur(t.total)], ...(t.chacun ? [['par personne', feur(t.chacun)]] : [])])}<div class="carte"><dl>${lg('Distance', `${q(t.km, t.km < 100 ? 1 : 0)} km`, main('tkm') || (r ? `${duree(r.min * x2)} de route sans bouchon${x2 > 1 ? ', aller et retour' : ''}` : ''))}${t.energies.map((x, i) => lg((x.u === 'kWh' ? 'Électricité' : 'Carburant') + (!i && (!F.tc.trim() && d.cEst || !F.tp.trim() && d.pEst) ? ` ${est}` : ''), feur(x.s), i ? `${q(x.q)} ${x.u}` : `${q(x.q)} ${x.u} à ${q(prix, 3)} €. ${F.tc.trim() ? `${q(c)} ${d.u} aux 100 km, corrigé par vous` : d.cEst ? `${q(c)} ${d.u} aux 100 km : moyenne courante, à corriger plus bas` : `${q(c)} ${d.u} aux 100 km : votre moyenne`}. Prix : ${F.tp.trim() ? 'corrigé par vous' : d.source}.`)).join('')}${lp}</dl>${detail}</div>${notes.map(x => `<p class="avis">${esc(x)}</p>`).join('')}`;
+    return `${err}${nums([['pour le trajet', feur(t.total)], ...(t.chacun ? [['par personne', feur(t.chacun)]] : [])])}<div class="carte"><dl>${lg('Distance', `${q(t.km, t.km < 100 ? 1 : 0)} km`, main('tkm') || (r ? `${duree(r.min * x2)} de route sans bouchon${x2 > 1 ? ', aller et retour' : ''}` : ''))}${t.energies.map((x, i) => lg((x.u === 'kWh' ? 'Électricité' : 'Carburant') + (!i && (!F.tc.trim() && d.cEst || !F.tp.trim() && d.pEst) ? ` ${est}` : ''), feur(x.s), i ? `${q(x.q)} ${x.u}` : `${q(x.q)} ${x.u} à ${q(prix, 3)} €. ${F.tc.trim() ? `${q(c)} ${d.u} aux 100 km, corrigé par vous` : d.cEst ? `${q(c)} ${d.u} aux 100 km : moyenne courante, à corriger plus bas` : `${q(c)} ${d.u} aux 100 km : votre moyenne`}. Prix : ${F.tp.trim() ? 'corrigé par vous' : d.source}.`)).join('')}${lp}</dl>${detail}</div>${notes.map(x => `<p class="avis">${esc(x)}</p>`).join('')}${garde}`;
   },
   entretiens: () => {
     const l = filtres(); if (!l.length) return D.entretiens.length ? vide('Aucun entretien ne correspond à cette recherche.') : vide('Aucun entretien pour l’instant. Notez le premier : date, travaux, pièces et facture.', '<button class="btn" data-do="entretien">Ajouter un entretien</button>');
@@ -209,6 +225,9 @@ const trajetDe = v => {
   const [prix, source, pEst] = jourP ? [jourP.prix, `moyenne du jour, ${Carb.CARBURANTS.find(c => c[0] === k)[1]}, ${pl(jourP.n, 'station')} à moins de ${jourP.rayon} km du départ`] : p ? [p, 'votre dernier plein'] : st ? [st, 'moyenne des stations trouvées'] : u === 'kWh' ? [.2, 'environ celui d’une recharge à domicile ; une borne rapide coûte deux à trois fois plus', true] : [null, ''];
   return {u, c: mes ?? consoType(v), cEst: mes == null, prix, source, pEst};
 };
+/* trajets gardés : rangés dans la fiche d'un véhicule, proposés pour tous. « Ma position » est relue à chaque fois. */
+const favoris = () => D.vehicules.flatMap(v => (v.trajets || []).map(t => ({...t, v})));
+const railFavoris = () => { const l = favoris(); return l.length ? `<div class="rail chips" id="favs" role="group" aria-label="Trajets favoris">${l.map(t => `<button class="chip${F.fav === t.id ? ' on' : ''}" data-do="favori" data-id="${esc(t.id)}">${ic(I.etoile, 18)}${esc(t.nom)}</button>`).join('')}</div>` : ''; };
 /* une adresse choisie de chaque côté : le calcul part tout seul */
 const lancerTrajet = () => { const v = outilV(); if (v && Iti.T.de && Iti.T.a) Iti.calculerTrajet({carburant: v.energie === 'Électrique' ? null : Carb.pour(v), moto: v.forme === 'moto', sans: F.tsans === 'oui'}); };
 const propsTrajet = c => { const {T} = Iti; return T.champ !== c ? '' : T.props.length ? `<div class="liste">${T.props.map((x, i) => `<button type="button" class="row" data-do="adresse" data-i="${i}">${ic(I.lieu, 22)}<span class="mi">${esc(x.nom)}${x.sous ? `<span class="sous">${esc(x.sous)}</span>` : ''}</span></button>`).join('')}</div>${T.cherche ? '<p class="dim" role="status">Recherche des lieux…</p>' : ''}` : T.vide || T.cherche ? `<p class="dim" role="status">${esc(T.vide || 'Recherche des lieux…')}</p>` : ''; };
@@ -245,7 +264,7 @@ const pages = {
     ${v.archive ? '' : `<section>${tt2('État', `<button class="lien" data-do="reglages" data-id="${esc(id)}">Régler</button>`)}${blocJauges(v)}</section>`}
     ${r.length ? `<section>${tt2('À prévoir')}${blocRappels(r)}</section>` : ''}
     <section>${tt2('Carnet d’entretien', l.length ? `<span class="dim">${pl(l.length, 'intervention')}</span>` : '')}${l.length ? `${lignes(l)}` : vide('Rien dans le carnet pour l’instant.')}</section></div>
-    <div><div id="campagnes">${blocCampagnes(v)}</div>${v.archive ? '' : outils(id)}${blocEch(v)}${blocConso(v)}${dep ? `<section class="pile-s">${tt2('Dépenses')}${dep}</section>` : ''}${courbe(id) ? `<section>${tt2('Kilométrage')}${courbe(id)}</section>` : ''}
+    <div><div id="campagnes">${blocCampagnes(v)}</div>${blocPapiers(v)}${blocEch(v)}${blocConso(v)}${v.archive ? '' : outils(id) + blocVideos(v)}${dep ? `<section class="pile-s">${tt2('Dépenses')}${dep}</section>` : ''}${courbe(id) ? `<section>${tt2('Kilométrage')}${courbe(id)}</section>` : ''}
     ${fiche.length || v.notes ? `<section>${tt2('Fiche')}<div class="carte">${fiche.length ? `<dl>${fiche.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('')}</dl>` : ''}${v.notes ? `<p class="note">${esc(v.notes)}</p>` : ''}</div></section>` : ''}
     ${rel.length ? `<section>${tt2('Relevés de kilométrage')}<div class="carte">${rel.map(r => `<button class="rel" data-do="releve" data-id="${esc(r.id)}" aria-label="Modifier le relevé du ${fdate(r.date)}"><span>${fdate(r.date)}</span><b>${fkm(r.km)}</b>${ic(I.suite, 18)}</button>`).join('')}</div></section>` : ''}
     ${p?.p ? `<p class="credit">Photo du modèle : ${esc(p.a || 'auteur inconnu')}${p.l ? ', ' + esc(p.l) : ''}, <a href="${esc(p.p)}" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a></p>` : ''}</div></div></div>`;
@@ -274,20 +293,15 @@ const pages = {
     const v = outilV(); if (!v) return `<div class="wrap page">${vide('Ajoutez un véhicule pour calculer le coût d’un trajet.', '<button class="btn" data-do="vehicule">Ajouter un véhicule</button>')}</div>`;
     const puces = choixOutil(), d = trajetDe(v), sel = (k, lab, o, x) => `<label class="c">${lab}<select id="f-${k}" data-f="${k}">${o.map(([a, b]) => `<option value="${a}" ${a === x ? 'selected' : ''}>${b}</option>`).join('')}</select></label>`, c = (k, lab, at, aide) => `<label class="c">${lab}<input id="f-${k}" data-f="${k}" value="${esc(F[k])}" ${at}>${aide ? `<small>${aide}</small>` : ''}</label>`;
     const adr = (k, x, lab, ex) => `<div class="adr"><label class="c" for="f-${k}">${lab}</label><div class="recherche">${ic(I.lieu, 22)}<input id="f-${k}" data-adr="${x}" type="search" enterkeyhint="search" autocomplete="off" maxlength="120" placeholder="${ex}" value="${esc(F[k])}">${x === 'de' ? `<button type="button" class="rond" data-do="partir" aria-label="Partir de ma position">${ic(I.ici, 22)}</button>` : `<button type="button" class="rond" data-do="inverser" aria-label="Inverser le départ et l’arrivée">${ic(ECHANGE, 22)}</button>`}</div><div id="props-${x}" class="props">${propsTrajet(x)}</div></div>`;
-    return `<div class="wrap page etroit">${puces}<form id="f-trajet" class="pile-s">${adr('tde', 'de', 'Départ', 'Adresse, ville, magasin, cinéma…')}${adr('ta', 'a', 'Arrivée', 'Adresse, ville, magasin, cinéma…')}<div class="champs">${sel('tar', 'Trajet', [['', 'Aller simple'], ['oui', 'Aller-retour']], F.tar)}${sel('tsans', 'Itinéraire', [['', 'Le plus rapide'], ['oui', 'Sans péage']], F.tsans)}</div><button hidden></button></form><div id="liste" class="pile-s" aria-live="polite">${listes.trajet()}</div>
+    return `<div class="wrap page etroit">${puces}${railFavoris()}<form id="f-trajet" class="pile-s">${adr('tde', 'de', 'Départ', 'Adresse, ville, magasin, cinéma…')}${adr('ta', 'a', 'Arrivée', 'Adresse, ville, magasin, cinéma…')}<div class="champs">${sel('tar', 'Trajet', [['', 'Aller simple'], ['oui', 'Aller-retour']], F.tar)}${sel('tsans', 'Itinéraire', [['', 'Le plus rapide'], ['oui', 'Sans péage']], F.tsans)}</div><button hidden></button></form><div id="liste" class="pile-s" aria-live="polite">${listes.trajet()}</div>
     <section>${tt2('Corriger ou compléter')}<p class="dim intro-s">Laissez vide pour garder les valeurs trouvées. Sans adresse, écrivez la distance.</p><div class="champs">${c('tkm', 'Distance de l’aller (km)', EU)}${c('tc', `Consommation (${d.u} aux 100 km)`, EU, d.cEst ? 'Elle deviendra la vôtre après deux pleins complets notés.' : '')}${c('tp', `Prix (€ par ${d.u})`, EU, d.u === 'L' ? '<a href="#stations">Voir les prix des stations</a>' : 'Celui de votre contrat ou de la borne')}${c('tpeage', 'Péages de l’aller (€)', EU)}${sel('tcl', 'Véhicule au péage', CLASSES, classeDe(v))}${c('tn', 'Personnes qui partagent', KM)}</div></section>
-    <p class="credit">Ce que vous écrivez au départ et à l’arrivée est envoyé à l’IGN et à Opendatasoft, qui trouve les magasins et les autres lieux, et les deux points choisis au serveur d’itinéraire de FOSSGIS ; le départ, arrondi à un kilomètre environ, sert à chercher le prix du carburant. Carask ne les garde pas. Adresses : <a href="https://geoservices.ign.fr/" target="_blank" rel="noopener noreferrer">IGN, Géoplateforme</a>. Route : <a href="https://valhalla.openstreetmap.de/" target="_blank" rel="noopener noreferrer">Valhalla, FOSSGIS</a>, © les contributeurs d’<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> (<a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer">signaler une erreur de carte</a>). Péages : grilles officielles 2026 des sociétés d’autoroute, sans les abonnements ni les réductions. <a href="peages/LICENCES.md" target="_blank" rel="noopener">Sources</a></p></div>`;
-  },
-  tutos: () => {
-    const v = outilV(); if (!v) return `<div class="wrap page">${vide('Ajoutez un véhicule pour voir les tutoriels de son modèle.', '<button class="btn" data-do="vehicule">Ajouter un véhicule</button>')}</div>`;
-    const puces = choixOutil(), l = Tuto.tutoriels(v), a = Tuto.autodoc(v), rang = t => `<a class="row" href="${esc(t.url)}" target="_blank" rel="noopener noreferrer"><span class="tuile ${t.pro ? 'rep' : 'rev'}">${ic(I[t.picto], 28)}</span><div class="mi"><b>${t.nom}</b></div>${ic(I.suite)}</a>`;
-    return `<div class="wrap page etroit">${puces}<p class="intro">Chaque ligne ouvre sur YouTube les vidéos trouvées pour ${esc([v.marque, v.modele, anneeDe(v)].filter(Boolean).join(' ') || nomV(v))}. Vérifiez que la vidéo montre bien votre moteur.</p><section>${tt2('À faire soi-même')}<div class="liste">${l.filter(t => !t.pro).map(rang).join('')}</div></section><section>${tt2('Plutôt pour un professionnel')}<p class="dim intro-s">Une erreur sur ces pièces peut provoquer un accident ou casser le moteur.</p><div class="liste">${l.filter(t => t.pro).map(rang).join('')}</div></section>${a ? `<section>${tt2('Guides écrits')}<div class="liste"><a class="row" href="${a}" target="_blank" rel="noopener noreferrer"><span class="tuile aut">${ic(I.dossier, 28)}</span><div class="mi"><b>Autodoc Club, ${esc(v.marque)}</b><span class="sous">Guides en PDF et vidéos, avec une inscription gratuite. Autodoc vend aussi des pièces.</span></div>${ic(I.suite)}</a></div></section>` : ''}</div>`;
+    <p class="credit">Ce que vous écrivez au départ et à l’arrivée est envoyé à l’IGN et à Opendatasoft, qui trouve les magasins et les autres lieux, et les deux points choisis au serveur d’itinéraire de FOSSGIS ; le départ, arrondi à un kilomètre environ, sert à chercher le prix du carburant. Carask garde seulement les trajets que vous mettez en favoris. Adresses : <a href="https://geoservices.ign.fr/" target="_blank" rel="noopener noreferrer">IGN, Géoplateforme</a>. Route : <a href="https://valhalla.openstreetmap.de/" target="_blank" rel="noopener noreferrer">Valhalla, FOSSGIS</a>, © les contributeurs d’<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> (<a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener noreferrer">signaler une erreur de carte</a>). Péages : grilles officielles 2026 des sociétés d’autoroute, sans les abonnements ni les réductions. <a href="peages/LICENCES.md" target="_blank" rel="noopener">Sources</a></p></div>`;
   },
   garages: () => `<div class="wrap page">${D.garages.length ? `<div class="liste">${[...D.garages].sort((a, b) => a.nom.localeCompare(b.nom, 'fr')).map(g => { const l = D.entretiens.filter(e => e.par === 'garage' && e.garageId === g.id); return `<div class="row"><span class="tuile rev lettre">${esc(g.nom.trim()[0]?.toUpperCase())}</span><div class="mi"><b>${esc(g.nom)}</b><span class="sous">${l.length ? `${pl(l.length, 'intervention')} · ${feur(depense(l))}` : 'Aucune intervention enregistrée'}</span>${g.adresse ? `<span class="sous">${esc(g.adresse)}</span>` : ''}${g.notes ? `<span class="sous note">${esc(g.notes)}</span>` : ''}<div class="liens">${g.tel ? `<a class="lien" href="tel:${esc(g.tel.replace(/[^\d+]/g, ''))}">${esc(g.tel)}</a>` : ''}${l.length ? `<button class="lien" data-do="voirg" data-id="${esc(g.id)}">Interventions</button>` : ''}<button class="lien" data-do="garage" data-id="${esc(g.id)}">Modifier</button></div></div></div>`; }).join('')}</div>` : vide('Aucun garage. Ajoutez-en un ici, ou directement en notant un entretien.', '<button class="btn" data-do="garage">Ajouter un garage</button>')}</div>`
 };
 const ECHANGE = '<path d="M8 4v15M4.500 15.500 8 19l3.500-3.500M16 20V5M12.500 8.500 16 5l3.500 3.500"/>';
 const GOOGLE = '<svg viewBox="0 0 48 48" width="22" height="22" aria-hidden="true"><path fill="#EA4335" d="M24 9.500c3.540 0 6.710 1.220 9.210 3.600l6.850-6.850C35.900 2.380 30.470 0 24 0 14.620 0 6.510 5.380 2.560 13.220l7.980 6.190C12.430 13.720 17.740 9.500 24 9.500z"/><path fill="#4285F4" d="M46.980 24.550c0-1.570-.15-3.090-.38-4.550H24v9.020h12.940c-.58 2.960-2.260 5.480-4.780 7.180l7.730 6c4.510-4.180 7.090-10.360 7.090-17.650z"/><path fill="#FBBC05" d="M10.530 28.590c-.48-1.450-.76-2.990-.76-4.590s.27-3.140.76-4.590l-7.980-6.190C.92 16.460 0 20.120 0 24c0 3.880.92 7.540 2.560 10.780l7.970-6.190z"/><path fill="#34A853" d="M24 48c6.480 0 11.930-2.130 15.890-5.810l-7.730-6c-2.150 1.450-4.920 2.300-8.160 2.300-6.260 0-11.570-4.220-13.470-9.910l-7.980 6.190C6.510 42.620 14.620 48 24 48z"/></svg>';
-const TITRES = {vehicules: 'Carask', entretiens: 'Entretiens', planning: 'Planning', pieces: 'Pièces', garages: 'Garages', depenses: 'Dépenses', stations: 'Carburants', trajet: 'Coût d’un trajet', tutos: 'Tutoriels', compte: 'Mon compte'};
+const TITRES = {vehicules: 'Carask', entretiens: 'Entretiens', planning: 'Planning', pieces: 'Pièces', garages: 'Garages', depenses: 'Dépenses', stations: 'Carburants', trajet: 'Coût d’un trajet', compte: 'Mon compte'};
 /* sous le titre, sur la photo */
 const SOUS = {
   entretiens: () => D.entretiens.length ? pl(D.entretiens.length, 'intervention') : '',
@@ -298,16 +312,16 @@ const SOUS = {
 };
 const PLUS = {entretiens: ['entretien', 'Ajouter un entretien'], pieces: ['entretien', 'Ajouter un entretien'], planning: ['prevoir', 'Planifier'], garages: ['garage', 'Ajouter un garage']};
 const route = () => { const h = location.hash.slice(1); return h.startsWith('v-') ? ['vehicule', h.slice(2)] : pages[h] && h !== 'vehicule' ? [h] : ['vehicules']; };
-const RAILS = ['gar', 'prevoir', 'chips'];
+const RAILS = ['gar', 'prevoir', 'chips', 'favs'];
 const rendre = (haut) => {
   const [p, id] = route(), gauche = haut ? [] : RAILS.map(r => $(r)?.scrollLeft || 0);
-  document.querySelectorAll('nav a').forEach(a => a.hash === '#' + (['vehicule', 'depenses', 'stations', 'trajet', 'tutos'].includes(p) ? 'vehicules' : p) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  document.querySelectorAll('nav a').forEach(a => a.hash === '#' + (['vehicule', 'depenses', 'stations', 'trajet'].includes(p) ? 'vehicules' : p) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   document.body.dataset.page = p;
   $('titre').textContent = TITRES[p] || 'Carask';
   $('sous').textContent = SOUS[p]?.() || '';
   document.querySelector('header').style = p === 'vehicules' || p === 'vehicule' ? '' : fond(p);
   document.body.toggleAttribute('data-vierge', p === 'vehicules' && !D.vehicules.length);
-  $('dos').hidden = !['depenses', 'stations', 'trajet', 'tutos', 'compte'].includes(p); $('moi').hidden = p === 'compte';
+  $('dos').hidden = !['depenses', 'stations', 'trajet', 'compte'].includes(p); $('moi').hidden = p === 'compte';
   $('loupe').hidden = p !== 'vehicules' || !D.vehicules.length;
   $('plus').hidden = !PLUS[p]; if (PLUS[p]) { $('plus').dataset.do = PLUS[p][0]; $('plus').setAttribute('aria-label', PLUS[p][1]); }
   if (!haut && $('liste') && document.activeElement?.matches('input, select, textarea') && $('vue').contains(document.activeElement)) { $('liste').innerHTML = listes[p](); return; }
@@ -327,7 +341,11 @@ const zone = (id, lab, val = '') => `<label class="c large">${lab}<textarea id="
 const nb = n => n == null ? '' : String(n).replace('.', ',');
 const KM = 'inputmode="numeric" autocomplete="off"', EU = 'inputmode="decimal" autocomplete="off"';
 const noteAlerte = () => infos.notif === 'actif' ? 'La notification arrivera sur les appareils où vous l’avez activée.' : 'Pour recevoir l’alerte, activez les notifications dans « Mon compte ».';
+/* véhicules à quatre roues qui n'ont pas encore ce rappel */
+const sansHiver = () => D.vehicules.filter(v => !v.archive && v.forme !== 'moto' && !v.hiver);
 const formes = {
+  hiver: h => ['Pneus hiver', `<p>Carask vous le rappelle chaque année : en octobre pour les monter, en avril pour les enlever.</p>${choix('x-vehiculeId', 'Véhicule', [...(h.vehiculeId ? [] : [['', 'Choisir…']]), ...sansHiver().map(v => [v.id, nomV(v)])], h.vehiculeId || '')}<p class="dim">Du 1er novembre au 31 mars, quatre pneus hiver marqués 3PMSF, ou des chaînes ou chaussettes à neige, sont obligatoires dans les zones de montagne signalées par des panneaux. <a href="https://www.service-public.gouv.fr/particuliers/actualites/A14389" target="_blank" rel="noopener noreferrer">Voir la règle officielle</a></p><p class="dim">${noteAlerte()}</p>`, 'Activer le rappel'],
+  favori: t => ['Garder ce trajet', `${champ('x-nom', 'Nom', [t.de, t.a].map(x => x.ici ? 'Ma position' : x.nom.split(',')[0]).join(' → '), 'maxlength="60" required')}<p class="dim">${[['Départ', t.de], ['Arrivée', t.a]].map(([l, x]) => `${l} : ${x.ici ? 'votre position au moment du calcul' : esc(x.nom)}`).join('<br>')}</p>`],
   plan: p => [p.id ? 'Modifier la planification' : 'Planifier un entretien', `<div class="champs">${choix('x-vehiculeId', 'Véhicule', [...(p.vehiculeId ? [] : [['', 'Choisir…']]), ...D.vehicules.filter(v => !v.archive || v.id === p.vehiculeId).map(v => [v.id, nomV(v)])], p.vehiculeId || '')}${choix('x-type', 'Type', [...(p.type ? [] : [['', 'Choisir…']]), ...typesAvec([p.type]).map(t => [t, t])], p.type || '')}${champ('x-titre', 'Travaux à faire', p.titre, 'placeholder="Changer les pneus avant"', 'Facultatif, le type sert de titre sinon', 'large')}${champ('x-date', 'Date prévue', p.date, 'type="date" required')}</div>
     <fieldset><legend>Alerte</legend><div class="champs">${champ('x-alerte', 'M’alerter le', p.alerte, 'type="date" required')}${champ('x-heure', 'À', p.heure || '09:00', 'type="time" required')}</div><p class="dim">${noteAlerte()}</p></fieldset>${zone('x-notes', 'Notes', p.notes)}`],
   vehicule: v => [v.id ? 'Modifier le véhicule' : 'Nouveau véhicule', `<button type="button" class="btn alt large" data-do="choisir">${v.marque ? 'Changer de modèle dans la liste' : 'Choisir dans la liste'}</button><div class="champs">${champ('x-marque', 'Marque', v.marque)}${champ('x-modele', 'Modèle', v.modele)}${champ('x-version', 'Version', v.version, 'maxlength="80" placeholder="1.6 Sport 136 ch"', 'Facultatif : finition, moteur, puissance')}${champ('x-annee', 'Année', v.annee, 'inputmode="numeric" maxlength="4" autocomplete="off"')}${choix('x-energie', 'Énergie', [['', 'Non précisée'], ...ENERGIES.map(e => [e, e])], v.energie || '')}${champ('x-nom', 'Nom dans l’appli', v.nom, 'placeholder="La Clio de maman"', 'Facultatif si marque et modèle sont remplis')}${champ('x-immat', 'Immatriculation', v.immat, 'autocapitalize="characters" autocomplete="off"')}${champ('x-dateCirc', '1re immatriculation', v.dateCirc, 'type="date"', 'Case B de la carte grise. Sert à calculer le contrôle technique.')}${champ('x-dateFab', 'Date de fabrication', v.dateFab, 'type="date"', 'Facultatif')}${champ('x-dateAchat', 'Date d’achat', v.dateAchat, 'type="date"')}${v.id ? '' : champ('x-km', 'Kilométrage actuel', v.kmSaisi, KM)}${choix('x-forme', 'Carrosserie', Object.entries(FORMES), v.forme || 'citadine')}${champ('x-couleur', 'Couleur', v.couleur || '#d8dade', 'type="color"')}${champ('x-conducteur', 'Conducteur habituel', v.conducteur)}${champ('x-vin', 'N° de série (VIN)', v.vin, 'autocomplete="off"')}${zone('x-notes', 'Notes', v.notes)}</div><fieldset><legend>Contrôle technique</legend>${champ('x-ctDate', 'Prochain contrôle, si vous connaissez la date', v.ctDate, 'type="date"', 'Facultatif : la date limite du tampon ou de la vignette. Sinon, Carask la calcule avec la 1re immatriculation et votre dernier contrôle noté.')}<label class="k"><input type="checkbox" id="x-ctSans" ${v.ctSans ? 'checked' : ''}> Pas de contrôle technique pour ce véhicule</label></fieldset>${v.id ? `<label class="k"><input type="checkbox" id="x-archive" ${v.archive ? 'checked' : ''}> Véhicule vendu ou plus utilisé</label>` : ''}`],
@@ -534,6 +552,8 @@ const ecrire = (col, id, data) => db.set(col + '/' + id, data);
 /* ce que contient le formulaire du véhicule */
 const vehiculeSaisi = () => { const b = S.base; return {...b, nom: val('x-nom'), marque: val('x-marque'), modele: val('x-modele'), version: val('x-version'), annee: val('x-annee'), immat: val('x-immat').toUpperCase(), dateFab: val('x-dateFab'), dateCirc: val('x-dateCirc'), ctDate: val('x-ctDate'), ctSans: $('x-ctSans').checked, dateAchat: val('x-dateAchat'), forme: val('x-forme'), couleur: val('x-couleur'), energie: val('x-energie'), conducteur: val('x-conducteur'), vin: val('x-vin').toUpperCase(), notes: val('x-notes'), archive: !!$('x-archive')?.checked, cree: b.cree || Date.now()}; };
 const enreg = {
+  async hiver() { await db.update('vehicules/' + exige('x-vehiculeId', 'Choisissez un véhicule.'), {hiver: {depuis: jour(), fait: ''}}); },
+  async favori() { const v = outilV(), id = S.nouvelId ||= uid(), {de, a, tar, tsans} = S.base, nom = exige('x-nom', 'Donnez un nom à ce trajet.'); F.fav = id; await db.update('vehicules/' + v.id, {trajets: [...(v.trajets || []), {id, nom, de, a, tar, tsans}]}); },
   async plan() {
     const b = S.base, type = exige('x-type', 'Choisissez le type.');
     const d = {vehiculeId: exige('x-vehiculeId', 'Choisissez un véhicule.'), type, titre: val('x-titre') || type, date: exige('x-date', 'Indiquez la date prévue.'), alerte: exige('x-alerte', 'Indiquez la date de l’alerte.'), heure: exige('x-heure', 'Indiquez l’heure de l’alerte.'), notes: val('x-notes'), fait: false, cree: b.cree || Date.now()};
@@ -632,7 +652,7 @@ const montrerDossier = () => {
 };
 const effacerEntretien = async e => { await db.delete('entretiens/' + e.id); for (const f of e.factures || []) try { await assets.delete(f.id); } catch {} };
 const suppr = {
-  async vehicule(id) { for (const e of D.entretiens.filter(e => e.vehiculeId === id)) await effacerEntretien(e); for (const r of D.releves.filter(r => r.vehiculeId === id)) await db.delete('releves/' + r.id); for (const p of D.planifies.filter(p => p.vehiculeId === id)) await db.delete('planifies/' + p.id); const ph = parId('vehicules', id)?.photo?.id; await db.delete('vehicules/' + id); if (ph) try { await assets.delete(ph); } catch {} location.hash = 'vehicules'; },
+  async vehicule(id) { for (const e of D.entretiens.filter(e => e.vehiculeId === id)) await effacerEntretien(e); for (const r of D.releves.filter(r => r.vehiculeId === id)) await db.delete('releves/' + r.id); for (const p of D.planifies.filter(p => p.vehiculeId === id)) await db.delete('planifies/' + p.id); const v = parId('vehicules', id), autre = D.vehicules.find(x => x.id !== id); /* les trajets favoris servent à tous les véhicules : ils passent à un autre */ if (v.trajets?.length && autre) await db.update('vehicules/' + autre.id, {trajets: [...(autre.trajets || []), ...v.trajets]}); await db.delete('vehicules/' + id); for (const f of [v.photo, ...(v.papiers || [])]) if (f?.id) try { await assets.delete(f.id); } catch {} location.hash = 'vehicules'; },
   plan: id => db.delete('planifies/' + id),
   ech: id => db.delete('planifies/' + id),
   plein: id => db.delete('releves/' + id),
@@ -712,21 +732,39 @@ const actions = {
   toutpleins: () => { F.pleins = true; rendre(); },
   planfait: d => { const p = parId('planifies', d.id); ouvrir('entretien', {vehiculeId: p.vehiculeId, titre: p.titre, type: p.type, notes: p.notes, planDe: p.id}); },
   refait: d => { const e = parId('entretiens', d.id); ouvrir('entretien', {vehiculeId: e.vehiculeId, titre: e.titre, type: e.type, par: e.par, garageId: e.garageId, rappelDe: e.id}); },
+  hiverfait: async d => { const v = parId('vehicules', d.id.slice(6)), h = hiver(v); if (!h) return; const n = hiver({...v, hiver: {...v.hiver, fait: h.date}}); try { await db.update('vehicules/' + v.id, {hiver: {...v.hiver, fait: h.date}}); toast(`C’est noté. Prochain rappel pour le ${fdate(n.date)}.`); } catch (e) { toast(messageErreur(e)); } },
+  hiveroff: async d => { try { await db.update('vehicules/' + d.id.slice(6), {hiver: null}); toast('Rappel des pneus hiver arrêté.'); } catch (e) { toast(messageErreur(e)); } },
+  hiver: d => { const l = sansHiver(); ouvrir('hiver', {vehiculeId: l.some(v => v.id === d.v) ? d.v : l.length === 1 ? l[0].id : ''}); },
   clore: async d => { try { await db.update('entretiens/' + d.id, {rappelFait: true}); toast('Rappel clos.'); } catch (e) { toast(messageErreur(e)); } },
   /* un seul bouton pour prévoir : un entretien à faire, ou une échéance à payer */
   prevoir: d => {
     S = {genre: 'prevoir'};
-    $('dlg').innerHTML = `<form id="form"><h2 id="dlgt">Que voulez-vous planifier ?</h2><div class="opts larges">${[['plan', 'Un entretien', 'Révision, pneus, contrôle technique, réparation'], ['ech', 'Une échéance', 'Assurance, crédit, vignette, stationnement']].map(([k, t, s]) => `<button type="button" class="opt double" data-do="${k}" data-v="${esc(d.v || '')}"><b>${t}</b><small>${s}</small></button>`).join('')}</div><div class="pied"><button type="button" class="btn alt" data-do="fermer" style="margin-left:auto">Annuler</button></div></form>`;
+    $('dlg').innerHTML = `<form id="form"><h2 id="dlgt">Que voulez-vous planifier ?</h2><div class="opts larges">${[['plan', 'Un entretien', 'Révision, pneus, contrôle technique, réparation'], ['ech', 'Une échéance', 'Assurance, crédit, vignette, stationnement'], ...(sansHiver().length ? [['hiver', 'Les pneus hiver', 'Un rappel en octobre pour les monter, un en avril pour les enlever']] : [])].map(([k, t, s]) => `<button type="button" class="opt double" data-do="${k}" data-v="${esc(d.v || '')}"><b>${t}</b><small>${s}</small></button>`).join('')}</div><div class="pied"><button type="button" class="btn alt" data-do="fermer" style="margin-left:auto">Annuler</button></div></form>`;
     if (!$('dlg').open) $('dlg').showModal();
   },
   km: () => { const act = D.vehicules.filter(v => !v.archive); act.length === 1 ? ouvrir('releve', {vehiculeId: act[0].id}) : ouvrir('releve', {choix: true}); },
   outil: d => { if (d.v) F.ov = d.v; F.carb = ''; location.hash = d.p; },
   ici: () => { F.ville = ''; $('f-ville').value = ''; Carb.chercherIci(carburant(), +F.rayon); },
-  adresse: d => { const c = Iti.T.champ, x = Iti.choisir(d.i); if (!x) return; const k = c === 'de' ? 'tde' : 'ta', autre = c === 'de' ? 'a' : 'de'; F[k] = x.nom; F.tkm = F.tpeage = ''; $('f-' + k).value = x.nom; $('f-tkm').value = $('f-tpeage').value = ''; majProps(); if (Iti.T[autre]) { $('f-' + k).blur(); lancerTrajet(); } else $(autre === 'a' ? 'f-ta' : 'f-tde').focus(); },
-  partir: async (d, b) => { b.disabled = true; Iti.fermer(); majProps(); try { const x = await Iti.ici(); Iti.T.de = x; F.tde = x.nom; F.tkm = F.tpeage = ''; if (route()[0] === 'trajet') { rendre(); lancerTrajet(); } } catch (e) { toast(String(e)); } b.disabled = false; },
-  inverser: () => { Iti.fermer(); Iti.inverser(); [F.tde, F.ta] = [F.ta, F.tde]; F.tkm = F.tpeage = ''; rendre(); lancerTrajet(); },
+  adresse: d => { const c = Iti.T.champ, x = Iti.choisir(d.i); if (!x) return; const k = c === 'de' ? 'tde' : 'ta', autre = c === 'de' ? 'a' : 'de'; F.fav = ''; F[k] = x.nom; F.tkm = F.tpeage = ''; $('f-' + k).value = x.nom; $('f-tkm').value = $('f-tpeage').value = ''; majProps(); if (Iti.T[autre]) { $('f-' + k).blur(); lancerTrajet(); } else $(autre === 'a' ? 'f-ta' : 'f-tde').focus(); },
+  partir: async (d, b) => { b.disabled = true; Iti.fermer(); majProps(); try { const x = await Iti.ici(); Iti.T.de = x; F.fav = ''; F.tde = x.nom; F.tkm = F.tpeage = ''; if (route()[0] === 'trajet') { rendre(); lancerTrajet(); } } catch (e) { toast(String(e)); } b.disabled = false; },
+  inverser: () => { Iti.fermer(); Iti.inverser(); [F.tde, F.ta] = [F.ta, F.tde]; F.fav = ''; F.tkm = F.tpeage = ''; rendre(); lancerTrajet(); },
+  garder: () => { const p = x => x.nom === 'Ma position' ? {ici: true} : {nom: x.nom, lat: x.lat, lon: x.lon}; ouvrir('favori', {de: p(Iti.T.de), a: p(Iti.T.a), tar: F.tar, tsans: F.tsans}); },
+  oterfavori: async () => { const t = favoris().find(x => x.id === F.fav); F.fav = ''; if (!t) return rendre(); try { await db.update('vehicules/' + t.v.id, {trajets: t.v.trajets.filter(x => x.id !== t.id)}); toast('Trajet retiré des favoris.'); } catch (e) { toast(messageErreur(e)); } },
+  favori: async (d, b) => {
+    const t = favoris().find(x => x.id === d.id); if (!t) return; Iti.fermer(); b.disabled = true;
+    try {
+      const lieu = x => x.ici ? Iti.ici() : {...x}, de = await lieu(t.de), a = await lieu(t.a);
+      Object.assign(Iti.T, {de, a}); Object.assign(F, {fav: t.id, tde: de.nom, ta: a.nom, tkm: '', tpeage: '', tar: t.tar || '', tsans: t.tsans || ''});
+      if (route()[0] === 'trajet') { rendre(); lancerTrajet(); }
+    } catch (e) { toast(String(e)); }
+    b.disabled = false;
+  },
   commune: d => Carb.chercherLieu(Carb.R.choix[d.i], carburant(), +F.rayon),
   filtre: d => { F[d.c] = d.id; if (d.c === 'ov') F.tcl = F.tc = F.tp = ''; rendre(); if (route()[0] === 'trajet') lancerTrajet(); },
+  otepapier: async (d, b) => {
+    if (!b.dataset.sur) { b.dataset.sur = 1; b.textContent = 'Confirmer'; return; }
+    try { await db.update('vehicules/' + d.v, {papiers: (parId('vehicules', d.v).papiers || []).filter(p => p.id !== d.id)}); assets.delete(d.id).catch(() => {}); toast('Papier retiré.'); } catch (e) { toast(messageErreur(e)); }
+  },
   photo: d => ouvrirPhoto(parId('vehicules', d.id)),
   phchoix: async d => { const x = S.trouvees[d.i]; await mettrePhoto({u: x.u, p: x.p, a: x.a, l: x.l}); },
   phdessin: () => mettrePhoto({dessin: true}),
@@ -764,7 +802,7 @@ document.addEventListener('toggle', ev => { const fa = ev.target.dataset?.famill
 document.addEventListener('input', ev => {
   const t = ev.target;
   if (t.dataset.f) { F[t.dataset.f] = t.value; if (t.tagName === 'SELECT' && ['type', 'par'].includes(t.dataset.f)) t.classList.toggle('on', !!t.value); $('liste').innerHTML = listes[route()[0]](); }
-  if (t.dataset.adr) { F[t.id.slice(2)] = t.value; Iti.saisir(t.dataset.adr, t.value); $('liste').innerHTML = listes.trajet(); return; }
+  if (t.dataset.adr) { F.fav = ''; $('favs')?.querySelector('.on')?.classList.remove('on'); F[t.id.slice(2)] = t.value; Iti.saisir(t.dataset.adr, t.value); $('liste').innerHTML = listes.trajet(); return; }
   if (t.dataset.p) S.pieces[t.dataset.i][t.dataset.p] = t.value;
   if (t.id.startsWith('x-fait-')) S.faitMain = true;
   if (t.id === 'lp-q') { S.qPiece = t.value; dessineListe(); return; }
@@ -774,6 +812,7 @@ document.addEventListener('input', ev => {
   if (t.id !== 'x-fichiers') majForm();
 });
 document.addEventListener('change', ev => {
+  if (ev.target.dataset.papier) { const l = [...ev.target.files]; ev.target.value = ''; const bons = l.filter(f => f.size <= 32 * 1048576); if (bons.length < l.length) toast('32 Mo maximum par fichier.'); return ajouterPapiers(ev.target.dataset.id, ev.target.dataset.papier, bons); }
   if (ev.target.id === 'x-type' || ev.target.id === 'x-date') { majRevision(); majForm(); }
   if (ev.target.id === 'f-tsans') lancerTrajet();
   if (['f-carb', 'f-rayon'].includes(ev.target.id) && Carb.R.lieu && Carb.R.etat !== 'choix') Carb.chercherLieu(Carb.R.lieu, carburant(), +F.rayon);

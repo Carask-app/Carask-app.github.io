@@ -56,13 +56,24 @@ export const controle = v => {
   return date ? {date, duree, note: !!d?.prochainDate && !d.rappelFait && date === d.prochainDate} : {inconnu: true};
 };
 
+/* ---------- Pneus hiver ----------
+   Équipement obligatoire en montagne du 1er novembre au 31 mars (service-public.gouv.fr, A14389). Rend la prochaine date non faite ;
+   oubliée depuis plus de trois mois, elle laisse la place à la suivante. */
+export const hiver = v => {
+  const h = v.hiver; if (!h?.depuis || v.forme === 'moto') return null;
+  const perime = ajoute(jour(), {jours: -90}), an = +jour().slice(0, 4);
+  for (let a = +h.depuis.slice(0, 4); a <= an + 2; a++) for (const [md, titre, avant] of [['04-15', 'Enlever les pneus hiver', [14, 3]], ['11-01', 'Monter les pneus hiver', [30, 7]]]) { const date = `${a}-${md}`; if (date >= h.depuis && date > (h.fait || '') && date >= perime) return {date, titre, avant}; }
+  return null;
+};
+
 /* ---------- Rappels ---------- */
 export const rappels = id => {
   const actifs = D.vehicules.filter(v => !v.archive && (!id || v.id === id)), ids = new Set(actifs.map(v => v.id));
   const plans = D.planifies.filter(p => !p.fait && !(p.ech && p.tacite && !p.quand));
   const cts = actifs.map(v => ({v, c: controle(v)})).filter(({v, c}) => c.date && !c.note && !plans.some(p => p.vehiculeId === v.id && p.type === CT && p.date <= c.date))
     .map(({v, c}) => ({id: 'ct-' + v.id, ct: true, vehiculeId: v.id, type: CT, titre: c.cv ? 'Contre-visite' : CT, prochainDate: c.date}));
-  return [...D.entretiens.filter(e => !remplace(e)), ...plans.map(p => ({...p, plan: true, prochainDate: p.date})), ...cts].filter(e => (e.prochainDate || e.prochainKm != null) && !e.rappelFait && ids.has(e.vehiculeId)).map(e => {
+  const pneus = actifs.map(v => ({v, h: hiver(v)})).filter(x => x.h).map(({v, h}) => ({id: 'hiver-' + v.id, hiver: true, vehiculeId: v.id, type: 'Pneus', titre: h.titre, prochainDate: h.date, avant: h.avant}));
+  return [...D.entretiens.filter(e => !remplace(e)), ...pneus, ...plans.map(p => ({...p, plan: true, prochainDate: p.date})), ...cts].filter(e => (e.prochainDate || e.prochainKm != null) && !e.rappelFait && ids.has(e.vehiculeId)).map(e => {
     const jours = e.prochainDate ? ecart(jour(), e.prochainDate) : Infinity;
     const reste = e.prochainKm != null ? e.prochainKm - (kmDe(e.vehiculeId)?.km ?? 0) : Infinity;
     return {e, jours, reste, etat: jours < 0 || reste <= 0 ? 0 : jours <= (e.type === CT ? 60 : 30) || reste <= 1500 ? 1 : 2};
@@ -173,7 +184,7 @@ export const alertesAFaire = () => {
   const voulu = new Map(), ici = new Date().toISOString(), base = e => ({auto: true, vehiculeId: e.vehiculeId, type: e.type, heure: '09:00', notes: '', fait: false});
   for (const {e, reste} of rappels()) {
     if (e.plan) continue;
-    if (e.prochainDate) for (const n of e.titre === 'Contre-visite' ? [14, 3] : [30, 7]) {
+    if (e.prochainDate) for (const n of e.hiver ? e.avant : e.titre === 'Contre-visite' ? [14, 3] : [30, 7]) {
       const alerte = ajoute(e.prochainDate, {jours: -n}), id = `auto-${e.id}-${n}`, a = parId('alertes', id), quand = instant(alerte);
       if (quand > ici || a?.date === e.prochainDate) voulu.set(id, a?.date === e.prochainDate && a.titre === e.titre ? null : {...base(e), titre: e.titre, date: e.prochainDate, alerte, quand});
     }
