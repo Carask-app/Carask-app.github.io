@@ -6,8 +6,13 @@ export const enLigne = !!(SB && CLE);
 const PRE = 'al-d:';
 const lire = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const ecrire = (k, v) => {
-  try { localStorage.setItem(k, JSON.stringify(v)); }
-  catch { throw Object.assign(Error('plein'), {texte: 'La mémoire de cet appareil est pleine.'}); }
+  const s = JSON.stringify(v);
+  try { localStorage.setItem(k, s); }
+  catch {
+    /* les réponses gardées (photos des modèles, rappels constructeur) se retrouvent en ligne : elles laissent la place aux fiches */
+    try { Object.keys(localStorage).filter(x => /^al-(ph|rc):/.test(x)).forEach(oter); localStorage.setItem(k, s); }
+    catch { throw Object.assign(Error('plein'), {texte: 'La mémoire de cet appareil est pleine.'}); }
+  }
 };
 const oter = k => localStorage.removeItem(k);
 const echec = texte => Object.assign(Error(texte), {texte});
@@ -69,7 +74,7 @@ const jeton = async force => {
     ses = lire('al-ses'); if (!ses) throw echec('Connectez-vous d’abord.');
     if (ses.at !== vieux && ses.exp - Date.now() > 60000) return ses.at;
     try { garder(await appel('/auth/v1/token?grant_type=refresh_token', {refresh_token: ses.rt})); }
-    catch (e) { if (e.status >= 400 && e.status < 500 && e.status !== 429) { finSession(); throw echec('Votre session a expiré. Reconnectez-vous : rien n’est perdu sur cet appareil.'); } throw e; }
+    catch (e) { if (e.status >= 400 && e.status < 500 && e.status !== 429) { const m = 'Votre session a expiré. Reconnectez-vous : rien n’est perdu sur cet appareil.'; infos.message = m; finSession(); throw echec(m); } throw e; }
     return ses.at;
   });
 };
@@ -272,7 +277,8 @@ export const importer = async (fichier, avance) => {
       for (const f of d.papiers) { const p = s.factures?.[f.id]; if (!p) { l.push(f); continue; } avance?.(++n, nb); l.push({...f, id: (await factures.upload(new File([Uint8Array.from(atob(p.contenu), k => k.charCodeAt(0))], p.nom, {type: p.type}))).id}); }
       d.papiers = l;
     }
-    if (c === 'planifies' && !d.quand && d.alerte) d.quand = instant(d.alerte, d.heure);
+    /* une heure illisible dans le fichier n'arrête pas l'import : l'alerte part à 9 h, ou la fiche reste sans alerte */
+    if (c === 'planifies' && !d.quand && d.alerte) { try { d.quand = instant(d.alerte, /^\d\d?:\d\d$/.test(d.heure) ? d.heure : undefined); } catch { d.quand = ''; } }
     poser(`${c}/${id}`, d);
   }
   return nouvelles.length;

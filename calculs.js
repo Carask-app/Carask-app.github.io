@@ -31,12 +31,13 @@ export const rythme = id => {
 };
 
 /* ---------- Contrôle technique (France) ----------
-   Voiture et utilitaire léger : avant les 4 ans, puis tous les 2 ans. Moto et scooter : avant les 5 ans (immatriculés depuis 2022), puis tous les 3 ans.
-   Contre-visite : 2 mois après le contrôle, et la durée suivante part du contrôle d'origine. */
+   Voiture et utilitaire léger : avant les 4 ans, puis tous les 2 ans. Catégorie L (moto, scooter, quad, voiture sans permis) : avant les 5 ans (immatriculés depuis 2022), puis tous les 3 ans.
+   Contre-visite : dans les 2 mois (contrôle du 14 mai, contre-visite au plus tard le 13 juillet), et la durée suivante part du contrôle d'origine. */
+export const catL = v => v.forme === 'moto' || v.forme === 'sanspermis';
 export const controle = v => {
   if (v.ctSans) return {sans: true};
-  const l = recents(D.entretiens.filter(e => e.vehiculeId === v.id && e.type === CT && e.date)), d = l[0], moto = v.forme === 'moto';
-  if (d?.ctRes === 'cv') return {date: ajoute(d.date, {mois: 2}), cv: true};
+  const l = recents(D.entretiens.filter(e => e.vehiculeId === v.id && e.type === CT && e.date)), d = l[0], moto = catL(v);
+  if (d?.ctRes === 'cv') return {date: ajoute(d.date, {mois: 2, jours: -1}), cv: true};
   let date = '';
   if (d) {
     let base = d.date;
@@ -51,11 +52,11 @@ export const controle = v => {
 };
 
 /* ---------- Pneus hiver ----------
-   Équipement obligatoire en montagne du 1er novembre au 31 mars, pour les véhicules à quatre roues et plus (service-public.gouv.fr, A14389).
+   Équipement obligatoire en montagne du 1er novembre au 31 mars, pour les voitures, utilitaires, camping-cars, cars et camions (service-public.gouv.fr, A14389 ; code de la route, D314-8) : pas la catégorie L.
    Un seul rappel pour toutes les voitures, visible trois semaines avant chaque date. S'il n'est pas coché, celui du 1er novembre reste jusqu'au 9 mars, puis celui du 31 mars prend le relais. `hiver` d'un véhicule : {fait: date cochée, non: sans rappel}. */
 const AVANT_HIVER = 21;
 export const pneusHiver = l => {
-  const x = l.filter(v => !v.archive && v.forme !== 'moto' && !v.hiver?.non).map(v => {
+  const x = l.filter(v => !v.archive && !catL(v) && !v.hiver?.non).map(v => {
     const j = jour(), an = +j.slice(0, 4);
     return {v, date: [an, an + 1, an + 2].flatMap(a => [`${a}-03-31`, `${a}-11-01`]).find(d => d >= j && d > (v.hiver?.fait || ''))};
   });
@@ -67,7 +68,7 @@ export const pneusHiver = l => {
 const pneusEnCours = l => {
   const j = jour(), an = +j.slice(0, 4), debut = `${j >= `${an}-11-01` ? an : an - 1}-11-01`;
   if (ecart(j, `${+debut.slice(0, 4) + 1}-03-31`) <= AVANT_HIVER) return null;
-  const vs = l.filter(v => !v.archive && v.forme !== 'moto' && !v.hiver?.non && (v.hiver?.fait || '') < debut);
+  const vs = l.filter(v => !v.archive && !catL(v) && !v.hiver?.non && (v.hiver?.fait || '') < debut);
   return vs.length ? {id: 'hiver', hiver: true, enCours: true, vs, vehiculeId: vs[0].id, type: 'Pneus', titre: 'Monter les pneus hiver', dit: 'obligatoires en montagne jusqu’au 31 mars', prochainDate: debut} : null;
 };
 
@@ -82,8 +83,10 @@ export const rappels = id => {
     /* pas un retard : l'obligation ne vaut qu'en montagne ; les rappels datés passent devant */
     if (e.enCours) return {e, jours: Infinity, reste: Infinity, etat: 1};
     const jours = e.prochainDate ? ecart(jour(), e.prochainDate) : Infinity;
-    const reste = e.prochainKm != null ? e.prochainKm - (kmDe(e.vehiculeId)?.km ?? 0) : Infinity;
-    return {e, jours, reste, etat: jours < 0 || reste <= 0 ? 0 : jours <= (e.type === CT ? 60 : 30) || reste <= 1500 ? 1 : 2};
+    const der = e.prochainKm != null ? kmDe(e.vehiculeId) : null, reste = e.prochainKm != null ? e.prochainKm - (der?.km ?? 0) : Infinity;
+    /* jour où ce kilométrage sera atteint au rythme habituel, compté depuis le dernier relevé : sans nouveau relevé, ce jour ne recule pas */
+    const r = der && reste > 0 ? rythme(e.vehiculeId) : null, vers = r && reste / r < 1500 ? ajoute(der.date, {jours: Math.round(reste / r)}) : '';
+    return {e, jours, reste, vers, etat: jours < 0 || reste <= 0 ? 0 : jours <= (e.type === CT ? 60 : 30) || reste <= 1500 || vers && ecart(jour(), vers) <= 30 ? 1 : 2};
   }).sort((a, b) => a.etat - b.etat || a.jours - b.jours || a.reste - b.reste);
 };
 
@@ -140,7 +143,7 @@ export const instant = (j, heure = '09:00') => { const d = versDate(j), [h, m] =
 
 /* ---------- Alertes des rappels ----------
    Le serveur envoie les fiches « planifies » dont l'heure est venue. Chaque rappel (à refaire, contrôle technique) y pose
-   des fiches cachées (auto) : 30 et 7 jours avant la date, ou deux semaines avant d'atteindre le kilométrage estimé. */
+   des fiches cachées (auto) : 30 et 7 jours avant la date, ou deux semaines avant le jour où le kilométrage devrait être atteint. */
 export const alertesAFaire = () => {
   const voulu = new Map(), ici = new Date().toISOString(), base = e => ({auto: true, vehiculeId: e.vehiculeId, type: e.type, heure: '09:00', notes: '', fait: false});
   const h = pneusHiver(D.vehicules);
@@ -148,16 +151,16 @@ export const alertesAFaire = () => {
     const alerte = ajoute(h.prochainDate, {jours: -AVANT_HIVER}), a = parId('alertes', 'auto-hiver'), quand = instant(alerte), vehiculeId = h.vs.length > 1 ? '' : h.vehiculeId;
     if (quand > ici || a?.date === h.prochainDate) voulu.set('auto-hiver', a?.date === h.prochainDate && a.vehiculeId === vehiculeId ? null : {...base(h), vehiculeId, titre: h.titre, date: h.prochainDate, alerte, quand});
   }
-  for (const {e, reste} of rappels()) {
+  for (const {e, vers} of rappels()) {
     if (e.plan || e.hiver) continue;
     if (e.prochainDate) for (const n of e.titre === 'Contre-visite' ? [14, 3] : [30, 7]) {
       const alerte = ajoute(e.prochainDate, {jours: -n}), id = `auto-${e.id}-${n}`, a = parId('alertes', id), quand = instant(alerte);
       if (quand > ici || a?.date === e.prochainDate) voulu.set(id, a?.date === e.prochainDate && a.titre === e.titre ? null : {...base(e), titre: e.titre, date: e.prochainDate, alerte, quand});
     }
-    const r = rythme(e.vehiculeId);
-    if (e.prochainKm != null && r && reste > 0 && reste / r < 1500) {
-      const id = `auto-${e.id}-km`, a = parId('alertes', id), demain = ajoute(jour(), {jours: 1}), vise = ajoute(jour(), {jours: Math.round(reste / r) - 14}), alerte = vise > demain ? vise : demain;
-      const garde = a && a.ref === e.prochainKm && (a.quand <= ici || Math.abs(ecart(a.alerte, alerte)) < 7);
+    if (vers) {
+      const id = `auto-${e.id}-km`, a = parId('alertes', id), demain = ajoute(jour(), {jours: 1}), vise = ajoute(vers, {jours: -14}), alerte = vise > demain ? vise : demain;
+      /* déjà envoyée : une autre seulement si un nouveau relevé repousse l'échéance de plus d'un mois */
+      const garde = a && a.ref === e.prochainKm && (a.quand <= ici ? !(vise > demain && ecart(a.alerte, vise) > 30) : Math.abs(ecart(a.alerte, alerte)) < 7);
       voulu.set(id, garde ? null : {...base(e), titre: `${e.titre} (vers ${e.prochainKm.toLocaleString('fr-FR')} km)`, date: '', ref: e.prochainKm, alerte, quand: instant(alerte)});
     } else if (e.prochainKm != null && parId('alertes', `auto-${e.id}-km`)?.ref === e.prochainKm) voulu.set(`auto-${e.id}-km`, null);
   }
