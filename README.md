@@ -5,6 +5,8 @@ Suivi des entretiens du parc automobile familial : véhicules, entretiens, pièc
 - `index.html`, `style.css`, `app.js` : écrans. `plateforme.js` : données locales, compte, synchronisation, factures, notifications. Aucune étape de construction.
 - `ton.js` : affichage clair ou sombre, selon l'appareil ou le choix fait dans « Mon compte ».
 - `images/` et `police/` : photos d'ambiance libres de droits et police Archivo, voir `images/LICENCES.md`.
+- `maj.js` : mise à jour automatique. **À chaque publication, monter le numéro `carask-N` de `sw.js`** : c'est lui qui prévient les applis déjà ouvertes, qui se rechargent dès que rien n'est en cours de saisie.
+- `iphone.js` : ce que Safari fait autrement (installation, partage de fichiers, photos HEIC).
 - `calculs.js` : contrôle technique, rappels, dépenses, consommation et alertes, sans affichage. `pdf.js` : dossier de revente.
 - `facture.js` et `lecture/` : lecture d'une facture sur l'appareil (Tesseract et pdf.js, chargés à la demande, licences dans `lecture/LICENCES.md`).
 - `campagnes.js` : rappels de sécurité, d'après Safety Gate (Commission européenne, CC0) servi par Opendatasoft. Seuls la marque et le modèle sont envoyés.

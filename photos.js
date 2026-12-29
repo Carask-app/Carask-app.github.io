@@ -1,5 +1,6 @@
 /* Photos des véhicules : celle de la personne, sinon une photo libre du modèle sur Wikimedia Commons, sinon le dessin. */
 import {factures} from './plateforme.js';
+import {bitmap} from './iphone.js';
 import {anneeDe} from './calculs.js';
 
 const API = 'https://commons.wikimedia.org/w/api.php', IMG = /^https:\/\/(upload|thumb)\.wikimedia\.org\//, PAGE = 'https://commons.wikimedia.org/';
@@ -80,13 +81,14 @@ const enJpeg = async (im, cote, qualite) => {
 };
 /* photo d'une facture : assez grande pour rester lisible, bien plus légère. Un PDF ou une petite image part tel quel. */
 export const alleger = async f => {
-  if (!f.type.startsWith('image/') || f.size < 4e5) return f;
-  try { const b = await enJpeg(await createImageBitmap(f, {imageOrientation: 'from-image'}), 2200, .8); return b && b.size < f.size * .9 ? new File([b], f.name.replace(/\.\w+$/, '') + '.jpg', {type: 'image/jpeg'}) : f; }
+  const autre = !['image/jpeg', 'image/png', 'image/webp'].includes(f.type); /* HEIC de l'iPhone : toujours changée en JPEG */
+  if (!f.type.startsWith('image/') || f.size < 4e5 && !autre) return f;
+  try { const b = await enJpeg(await bitmap(f), 2200, .8); return b && (autre || b.size < f.size * .9) ? new File([b], f.name.replace(/\.\w+$/, '') + '.jpg', {type: 'image/jpeg'}) : f; }
   catch { return f; }
 };
 /* photo du véhicule */
 export const envoyer = async fichier => {
-  let im; try { im = await createImageBitmap(fichier, {imageOrientation: 'from-image'}); } catch { throw {texte: 'Cette image ne peut pas être lue. Essayez une photo JPEG ou PNG.'}; }
+  let im; try { im = await bitmap(fichier); } catch { throw {texte: 'Cette image ne peut pas être lue. Essayez une photo JPEG ou PNG.'}; }
   const b = await enJpeg(im, 1600, .85);
   return (await factures.upload(new File([b], 'photo.jpg', {type: 'image/jpeg'}))).id;
 };

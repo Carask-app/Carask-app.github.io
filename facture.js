@@ -1,4 +1,5 @@
 /* Lecture d'une facture sur l'appareil : le fichier n'est envoyé à personne. Le résultat est une proposition à vérifier. */
+import {bitmap} from './iphone.js';
 import {plat, jour, estVidange, REVISION, CT} from './calculs.js';
 const ici = f => new URL('lecture/' + f, import.meta.url).href;
 
@@ -12,7 +13,7 @@ const moteur = () => ocr ||= (async () => {
 const reconnaitre = async c => (await (await moteur()).recognize(c)).data.text;
 const toile = (l, h) => Object.assign(document.createElement('canvas'), {width: Math.round(l), height: Math.round(h)});
 const image = async f => {
-  const b = await createImageBitmap(f, {imageOrientation: 'from-image'}), e = Math.min(2.5, 2200 / Math.max(b.width, b.height)), c = toile(b.width * e, b.height * e), g = c.getContext('2d');
+  const b = await bitmap(f), e = Math.min(2.5, 2200 / Math.max(b.width, b.height)), c = toile(b.width * e, b.height * e), g = c.getContext('2d');
   g.filter = 'grayscale(1)'; g.drawImage(b, 0, 0, c.width, c.height); b.close(); return c;
 };
 const pdf = async f => {
@@ -33,7 +34,10 @@ export const lireFichier = async (f, avance) => { dire = avance || dire; return 
 /* ---------- Du texte aux champs ---------- */
 const MOIS = ['janv', 'fevr', 'mars', 'avr', 'mai', 'juin', 'juil', 'aout', 'sept', 'oct', 'nov', 'dec'];
 const prix = s => Number(s.replace(/[\s\u00a0\u202f.](?=\d{3}(\D|$))/g, '').replace(',', '.'));
-const PRIX = /(?<![\d,.])\d{1,3}(?:[\s\u00a0\u202f.]\d{3})+[.,]\d{2}(?!\d)|(?<![\d,.])\d{1,6}[.,]\d{2}(?!\d)/g;
+/* écrites en texte : un iPhone resté avant iOS 16.4 ne connaît pas (?<!…), et l'appli entière ne s'ouvrirait pas */
+const regle = s => { try { return new RegExp(s, 'g'); } catch { return new RegExp(s.replace(/\(\?<!.*?\]\)/g, ''), 'g'); } };
+const PRIX = regle(String.raw`(?<![\d,.])\d{1,3}(?:[\s\u00a0\u202f.]\d{3})+[.,]\d{2}(?!\d)|(?<![\d,.])\d{1,6}[.,]\d{2}(?!\d)`);
+const KMS = regle(String.raw`(?<![\d,.\/])(\d{1,3}(?:[ .\u00a0]\d{3})+|\d{4,6})\s*kms?\b`);
 const montants = l => (l.match(PRIX) || []).map(prix);
 const dates = t => {
   const r = [], pose = (a, m, j, i) => { a = +a < 100 ? 2000 + +a : +a; const d = new Date(a, m - 1, +j); if (d.getMonth() === m - 1 && a > 1989 && jour(d) <= jour()) r.push(jour(d)); };
@@ -50,7 +54,7 @@ export const analyser = (texte, {vehicules = [], garages = []} = {}) => {
   /* date : celle de la facture d'abord, jamais l'échéance ni la mise en circulation */
   const c = p.flatMap((l, i) => dates(l).map(d => ({d, n: (/echeance|circulation|\bmec\b|1ere|immat|prochain|valable|naissance|livraison/.test(l) ? -5 : 0) + (/date|facture|\ble\b/.test(l) ? 2 : 0) + (/facture/.test(p[i - 1] || '') ? 1 : 0) - i / 100}))).sort((a, b) => b.n - a.n)[0];
   if (c && c.n > -4) r.date = c.d;
-  const km = [...tout.matchAll(/(?:kilometrage|kms?|compteur)\s*(?:compteur|releve|vehicule|actuel)?\s*[:.=]?\s*(\d{1,3}(?:[ .\u00a0]\d{3})+|\d{3,6})(?![\d,\/])/g), ...tout.matchAll(/(?<![\d,.\/])(\d{1,3}(?:[ .\u00a0]\d{3})+|\d{4,6})\s*kms?\b/g)].map(x => ({n: +x[1].replace(/\D/g, ''), avant: tout.slice(Math.max(0, x.index - 40), x.index)})).filter(x => x.n >= 100 && x.n < 1e6 && !/prochain|garantie|tous les|avant/.test(x.avant));
+  const km = [...tout.matchAll(/(?:kilometrage|kms?|compteur)\s*(?:compteur|releve|vehicule|actuel)?\s*[:.=]?\s*(\d{1,3}(?:[ .\u00a0]\d{3})+|\d{3,6})(?![\d,\/])/g), ...tout.matchAll(KMS)].map(x => ({n: +x[1].replace(/\D/g, ''), avant: tout.slice(Math.max(0, x.index - 40), x.index)})).filter(x => x.n >= 100 && x.n < 1e6 && !/prochain|garantie|tous les|avant/.test(x.avant));
   if (km.length) r.km = km[0].n;
   /* total : la ligne la plus sûre, sinon rien plutôt qu'un chiffre au hasard */
   for (const m of [/net a (payer|regler)|total a (payer|regler)|reste a payer/, /total.{0,12}t\.?t\.?c|montant.{0,12}t\.?t\.?c|t\.?t\.?c.{0,12}total/, /\bt\.?t\.?c\b/, /^\W*total\b(?!.*(h\.?t|tva))/]) {

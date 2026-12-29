@@ -11,6 +11,8 @@ import * as Carb from './carburants.js';
 import * as Pcs from './pieces.js';
 import * as Iti from './itineraire.js';
 import * as Robots from './robots.js';
+import * as Ios from './iphone.js';
+import {suivre as suivreMaj} from './maj.js';
 
 /* ---------- Outils ---------- */
 const $ = id => document.getElementById(id);
@@ -251,11 +253,16 @@ const carteV = v => {
 };
 /* sur la fiche d'un véhicule : passer aux autres, ou en ajouter un */
 const autresV = v => { const l = D.vehicules.filter(x => !x.archive || x.id === v.id); return `<div role="group" class="rail chips" id="chips" aria-label="Mes véhicules">${l.map(x => `<a class="chip${x.id === v.id ? ' on' : ''}" href="#v-${esc(x.id)}" ${x.id === v.id ? 'aria-current="true"' : ''}>${image(x, true)}${esc(nomV(x))}</a>`).join('')}<button class="chip" data-do="vehicule">${ic(I.plus, 18)}Ajouter</button></div>`; };
+/* iPhone, dans un onglet : ajouter l'icône. Les fiches de Safari et celles de l'icône sont séparées par iOS. */
+const aInstaller = () => P.enLigne && !!Ios.appareil && !Ios.installee;
+const PARTAGE = '<path d="M12 15V3.500M8 7l4-4 4 4M7 10.500H5.500V20.500h13V10.500H17"/>';
+const etapesInstaller = () => `${!P.compte() && D.vehicules.length ? '<p class="avis">Créez d’abord un compte dans « Mon compte » : sans lui, les fiches déjà écrites ici resteront dans Safari et ne suivront pas dans l’appli.</p>' : ''}<ol class="etapes"><li><span>Dans Safari, touchez <b>Partager</b> ${ic(PARTAGE, 22)}. S’il n’est pas visible, touchez d’abord les trois points.</span></li><li><span>Faites défiler et touchez <b>Sur l’écran d’accueil</b>.</span></li><li><span>Laissez activée l’option qui ouvre le site comme une app, puis touchez <b>Ajouter</b>.</span></li><li><span>Ouvrez Carask avec sa nouvelle icône${P.compte() || D.vehicules.length ? ' et connectez-vous à votre compte' : ''}.</span></li></ol><p class="dim">L’icône ouvre Carask en plein écran et permet de recevoir les alertes. Sans elle et sans compte, Safari peut effacer vos fiches après une semaine sans ouvrir le site.</p>`;
+const blocInstaller = () => { let vu; try { vu = localStorage.getItem('al-inst'); } catch {} return aInstaller() && !vu ? `<section class="carte"><h2>Mettre Carask sur votre écran d’accueil</h2><p class="dim">Une icône, le plein écran et les alertes, comme une appli.</p><div class="actions"><button class="btn" data-do="installer">Voir comment faire</button><button class="btn alt" data-do="plusinstaller">Plus tard</button></div></section>` : ''; };
 const pages = {
   vehicules: () => {
     const act = D.vehicules.filter(v => !v.archive), arch = D.vehicules.filter(v => v.archive), der = recents(D.entretiens).slice(0, 3), r = rappels().slice(0, 8);
-    if (!D.vehicules.length) return `<section class="accueil"><div class="wrap"><img class="ecusson" src="images/ecusson.svg" width="220" height="220" alt="Carask, carnet d’entretien"><h2>Tout l’entretien de vos voitures, au même endroit</h2><p>Kilométrage, révisions, pièces et factures : ajoutez un premier véhicule pour ouvrir son carnet.</p><button class="btn large" data-do="vehicule">Ajouter un véhicule</button>${P.enLigne && !P.compte() ? '<a class="btn alt large" href="#compte">J’ai déjà un compte</a>' : ''}</div></section>`;
-    return `<div class="wrap page"><section>${tt2(act.length > 1 ? `Mes ${act.length} véhicules` : act.length ? 'Mon véhicule' : 'Mes véhicules', `<button class="btn ajout" data-do="vehicule" aria-label="Ajouter un véhicule">${ic(I.plus, 20)}Ajouter</button>`)}<div class="rail gar" id="gar">${act.map(carteV).join('')}</div></section>
+    if (!D.vehicules.length) return `<section class="accueil"><div class="wrap"><img class="ecusson" src="images/ecusson.svg" width="220" height="220" alt="Carask, carnet d’entretien"><h2>Tout l’entretien de vos voitures, au même endroit</h2><p>Kilométrage, révisions, pièces et factures : ajoutez un premier véhicule pour ouvrir son carnet.</p><button class="btn large" data-do="vehicule">Ajouter un véhicule</button>${P.enLigne && !P.compte() ? '<a class="btn alt large" href="#compte">J’ai déjà un compte</a>' : ''}${aInstaller() ? `<button class="btn alt large" data-do="installer">Installer sur mon ${Ios.appareil}</button>` : ''}</div></section>`;
+    return `<div class="wrap page">${blocInstaller()}<section>${tt2(act.length > 1 ? `Mes ${act.length} véhicules` : act.length ? 'Mon véhicule' : 'Mes véhicules', `<button class="btn ajout" data-do="vehicule" aria-label="Ajouter un véhicule">${ic(I.plus, 20)}Ajouter</button>`)}<div class="rail gar" id="gar">${act.map(carteV).join('')}</div></section>
     <div class="cols garage"><div>${act.length ? `<div class="gestes z1"><button class="btn" data-do="entretien">${ic(I.cle)}Ajouter un entretien</button><button class="btn alt" data-do="km">${ic(I.compteur)}Kilométrage</button><button class="btn alt" data-do="plein">${ic(I.pompe)}Plein</button><button class="btn alt" data-do="prevoir">${ic(I.agenda)}Planifier</button></div>` : ''}
     ${r.length ? `<section class="z1">${tt2('À prévoir', '<a class="lien" href="#planning">Tout voir</a>')}<div class="rail" id="prevoir">${r.map(x => { const v = parId('vehicules', x.e.vehiculeId); return `<div class="gde"><div class="t"><span class="quand${x.etat ? x.etat === 1 ? ' tot' : '' : ' tard'}">${delai(x)}</span>${cocher(x.e)}</div><div><b>${esc(x.e.titre)}</b><a href="#v-${esc(v.id)}">${image(v, true)}<span class="sous">${esc([nomR(x.e), fdate(x.e.prochainDate) || fkm(x.e.prochainKm)].join('\u00a0· '))}</span></a></div></div>`; }).join('')}</div></section>` : ''}
     <section class="z3">${tt2('Derniers entretiens', D.entretiens.length > 3 ? '<a class="lien" href="#entretiens">Tout voir</a>' : '')}${der.length ? lignes(der, true) : vide('Le carnet est encore vide. Notez une vidange, des pneus ou un contrôle technique pour commencer l’historique.')}</section></div><div>
@@ -291,7 +298,7 @@ const pages = {
     if (P.recuperation()) return `<div class="wrap page etroit"><form class="carte" id="f-mdp"><h2>Nouveau mot de passe</h2><label class="c">Mot de passe, 8 caractères au moins<input id="c-mdp" type="password" autocomplete="new-password" minlength="8"></label><p class="err" id="c-err" role="alert"></p><button class="btn">Changer le mot de passe</button></form></div>`;
     if (!c) return `<div class="wrap page etroit">${msg}<p class="intro">Avec un compte, vos véhicules et vos factures vous suivent sur tous vos appareils.</p><form class="carte" id="f-compte">${infos.google ? `<button type="button" class="btn large google" data-do="google">${GOOGLE}Continuer avec Google</button><p class="ou"><span>ou avec une adresse e-mail</span></p>` : ''}<label class="c">Adresse e-mail<input id="c-mail" type="email" autocomplete="email" autocapitalize="none" spellcheck="false"></label><label class="c">Mot de passe, 8 caractères au moins<input id="c-mdp" type="password" autocomplete="current-password"><small>Notez-le bien : Carask ne peut pas le renvoyer par e-mail.</small></label><div id="c-robot"></div><p class="err" id="c-err" role="alert"></p><div class="actions"><button class="btn${infos.google ? ' alt' : ''}" value="connexion">Se connecter</button><button class="btn alt" value="inscription">Créer un compte</button></div><button type="button" class="lien" data-do="oubli">Mot de passe oublié</button></form>${affichage}${sauvegarde}${credits}</div>`;
     const n = P.aEnvoyer(), sync = {encours: 'Synchronisation en cours…', ok: n ? '' : 'Tout est synchronisé.', 'hors-ligne': 'Hors connexion.', erreur: 'La synchronisation n’a pas abouti. Nouvel essai automatique.'}[infos.sync] || '';
-    const notif = {actif: '<p>Les alertes arrivent sur cet appareil : entretiens planifiés, choses à refaire, contrôle technique et échéances.</p><div class="actions"><button class="btn alt" data-do="essai">Envoyer un test</button><button class="btn alt" data-do="notifoff">Désactiver ici</button></div>', refuse: '<p>Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages du navigateur.</p>', impossible: '<p>Ce navigateur ne reçoit pas de notifications. Sur iPhone, ajoutez d’abord l’appli à l’écran d’accueil et ouvrez-la depuis son icône.</p>'}[infos.notif] || '<p>À activer une fois sur chaque appareil qui doit recevoir les alertes : entretiens planifiés, choses à refaire, contrôle technique et échéances.</p><div class="actions"><button class="btn" data-do="notif">Activer les notifications</button></div>';
+    const notif = {actif: '<p>Les alertes arrivent sur cet appareil : entretiens planifiés, choses à refaire, contrôle technique et échéances.</p><div class="actions"><button class="btn alt" data-do="essai">Envoyer un test</button><button class="btn alt" data-do="notifoff">Désactiver ici</button></div>', refuse: '<p>Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages du navigateur.</p>', impossible: aInstaller() ? `<p>Sur ${Ios.appareil}, les alertes marchent dans l’appli ouverte depuis son icône, pas dans Safari.</p><div class="actions"><button class="btn" data-do="installer">Installer Carask</button></div>` : Ios.appareil ? '<p>Les alertes demandent iOS 16.4 ou plus récent. Mettez l’appareil à jour dans Réglages.</p>' : '<p>Ce navigateur ne reçoit pas de notifications.</p>'}[infos.notif] || '<p>À activer une fois sur chaque appareil qui doit recevoir les alertes : entretiens planifiés, choses à refaire, contrôle technique et échéances.</p><div class="actions"><button class="btn" data-do="notif">Activer les notifications</button></div>';
     return `<div class="wrap page etroit">${msg}<section class="carte"><h2>${esc(c.mail)}</h2><p class="dim">${sync}${n ? ` ${pl(n, 'modification')} à envoyer.` : ''}</p><div class="actions"><button class="btn alt" data-do="synchro">Synchroniser</button><button class="btn alt" data-do="sortir">Se déconnecter</button></div></section><section class="carte"><h2>Notifications</h2>${notif}</section>${affichage}${sauvegarde}<section class="carte"><h2>Supprimer le compte</h2><p class="dim">Efface définitivement vos fiches et vos factures, sur tous vos appareils.</p><div class="actions"><button class="btn alt bad" data-do="supprcompte">Supprimer mon compte</button></div></section><p class="err" id="c-err" role="alert"></p>${credits}</div>`;
   },
   depenses: () => { const ids = F.vd && parId('vehicules', F.vd) ? [F.vd] : null; return `<div class="wrap page etroit">${D.vehicules.length > 1 ? chips('vd', D.vehicules) : ''}<div class="pile-s">${blocDepenses(ids) || vide('Aucune dépense notée pour l’instant.')}</div></div>`; },
@@ -538,7 +545,7 @@ const lireFacture = async f => {
   met('x-km', r.km, 'kilométrage'); met('x-total', nb(r.total), 'total'); met('x-mainOeuvre', nb(r.mainOeuvre), 'main-d’œuvre');
   if ((r.garageId || r.garageNom) && !s.id && !$('x-garageId').value) { $('x-gar').checked = true; $('x-garageId').value = r.garageId || '+'; if (r.garageNom) $('x-garageNom').value = r.garageNom; vu.push('garage'); }
   if (r.pieces.length && !s.pieces.some(p => p.nom)) { s.pieces = r.pieces.map(p => ({nom: p.nom, ref: p.ref, qte: nb(p.qte), prix: nb(p.prix)})); dessinePieces(); vu.push(pl(r.pieces.length, 'pièce')); }
-  if (actif() && f.size <= 32 * 1048576 && ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'].includes(f.type) && !fichiers.some(x => x.name === f.name && x.size === f.size)) { fichiers.push(f); dessineFactures(); }
+  if (actif() && f.size <= 32 * 1048576 && (f.type === 'application/pdf' || f.type.startsWith('image/')) && !fichiers.some(x => x.name === f.name && x.size === f.size)) { fichiers.push(f); dessineFactures(); }
   majRevision(); majForm();
   dit(vu.length ? `Trouvé : ${vu.join(', ')}. Vérifiez chaque champ encadré avant d’enregistrer${r.pieces.length ? ', les prix des pièces sont souvent hors taxes' : ''}.` : 'Rien de lisible sur cette facture. Essayez une photo bien droite et nette, ou le PDF d’origine.');
 };
@@ -640,8 +647,24 @@ const creerDossier = async (v, o) => {
     total: o.prix && depense(l) ? eu(depense(l)) : ''});
 };
 const montrerDossier = () => {
-  const nom = `carnet-${plat(nomV(S.base)).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}-${jour()}.pdf`, f = new File([S.pdf], nom, {type: 'application/pdf'}); S.fichier = f; S.modifie = false;
-  $('dlg').innerHTML = `<form id="form"><h2 id="dlgt">Votre dossier est prêt</h2><p>${esc(nom)}</p><div class="actions"><button type="button" class="btn" data-do="pdfgarder">Télécharger</button>${navigator.canShare?.({files: [f]}) ? '<button type="button" class="btn alt" data-do="pdfpartager">Partager</button>' : ''}</div><div class="pied"><button type="button" class="btn alt" data-do="fermer" style="margin-left:auto">Fermer</button></div></form>`;
+  const nom = `carnet-${plat(nomV(S.base)).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}-${jour()}.pdf`, f = new File([S.pdf], nom, {type: 'application/pdf'});
+  fermer(); montrerFichier(f, 'Votre dossier est prêt');
+};
+/* fenêtre à part : elle peut s'ouvrir par-dessus un formulaire en cours sans le toucher */
+let fichierVu = null, vueUrl = '';
+const fenetre = (titre, corps, f = null) => { fichierVu = f; $('fen').innerHTML = `<form><h2 id="fent">${titre}</h2>${corps}<div class="pied"><button type="button" class="btn alt" data-do="fermerfen" style="margin-left:auto">Fermer</button></div></form>`; if (!$('fen').open) $('fen').showModal(); $('fen').scrollTop = 0; };
+const boutonsFichier = (f, c = 'btn') => Ios.partageable(f) ? `<button type="button" class="${c}" data-do="pdfpartager">Enregistrer ou partager</button>` : `<button type="button" class="${c}" data-do="pdfgarder">Télécharger</button>${navigator.canShare?.({files: [f]}) ? '<button type="button" class="btn alt" data-do="pdfpartager">Partager</button>' : ''}`;
+const montrerFichier = (f, titre) => fenetre(titre, `<p>${esc(f.name)}</p><div class="actions">${boutonsFichier(f)}</div>`, f);
+/* iPhone : un onglet ouvert par l'appli de l'écran d'accueil reste souvent blanc, le fichier s'affiche donc ici */
+let demande = 0;
+const voirFichier = async id => {
+  const n = ++demande, encore = () => n === demande && $('fen').open, nom = [...D.entretiens.flatMap(e => e.factures || []), ...D.vehicules.flatMap(v => v.papiers || [])].find(x => x.id === id)?.nom || 'fichier';
+  fenetre('Votre fichier', '<p class="dim" role="status">Ouverture…</p>');
+  try {
+    const [u, b] = await Promise.all([assets.adresse(id), assets.contenu(id)]); if (!encore()) return;
+    const f = new File([b], nom, {type: b.type}), image = b.type.startsWith('image/'); URL.revokeObjectURL(vueUrl); vueUrl = image ? URL.createObjectURL(b) : '';
+    fenetre('Votre fichier', `<p>${esc(nom)}</p><div class="actions">${image ? '' : `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Ouvrir</a>`}${boutonsFichier(f, image ? 'btn' : 'btn alt')}</div>${image ? `<img class="vue-f" src="${vueUrl}" alt="${esc(nom)}">` : ''}`, f);
+  } catch (e) { if (encore()) fenetre('Votre fichier', `<p class="err" role="alert">${esc(messageErreur(e))}</p>`); }
 };
 const effacerEntretien = async e => { await db.delete('entretiens/' + e.id); for (const f of e.factures || []) try { await assets.delete(f.id); } catch {} };
 const suppr = {
@@ -661,13 +684,16 @@ const travailler = async (fn, fini) => {
 };
 
 /* ---------- Actions ---------- */
-const telecharger = (nom, blob) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nom; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); };
+/* vrai si le fichier est parti dans les téléchargements ; sur iPhone, une fenêtre propose de l'enregistrer ou de le partager */
+const telecharger = (nom, blob) => { const f = new File([blob], nom, {type: blob.type}); if (Ios.partageable(f)) { montrerFichier(f, 'Votre fichier est prêt'); return false; } enregistrer(nom, blob); return true; };
+const enregistrer = (nom, blob) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nom; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); };
 const csv = () => {
   const c = x => `"${String(x ?? '').replace(/"/g, '""')}"`;
   const rows = [['Véhicule', 'Immatriculation', 'Date', 'Kilométrage', 'Type', 'Travaux', 'Fait par', 'Pièces', 'Coût (€)', 'Factures', 'Notes'], ...filtres().map(e => { const v = parId('vehicules', e.vehiculeId); return [nomV(v), v?.immat, e.date, e.km, e.type, e.titre, auteur(e), (e.pieces || []).map(p => `${nb(p.qte ?? 1)} x ${p.nom}${p.ref ? ` (${p.ref})` : ''}`).join(', '), nb(Math.round(cout(e) * 100) / 100), (e.factures || []).map(f => f.nom).join(', '), e.notes]; })];
   telecharger(`carask-entretiens-${jour()}.csv`, new Blob(['\ufeff' + rows.map(r => r.map(c).join(';')).join('\r\n')], {type: 'text/csv'}));
 };
-const auCompte = async (b, f) => { if (b) b.disabled = true; $('c-err') && ($('c-err').textContent = ''); try { await f(); } catch (e) { $('c-err') ? $('c-err').textContent = messageErreur(e) : toast(messageErreur(e)); } finally { if (b) b.disabled = false; } };
+let auTravail = 0;
+const auCompte = async (b, f) => { auTravail++; if (b) b.disabled = true; $('c-err') && ($('c-err').textContent = ''); try { await f(); } catch (e) { $('c-err') ? $('c-err').textContent = messageErreur(e) : toast(messageErreur(e)); } finally { auTravail--; if (b) b.disabled = false; } };
 const avancement = (n, t) => { if ($('c-etat')) $('c-etat').textContent = `Facture ${n} sur ${t}…`; };
 const avecV = (d, genre) => {
   const act = D.vehicules.filter(v => !v.archive);
@@ -678,6 +704,7 @@ const avecV = (d, genre) => {
 const reglerHiver = async (d, f, dit) => { const [p, id] = route(), h = rappels(p === 'vehicule' && !d.tous ? id : undefined).find(r => r.e.hiver)?.e; if (!h) return; try { for (const v of h.vs) await db.update('vehicules/' + v.id, {hiver: {...v.hiver, ...f(h)}}); toast(dit); } catch (e) { toast(messageErreur(e)); } };
 const actions = {
   facture: async d => {
+    if (Ios.appareil) return voirFichier(d.id);
     /* l'onglet s'ouvre pendant le toucher, sinon le navigateur le bloque */
     const w = window.open('', '_blank');
     try { const u = await assets.adresse(d.id); w ? w.location.replace(u) : location.assign(u); } catch (e) { w?.close(); toast(messageErreur(e)); }
@@ -695,7 +722,7 @@ const actions = {
   notif: (d, b) => auCompte(b, P.activerNotif),
   notifoff: (d, b) => auCompte(b, P.desactiverNotif),
   essai: (d, b) => auCompte(b, async () => { await P.essaiNotif(); toast('Test envoyé.'); }),
-  exporter: (d, b) => auCompte(b, async () => { const f = await P.exporter(avancement); telecharger(`carask-sauvegarde-${jour()}.json`, f); $('c-etat').textContent = ''; toast('Sauvegarde téléchargée.'); }),
+  exporter: (d, b) => auCompte(b, async () => { const f = await P.exporter(avancement); const fait = telecharger(`carask-sauvegarde-${jour()}.json`, f); if ($('c-etat')) $('c-etat').textContent = ''; if (fait) toast('Sauvegarde téléchargée.'); }),
   vehicule: d => d.id ? ouvrir('vehicule', parId('vehicules', d.id)) : ouvrirChoix(),
   choisir: () => ouvrirChoix({...vehiculeSaisi(), id: S.id || undefined, kmSaisi: val('x-km')}, true),
   choix: d => choisir(d), choixretour: reculer, choixmain: finirChoix,
@@ -717,8 +744,11 @@ const actions = {
   echfait: async d => { const p = parId('planifies', d.id), s = suivante(p); try { await db.update('planifies/' + p.id, {fait: true}); if (s) await ecrire('planifies', s.id, s.d); toast(s ? `C’est noté. Prochaine échéance le ${fdate(s.d.date)}.` : 'C’est noté.'); } catch (e) { toast(messageErreur(e)); } },
   ctfait: d => ouvrir('entretien', {vehiculeId: d.id.slice(3), titre: CT, type: CT, par: 'garage'}),
   dossier: d => ouvrir('dossier', parId('vehicules', d.id)),
-  pdfgarder: () => telecharger(S.fichier.name, S.fichier),
-  pdfpartager: () => navigator.share({files: [S.fichier], title: S.fichier.name}).catch(e => { if (e.name !== 'AbortError') toast('Le partage n’a pas abouti. Téléchargez plutôt le PDF.'); }),
+  pdfgarder: () => enregistrer(fichierVu.name, fichierVu),
+  fermerfen: () => $('fen').close(),
+  installer: () => { fenetre(`Carask sur votre ${Ios.appareil}`, etapesInstaller()); },
+  plusinstaller: () => { try { localStorage.setItem('al-inst', '1'); } catch {} rendre(); },
+  pdfpartager: () => navigator.share({files: [fichierVu], title: fichierVu.name}).catch(e => { if (e.name !== 'AbortError' && fichierVu) enregistrer(fichierVu.name, fichierVu); }),
   campagne: async d => { try { await db.update('vehicules/' + d.id, {campagnes: {...parId('vehicules', d.id).campagnes, [d.n]: d.r}}); toast(d.r === 'fait' ? 'Noté comme réparé.' : 'Rappel écarté.'); } catch (e) { toast(messageErreur(e)); } },
   rappelsvus: async d => { const v = parId('vehicules', d.id); try { await db.update('vehicules/' + d.id, {rcVus: [...new Set([...(v.rcVus || []), ...Camp.campagnes(v).liste.map(x => x.n)])]}); toast('Ces rappels restent sur la fiche du véhicule.'); } catch (e) { toast(messageErreur(e)); } },
   toutescampagnes: () => { F.campagnes = true; rendre(); },
@@ -869,3 +899,8 @@ for (const c of P.COLS) db.suivre(c, l => {
 P.observer(() => { if (infos.sync === 'ok') entretenir(); $('moi').toggleAttribute('data-alerte', infos.sync === 'erreur'); if (route()[0] === 'compte' && !['c-mail', 'c-mdp'].includes(document.activeElement?.id)) rendre(); else if ($('c-mail') && (P.compte() || infos.message)) rendre(); });
 navigator.serviceWorker?.addEventListener('message', e => { if (e.data?.ouvre === 'planning') location.hash = 'planning'; });
 pret = true; rendre(); P.demarrer();
+/* nouvelle version du site : jamais pendant une saisie, un envoi ou une synchronisation */
+if (P.enLigne) suivreMaj(() => {
+  if (occupe || auTravail || envoiPapier || S?.modifie || infos.sync === 'encours' || P.recuperation() || $('c-mail')?.value || $('c-mdp')?.value) return 0;
+  return S || $('fen').open || infos.message || F.q || F.qp || F.tde || F.ta || F.tkm || Carb.R.lieu || document.activeElement?.matches('input, select, textarea') ? 1 : 2;
+}, () => toast('Carask vient de se mettre à jour.'));
