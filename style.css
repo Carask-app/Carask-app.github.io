@@ -256,6 +256,7 @@ input.lu,select.lu{border-color:var(--moy)!important;box-shadow:0 0 0 1px var(--
 .adr{display:grid;gap:7px}.props{display:grid}.props .row{width:100%;border:0;background:none;color:var(--tx);text-align:left;min-height:52px;padding:10px 14px;cursor:pointer}.props .row .ic{color:var(--mu)}.props .row .mi{overflow-wrap:anywhere}.props .dim{margin:4px 2px}
 .lg dt{flex:1}.lg dt small{display:block;font-size:14px;font-weight:450;color:var(--mu);line-height:1.35;margin-top:2px}.lg dd{flex:none;font-variant-numeric:tabular-nums}
 .est{font-style:normal;font-size:13px;font-weight:650;color:var(--tx);background:var(--moy-f,var(--sf2));border-radius:8px;padding:2px 7px;margin-left:4px;white-space:nowrap}
+.repli>summary{display:flex;align-items:center;gap:6px;min-height:46px;font-weight:650;color:var(--ac);cursor:pointer;list-style:none;width:fit-content}.repli>summary::-webkit-details-marker{display:none}.repli>summary .ic{transition:transform .2s}.repli[open]>summary .ic{transform:rotate(90deg)}.repli[open]>summary{margin-bottom:6px}.champs.deux{grid-template-columns:1fr 1fr;gap:12px}
 .dpeages{margin-top:14px;border-top:1px solid var(--ln);padding-top:6px}.dpeages summary{min-height:44px;display:flex;align-items:center;font-weight:650;color:var(--ac);cursor:pointer}.dpeages dl{padding:6px 0 4px}
 
 /* Formulaires */
