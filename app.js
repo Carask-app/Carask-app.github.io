@@ -167,7 +167,7 @@ const blocCampagnes = v => {
   return `<section>${tete}<p class="dim intro-s">Ils peuvent concerner votre véhicule, sans certitude. Un concessionnaire ${esc(v.marque)} vérifie avec le numéro de série, et la réparation d’un rappel est en principe gratuite.</p><div class="liste">${l.map(x => `<details class="ligne" data-id="c-${esc(x.n)}" ${ouverts.has('c-' + x.n) ? 'open' : ''}><summary><span class="tuile alerte">${ic(I.alerte, 28)}</span><span class="mi"><time>${fdate(x.d)}</time><b>${esc(x.nom)}</b><span class="sous court">${esc(x.t)}</span></span></summary><div class="plus"><p>${esc(x.t)}</p><p class="dim">${[x.p ? `Fabriqués ${x.p[0] ? `du ${new Date(x.p[0]).toLocaleDateString('fr-FR')} au` : 'avant le'} ${new Date(x.p[1]).toLocaleDateString('fr-FR')}` : 'Dates de fabrication non précisées', x.code && `code du rappel : ${esc(x.code)}`].filter(Boolean).join('\u00a0· ')}</p>${x.u ? `<a href="${esc(x.u)}" target="_blank" rel="noopener noreferrer">Voir l’alerte officielle ${esc(x.n)}</a>` : ''}<div class="actions"><button class="btn alt" data-do="campagne" data-id="${esc(v.id)}" data-n="${esc(x.n)}" data-r="fait">Déjà réparé</button><button class="btn alt" data-do="campagne" data-id="${esc(v.id)}" data-n="${esc(x.n)}" data-r="non">Pas concerné</button></div></div></details>`).join('')}</div>${n > 3 && !F.campagnes ? `<button class="lien" data-do="toutescampagnes">Voir les ${n} rappels</button>` : ''}<p class="credit">Source : Safety Gate, Commission européenne. Textes traduits automatiquement.</p></section>`;
 };
 /* ---------- Bande d'alerte ---------- */
-/* en haut de chaque page : les rappels dont l'alerte est passée, puis les rappels constructeur. « Plus tard » la cache jusqu'au lendemain. */
+/* en haut de chaque page : les rappels dont l'alerte est passée, puis les rappels constructeur. « Plus tard » la cache jusqu'au lendemain. Un rappel constructeur déjà vu (`rcVus` du véhicule) reste sur la fiche mais ne revient pas ici. */
 const Bande = {ouverte: false};
 const reportes = () => { try { const x = JSON.parse(localStorage.getItem('al-tard')) || {}; return x.le === jour() ? x.ids : []; } catch { return []; } };
 const alertesVues = () => {
@@ -175,14 +175,14 @@ const alertesVues = () => {
   /* mêmes dates que les notifications : voir alertesAFaire dans calculs.js */
   const km = r => { const a = parId('alertes', `auto-${r.e.id}-km`); return a ? a.quand <= ici : r.reste <= 1500; };
   const l = rappels().filter(r => r.e.hiver || !r.etat || (r.e.plan ? r.e.quand && r.e.quand <= ici : r.jours <= (r.e.titre === 'Contre-visite' ? 14 : 30) || km(r))).map(r => ({id: r.e.id, tard: !r.etat, picto: r.e.hiver ? 'pneu' : (GENRE[r.e.type] || ['agenda'])[0], t: r.e.titre, d: r.e.prochainDate && r.jours >= 0 ? `avant le ${versDate(r.e.prochainDate).toLocaleDateString('fr-FR', {day: 'numeric', month: 'short'}).replace(/^1 /, '1er ')}` : delai(r), sous: [nomR(r.e), r.e.dit].filter(Boolean).join('\u00a0· '), fait: r.e.ech ? 'echfait' : r.e.plan ? 'planfait' : r.e.hiver ? 'hiverfait' : r.e.ct ? 'ctfait' : 'refait'}));
-  const k = act.map(v => ({v, c: Camp.campagnes(v)})).filter(({c}) => c.fiable && c.liste.length).map(({v, c}) => ({id: 'c-' + v.id, picto: 'alerte', t: 'Rappel constructeur', d: 'à vérifier', sous: `${nomV(v)}\u00a0· ${pl(c.liste.length, 'rappel')}`, v: v.id}));
+  const k = act.map(v => ({v, c: Camp.campagnes(v)})).map(({v, c}) => ({v, n: c.fiable ? c.liste.filter(x => !v.rcVus?.includes(x.n)).length : 0})).filter(x => x.n).map(({v, n}) => ({id: 'c-' + v.id, picto: 'alerte', t: 'Rappel constructeur', d: 'à vérifier', sous: `${nomV(v)}\u00a0· ${pl(n, 'rappel')}`, v: v.id}));
   return [...l, ...k].filter(x => !non.includes(x.id));
 };
 const dessineBande = () => {
   const l = alertesVues(), x = l[0], b = $('bande'); b.hidden = !x; if (!x) { Bande.ouverte = false; return; }
   if (Bande.id !== x.id) { Bande.id = x.id; Bande.ouverte = false; }
   b.classList.toggle('tard', !!x.tard);
-  b.innerHTML = `<div class="wrap"><button type="button" class="ba" data-do="bande" aria-expanded="${Bande.ouverte}">${ic(I[x.picto], 20)}<span><b>${esc(x.t)}</b> ${esc(x.d)}</span>${l.length > 1 ? `<i>+${l.length - 1}</i>` : ''}${ic(I.suite, 18)}</button>${Bande.ouverte ? `<div class="bo"><p>${esc(x.sous)}</p><div>${x.v ? `<a class="btn" href="#v-${esc(x.v)}" data-vers="campagnes">Voir</a>` : `<button type="button" class="btn" data-do="${x.fait}" data-id="${esc(x.id)}" data-tous="1">${ic(I.ok, 20)}C’est fait !</button>`}<button type="button" class="btn alt" data-do="plustard" data-id="${esc(x.id)}">Plus tard</button></div></div>` : ''}</div>`;
+  b.innerHTML = `<div class="wrap"><button type="button" class="ba" data-do="bande" aria-expanded="${Bande.ouverte}">${ic(I[x.picto], 20)}<span><b>${esc(x.t)}</b> ${esc(x.d)}</span>${l.length > 1 ? `<i>+${l.length - 1}</i>` : ''}${ic(I.suite, 18)}</button>${Bande.ouverte ? `<div class="bo"><p>${esc(x.sous)}</p><div>${x.v ? `<a class="btn" href="#v-${esc(x.v)}" data-vers="campagnes">Voir</a>` : `<button type="button" class="btn" data-do="${x.fait}" data-id="${esc(x.id)}" data-tous="1">${ic(I.ok, 20)}C’est fait !</button>`}${x.v ? `<button type="button" class="btn alt" data-do="rappelsvus" data-id="${esc(x.v)}">C’est vu !</button>` : `<button type="button" class="btn alt" data-do="plustard" data-id="${esc(x.id)}">Plus tard</button>`}</div></div>` : ''}</div>`;
 };
 
 /* ---------- Pages ---------- */
@@ -747,6 +747,7 @@ const actions = {
   pdfgarder: () => telecharger(S.fichier.name, S.fichier),
   pdfpartager: () => navigator.share({files: [S.fichier], title: S.fichier.name}).catch(e => { if (e.name !== 'AbortError') toast('Le partage n’a pas abouti. Téléchargez plutôt le PDF.'); }),
   campagne: async d => { try { await db.update('vehicules/' + d.id, {campagnes: {...parId('vehicules', d.id).campagnes, [d.n]: d.r}}); toast(d.r === 'fait' ? 'Noté comme réparé.' : 'Rappel écarté.'); } catch (e) { toast(messageErreur(e)); } },
+  rappelsvus: async d => { const v = parId('vehicules', d.id); try { await db.update('vehicules/' + d.id, {rcVus: [...new Set([...(v.rcVus || []), ...Camp.campagnes(v).liste.map(x => x.n)])]}); toast('Ces rappels restent sur la fiche du véhicule.'); } catch (e) { toast(messageErreur(e)); } },
   toutescampagnes: () => { F.campagnes = true; rendre(); },
   ton: (d, b) => { window.ton(d.id); b.parentElement.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); },
   toutpleins: () => { F.pleins = true; rendre(); },
