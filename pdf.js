@@ -48,7 +48,7 @@ export class Pdf {
 }
 
 /* ---------- Dossier de revente ----------
-   d : {titre, sousTitre, image, credit, faits: [[nom, valeur]], etat: [[nom, valeur]], releves: [{date, km}], entretiens: [{date, km, titre, par, prix, lignes: []}], total, le} */
+   d : {titre, sousTitre, image, credit, faits: [[nom, valeur]], releves: [{date, km}], entretiens: [{date, km, titre, par, prix, lignes: []}], total, le} */
 export const dossier = d => {
   const p = new Pdf(), M = 42, D = L - M, gris = '#5d6b78', bleu = '#1b45e0'; let y;
   const place = h => { if (y + h > H - 54) { p.page(); y = 54; } };
@@ -62,7 +62,6 @@ export const dossier = d => {
   const colonnes = l => { for (let i = 0; i < l.length; i += 2) { const c = [l[i], l[i + 1]].map(x => x && couper(x[1], 235, 11, true)), h = 16 + Math.max(...c.map(x => x?.length || 0)) * 14; place(h);
     c.forEach((x, k) => { if (!x) return; const g = M + k * 260; p.texte(g, y + 8, l[i + k][0], {t: 9, c: gris}); x.forEach((s, n) => p.texte(g, y + 22 + n * 14, s, {t: 11, g: true})); }); y += h + 8; } };
   colonnes(d.faits);
-  if (d.etat.length) { titre('État estimé'); colonnes(d.etat); place(14); p.texte(M, y + 4, 'Estimations d’après le carnet et les intervalles choisis par le propriétaire, sans contrôle mécanique.', {t: 8.5, c: gris}); y += 12; }
   const r = d.releves.filter(x => x.date);
   if (r.length > 1) {
     titre('Kilométrage'); place(130);

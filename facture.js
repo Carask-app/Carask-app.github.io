@@ -1,5 +1,5 @@
 /* Lecture d'une facture sur l'appareil : le fichier n'est envoyé à personne. Le résultat est une proposition à vérifier. */
-import {plat, jour, devine, REVISION, CT} from './calculs.js';
+import {plat, jour, estVidange, REVISION, CT} from './calculs.js';
 const ici = f => new URL('lecture/' + f, import.meta.url).href;
 
 /* ---------- Du fichier au texte ---------- */
@@ -82,7 +82,7 @@ export const analyser = (texte, {vehicules = [], garages = []} = {}) => {
   const im = texte.toUpperCase().replace(/[^A-Z0-9]/g, ''), v = vehicules.find(v => { const x = (v.immat || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); return x.length > 4 && im.includes(x); });
   if (v) r.vehiculeId = v.id;
   const corps = p.filter(l => !/prochain|conseil|prevoir|recommand/.test(l)).join('\n'), t = TRAVAUX.filter(([m]) => m.test(corps)).map(x => x[1]);
-  r.type = /proces.verbal de controle|controle technique (periodique|volontaire)|contre.visite/.test(corps) || (/controle technique/.test(corps) && !t.length) ? CT : devine('', corps).includes('huile') || /\brevision\b/.test(corps) ? REVISION : t.length || r.pieces.length ? 'Réparation' : '';
+  r.type = /proces.verbal de controle|controle technique (periodique|volontaire)|contre.visite/.test(corps) || (/controle technique/.test(corps) && !t.length) ? CT : estVidange(corps) || /\brevision\b/.test(corps) ? REVISION : t.length || r.pieces.length ? 'Réparation' : '';
   r.titre = r.type === CT ? CT : t.length ? t.slice(0, 3).map((x, i) => i ? x[0].toLowerCase() + x.slice(1) : x).join(', ') : r.type === REVISION ? REVISION : '';
   return r;
 };

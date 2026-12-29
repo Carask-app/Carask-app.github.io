@@ -5,7 +5,7 @@ Suivi des entretiens du parc automobile familial : véhicules, entretiens, pièc
 - `index.html`, `style.css`, `app.js` : écrans. `plateforme.js` : données locales, compte, synchronisation, factures, notifications. Aucune étape de construction.
 - `ton.js` : affichage clair ou sombre, selon l'appareil ou le choix fait dans « Mon compte ».
 - `images/` et `police/` : photos d'ambiance libres de droits et police Archivo, voir `images/LICENCES.md`.
-- `calculs.js` : contrôle technique, rappels, jauges, dépenses, consommation et alertes, sans affichage. `pdf.js` : dossier de revente.
+- `calculs.js` : contrôle technique, rappels, dépenses, consommation et alertes, sans affichage. `pdf.js` : dossier de revente.
 - `facture.js` et `lecture/` : lecture d'une facture sur l'appareil (Tesseract et pdf.js, chargés à la demande, licences dans `lecture/LICENCES.md`).
 - `campagnes.js` : rappels de sécurité, d'après Safety Gate (Commission européenne, CC0) servi par Opendatasoft. Seuls la marque et le modèle sont envoyés.
 - `catalogue.js` et `catalogue/` : listes de marques et de modèles, d'après VehiclesDB (CC BY 4.0, voir `catalogue/LICENCES.md`). Pour les refaire : `python3 catalogue/fabriquer.py <copie du dépôt vehiclesdb>`.

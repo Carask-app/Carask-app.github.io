@@ -1,4 +1,4 @@
-/* Calculs à partir des fiches : dates, rappels, contrôle technique, jauges, dépenses, consommation, alertes. Aucun affichage ici. */
+/* Calculs à partir des fiches : dates, rappels, contrôle technique, dépenses, consommation, alertes. Aucun affichage ici. */
 export const D = {vehicules: [], entretiens: [], garages: [], releves: [], planifies: [], alertes: []};
 export const REVISION = 'Révision annuelle', CT = 'Contrôle technique';
 const pad = n => String(n).padStart(2, '0');
@@ -29,12 +29,6 @@ export const rythme = id => {
   const debut = l.filter(x => x.date && ecart(x.date, fin.date) <= 550).at(-1), j = ecart(debut.date, fin.date), km = fin.km - debut.km;
   return j >= 30 && km > 0 ? km / j : null;
 };
-/* kilométrage estimé à une date, entre deux relevés ou d'après le rythme avant le premier ; null si rien ne permet de le dire */
-export const kmVers = (id, date) => {
-  const l = relevesDe(id).filter(x => x.date), apres = l.filter(x => x.date >= date).at(-1), avant = l.find(x => x.date <= date);
-  if (avant && apres) { const j = ecart(avant.date, apres.date); return Math.round(avant.km + (j ? (apres.km - avant.km) * ecart(avant.date, date) / j : 0)); }
-  const r = rythme(id); return apres && r ? Math.max(0, Math.round(apres.km - r * ecart(date, apres.date))) : null;
-};
 
 /* ---------- Contrôle technique (France) ----------
    Voiture et utilitaire léger : avant les 4 ans, puis tous les 2 ans. Moto et scooter : avant les 5 ans (immatriculés depuis 2022), puis tous les 3 ans.
@@ -42,18 +36,18 @@ export const kmVers = (id, date) => {
 export const controle = v => {
   if (v.ctSans) return {sans: true};
   const l = recents(D.entretiens.filter(e => e.vehiculeId === v.id && e.type === CT && e.date)), d = l[0], moto = v.forme === 'moto';
-  if (d?.ctRes === 'cv') return {date: ajoute(d.date, {mois: 2}), cv: true, duree: 61};
-  let date = '', duree = moto ? 1095 : 730;
+  if (d?.ctRes === 'cv') return {date: ajoute(d.date, {mois: 2}), cv: true};
+  let date = '';
   if (d) {
     let base = d.date;
     for (const p of l.slice(1)) if (p.ctRes === 'cv' && base <= ajoute(p.date, {mois: 3})) base = p.date; else break;
     date = d.prochainDate || ajoute(base, {mois: moto ? 36 : 24, jours: -1});
   } else {
     const c = v.dateCirc || v.dateFab;
-    if (c && !(moto && c < '2022')) { const p = ajoute(c, {mois: moto ? 60 : 48, jours: -1}); /* déjà passée : on ne l'annonce que si le véhicule était suivi avant, sinon le contrôle a sans doute été fait sans être noté */ if (p >= jour() || v.cree && jour(new Date(v.cree)) <= p) { date = p; duree = moto ? 1826 : 1461; } }
+    if (c && !(moto && c < '2022')) { const p = ajoute(c, {mois: moto ? 60 : 48, jours: -1}); /* déjà passée : on ne l'annonce que si le véhicule était suivi avant, sinon le contrôle a sans doute été fait sans être noté */ if (p >= jour() || v.cree && jour(new Date(v.cree)) <= p) date = p; }
   }
   if (v.ctDate && v.ctDate > date) date = v.ctDate;
-  return date ? {date, duree, note: !!d?.prochainDate && !d.rappelFait && date === d.prochainDate} : {inconnu: true};
+  return date ? {date, note: !!d?.prochainDate && !d.rappelFait && date === d.prochainDate} : {inconnu: true};
 };
 
 /* ---------- Pneus hiver ----------
@@ -93,55 +87,9 @@ export const rappels = id => {
   }).sort((a, b) => a.etat - b.etat || a.jours - b.jours || a.reste - b.reste);
 };
 
-/* ---------- Jauges : usure estimée depuis le dernier remplacement ---------- */
-export const ELEMENTS = {huile: 'Vidange', pneus: 'Pneus', freins: 'Freins', liqFrein: 'Liquide de frein', filtreAir: 'Filtre à air', habitacle: 'Filtre d’habitacle', filtreGazole: 'Filtre à gazole', batterie: 'Batterie 12 V', distrib: 'Distribution'};
-/* toujours affichés, même sans date connue ; les autres pièces attendent d'être notées */
-export const PRINCIPAUX = ['huile', 'pneus', 'freins', 'ct'];
-/* valeurs courantes, réglables par véhicule ; 0 : ce critère ne compte pas */
-const USUELS = {
-  auto: {huile: {km: 15000, mois: 12}, pneus: {km: 40000, mois: 72}, freins: {km: 40000, mois: 0}, liqFrein: {km: 0, mois: 24}, filtreAir: {km: 30000, mois: 24}, habitacle: {km: 15000, mois: 12}, filtreGazole: {km: 60000, mois: 48}, batterie: {km: 0, mois: 60}, distrib: {km: 120000, mois: 72}},
-  moto: {huile: {km: 10000, mois: 12}, pneus: {km: 12000, mois: 60}, freins: {km: 20000, mois: 0}, liqFrein: {km: 0, mois: 24}, filtreAir: {km: 20000, mois: 24}, batterie: {km: 0, mois: 48}}
-};
-export const elementsDe = v => Object.keys(USUELS[v.forme === 'moto' ? 'moto' : 'auto']).filter(k => !(v.energie === 'Électrique' && ['huile', 'filtreAir', 'distrib'].includes(k)) && (k !== 'filtreGazole' || v.energie === 'Diesel'));
-export const intervalle = (v, k) => ({...USUELS[v.forme === 'moto' ? 'moto' : 'auto'][k], ...v.reglages?.[k]});
-export const devine = (type, texte) => {
-  /* une pièce voisine ne compte pas : « Capteur de pression des pneus » n'est pas un pneu */
-  const t = plat(texte).replace(/capteurs? de pression( des)? pneus?/g, ''), l = [];
-  /* vidanger la boîte ou le liquide de frein ne change pas l'huile du moteur ; 75W80 est une huile de boîte */
-  const m = t.replace(/\b(vidange|huile)s?( (de|du|des|la|le|circuit))*( l['’]| )(boites?|liquide|pont|fourche|differentiel|refroidissement|direction|freins?|transmission|embrayage)\b/g, '');
-  if (type === REVISION || /vidange|filtres? a huile|huile moteur|\b(0|5|10|15|20|25)w-?\d\d\b/.test(m)) l.push('huile');
-  if (/\bpneus?\b/.test(t) && (!/pression|crev|permut|equilibr|gonfl/.test(t) || /\b(chang|rempla|neuf|mont(age|e)|pose|achat)/.test(t.replace(/\b(chang|rempla)\w*( (de|du|des|la|le|les))* (valves?|roues?)/g, '')))) l.push('pneus');
-  if (/plaquettes?|disques? de frein|\bfreins?\b/.test(t.replace(/temoins? d.usure des plaquettes?|(etriers?|flexibles?|cables?|leviers?|pedale|capteurs?|temoins?) de freins?( a main)?/g, '').replace(/(liquide|controle|purge|vidange|nettoyage)( (des?|du|la|liquide|circuit))* freins?/g, ''))) l.push('freins');
-  if (/(liquide|purge)( (des?|du|circuit|liquide))* freins?/.test(t) && !/(niveau|controle)( (des?|du))* (liquide|purge)/.test(t)) l.push('liqFrein');
-  if (/filtre/.test(t)) { if (/\ba air\b/.test(t)) l.push('filtreAir'); if (/habitacle|pollen/.test(t)) l.push('habitacle'); if (/\b(a|au) (gazole|gasoil|carburant)\b/.test(t)) l.push('filtreGazole'); }
-  if (/\bbatterie\b/.test(t) && !/(recharge|charge|test|controle)( (de|la|du))* batterie|traction/.test(t)) l.push('batterie');
-  if (/\bdistribution\b/.test(t) && !/controle( (de|la|du|courroie))* distribution/.test(t)) l.push('distrib');
-  return l;
-};
-/* « suivi » : la personne a vu toutes les pièces au moment de cocher. Avant, il n'y avait que les trois premières. */
-export const faits = e => {
-  if (e.fait && (e.suivi || e.type === CT)) return e.fait;
-  const l = devine(e.type, [e.titre, ...(e.pieces || []).map(p => p.nom)].join(' '));
-  return e.fait ? [...e.fait, ...l.filter(k => !PRINCIPAUX.includes(k))] : l;
-};
-const etatDe = r => r <= 0 ? 0 : r <= .2 ? 1 : 2;
-export const jauges = v => {
-  const l = recents(D.entretiens.filter(e => e.vehiculeId === v.id)), km = kmDe(v.id)?.km, circ = v.dateCirc || v.dateFab;
-  const r = elementsDe(v).filter(k => { const i = intervalle(v, k); return i.km || i.mois; }).map(k => {
-    const i = intervalle(v, k), e = l.find(e => faits(e).includes(k)), base = e || (circ ? {date: circ, km: 0} : null);
-    const parts = [];
-    const pose = base?.km ?? (base?.date && i.km ? kmVers(v.id, base.date) : null);
-    if (i.km && pose != null && km != null) parts.push({reste: 1 - (km - pose) / i.km, km: pose + i.km - km});
-    if (base?.date && i.mois) { const fin = ajoute(base.date, {mois: i.mois}); parts.push({reste: ecart(jour(), fin) / Math.max(1, ecart(base.date, fin)), jours: ecart(jour(), fin)}); }
-    const p = parts.sort((a, b) => a.reste - b.reste)[0];
-    /* sans remplacement noté, seul un véhicule encore assez neuf a une jauge */
-    if (!p || (!e && (p.reste <= 0 || km == null && i.km))) return {k, nom: ELEMENTS[k], inconnu: true, sansKm: !!e};
-    return {k, nom: ELEMENTS[k], ...p, reste: Math.max(0, Math.min(1, p.reste)), etat: etatDe(p.reste)};
-  });
-  const c = controle(v);
-  if (!c.sans) { const j = c.date && ecart(jour(), c.date); r.push(c.date ? {k: 'ct', nom: c.cv ? 'Contre-visite' : CT, reste: Math.max(0, Math.min(1, j / c.duree)), jours: j, etat: j < 0 ? 0 : j <= 60 ? 1 : 2} : {k: 'ct', nom: CT, inconnu: true}); }
-  return r;
-};
+/* ---------- Vidange du moteur reconnue dans un texte (lecture d'une facture) ----------
+   vidanger la boîte ou le liquide de frein ne change pas l'huile du moteur ; 75W80 est une huile de boîte */
+export const estVidange = texte => /vidange|filtres? a huile|huile moteur|\b(0|5|10|15|20|25)w-?\d\d\b/.test(plat(texte).replace(/\b(vidange|huile)s?( (de|du|des|la|le|circuit))*( l['’]| )(boites?|liquide|pont|fourche|differentiel|refroidissement|direction|freins?|transmission|embrayage)\b/g, ''));
 
 /* ---------- Dépenses et consommation ---------- */
 export const plein = r => r.qte != null;
