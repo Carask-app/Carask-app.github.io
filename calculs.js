@@ -57,13 +57,17 @@ export const controle = v => {
 };
 
 /* ---------- Pneus hiver ----------
-   Équipement obligatoire en montagne du 1er novembre au 31 mars (service-public.gouv.fr, A14389). Rend la prochaine date non faite ;
-   oubliée depuis plus de trois mois, elle laisse la place à la suivante. */
-export const hiver = v => {
-  const h = v.hiver; if (!h?.depuis || v.forme === 'moto') return null;
-  const perime = ajoute(jour(), {jours: -90}), an = +jour().slice(0, 4);
-  for (let a = +h.depuis.slice(0, 4); a <= an + 2; a++) for (const [md, titre, avant] of [['04-15', 'Enlever les pneus hiver', [14, 3]], ['11-01', 'Monter les pneus hiver', [30, 7]]]) { const date = `${a}-${md}`; if (date >= h.depuis && date > (h.fait || '') && date >= perime) return {date, titre, avant}; }
-  return null;
+   Équipement obligatoire en montagne du 1er novembre au 31 mars, pour les véhicules à quatre roues et plus (service-public.gouv.fr, A14389).
+   Un seul rappel pour toutes les voitures, visible trois semaines avant chaque date. `hiver` d'un véhicule : {fait: date cochée, non: sans rappel}. */
+const AVANT_HIVER = 21;
+export const pneusHiver = l => {
+  const x = l.filter(v => !v.archive && v.forme !== 'moto' && !v.hiver?.non).map(v => {
+    const j = jour(), an = +j.slice(0, 4);
+    return {v, date: [an, an + 1, an + 2].flatMap(a => [`${a}-03-31`, `${a}-11-01`]).find(d => d >= j && d > (v.hiver?.fait || ''))};
+  });
+  if (!x.length) return null;
+  const date = x.map(o => o.date).sort()[0], vs = x.filter(o => o.date === date).map(o => o.v), monter = date.endsWith('11-01');
+  return {id: 'hiver', hiver: true, vs, vehiculeId: vs[0].id, type: 'Pneus', titre: monter ? 'Monter les pneus hiver' : 'Enlever les pneus hiver', dit: monter ? 'obligatoires en montagne dès le 1er novembre' : 'plus obligatoires après le 31 mars', prochainDate: date};
 };
 
 /* ---------- Rappels ---------- */
@@ -72,7 +76,7 @@ export const rappels = id => {
   const plans = D.planifies.filter(p => !p.fait && !(p.ech && p.tacite && !p.quand));
   const cts = actifs.map(v => ({v, c: controle(v)})).filter(({v, c}) => c.date && !c.note && !plans.some(p => p.vehiculeId === v.id && p.type === CT && p.date <= c.date))
     .map(({v, c}) => ({id: 'ct-' + v.id, ct: true, vehiculeId: v.id, type: CT, titre: c.cv ? 'Contre-visite' : CT, prochainDate: c.date}));
-  const pneus = actifs.map(v => ({v, h: hiver(v)})).filter(x => x.h).map(({v, h}) => ({id: 'hiver-' + v.id, hiver: true, vehiculeId: v.id, type: 'Pneus', titre: h.titre, prochainDate: h.date, avant: h.avant}));
+  const h = pneusHiver(actifs), pneus = h && ecart(jour(), h.prochainDate) <= AVANT_HIVER ? [h] : [];
   return [...D.entretiens.filter(e => !remplace(e)), ...pneus, ...plans.map(p => ({...p, plan: true, prochainDate: p.date})), ...cts].filter(e => (e.prochainDate || e.prochainKm != null) && !e.rappelFait && ids.has(e.vehiculeId)).map(e => {
     const jours = e.prochainDate ? ecart(jour(), e.prochainDate) : Infinity;
     const reste = e.prochainKm != null ? e.prochainKm - (kmDe(e.vehiculeId)?.km ?? 0) : Infinity;
@@ -182,9 +186,14 @@ export const instant = (j, heure = '09:00') => { const d = versDate(j), [h, m] =
    des fiches cachées (auto) : 30 et 7 jours avant la date, ou deux semaines avant d'atteindre le kilométrage estimé. */
 export const alertesAFaire = () => {
   const voulu = new Map(), ici = new Date().toISOString(), base = e => ({auto: true, vehiculeId: e.vehiculeId, type: e.type, heure: '09:00', notes: '', fait: false});
+  const h = pneusHiver(D.vehicules);
+  if (h) {
+    const alerte = ajoute(h.prochainDate, {jours: -AVANT_HIVER}), a = parId('alertes', 'auto-hiver'), quand = instant(alerte), vehiculeId = h.vs.length > 1 ? '' : h.vehiculeId;
+    if (quand > ici || a?.date === h.prochainDate) voulu.set('auto-hiver', a?.date === h.prochainDate && a.vehiculeId === vehiculeId ? null : {...base(h), vehiculeId, titre: h.titre, date: h.prochainDate, alerte, quand});
+  }
   for (const {e, reste} of rappels()) {
-    if (e.plan) continue;
-    if (e.prochainDate) for (const n of e.hiver ? e.avant : e.titre === 'Contre-visite' ? [14, 3] : [30, 7]) {
+    if (e.plan || e.hiver) continue;
+    if (e.prochainDate) for (const n of e.titre === 'Contre-visite' ? [14, 3] : [30, 7]) {
       const alerte = ajoute(e.prochainDate, {jours: -n}), id = `auto-${e.id}-${n}`, a = parId('alertes', id), quand = instant(alerte);
       if (quand > ici || a?.date === e.prochainDate) voulu.set(id, a?.date === e.prochainDate && a.titre === e.titre ? null : {...base(e), titre: e.titre, date: e.prochainDate, alerte, quand});
     }
