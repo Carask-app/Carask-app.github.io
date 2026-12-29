@@ -149,7 +149,9 @@ export const alertesAFaire = () => {
   const h = pneusHiver(D.vehicules);
   if (h) {
     const alerte = ajoute(h.prochainDate, {jours: -AVANT_HIVER}), a = parId('alertes', 'auto-hiver'), quand = instant(alerte), vehiculeId = h.vs.length > 1 ? '' : h.vehiculeId;
-    if (quand > ici || a?.date === h.prochainDate) voulu.set('auto-hiver', a?.date === h.prochainDate && a.vehiculeId === vehiculeId ? null : {...base(h), vehiculeId, titre: h.titre, date: h.prochainDate, alerte, quand});
+    /* plusieurs voitures : leur liste, pour que la notification les nomme ; même ordre sur tous les appareils */
+    const vehicules = h.vs.length > 1 ? [...h.vs].sort((x, y) => (x.cree || 0) - (y.cree || 0) || (x.id < y.id ? -1 : 1)).map(v => v.id) : null;
+    if (quand > ici || a?.date === h.prochainDate) voulu.set('auto-hiver', a?.date === h.prochainDate && a.vehiculeId === vehiculeId && String(a.vehicules || '') === String(vehicules || '') ? null : {...base(h), vehiculeId, ...(vehicules && {vehicules}), titre: h.titre, date: h.prochainDate, alerte, quand});
   }
   for (const {e, vers} of rappels()) {
     if (e.plan || e.hiver) continue;
