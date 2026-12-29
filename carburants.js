@@ -53,9 +53,25 @@ export const chercherIci = (carburant, rayon) => essayer(async () => {
   const c = await new Promise((ok, non) => navigator.geolocation.getCurrentPosition(p => ok(p.coords), e => non({texte: e.code === 1 ? 'La position est refusée pour ce site. Écrivez une ville, ou autorisez-la dans les réglages du navigateur.' : 'Position introuvable. Écrivez une ville.'}), {timeout: 15000, maximumAge: 300000}));
   return autour({nom: '', lat: c.latitude, lon: c.longitude}, carburant, rayon);
 });
-/* prix moyen à moins de 10 km d'un lieu, puis 30 s'il n'y a pas de station ; ne touche pas à la page des stations */
+/* toutes les stations d'un secteur, sans se limiter aux 100 moins chères */
+const relever = async (lieu, carburant, rayon, jours) => {
+  const p = `${carburant}_prix`, a = n => n.toFixed(2), q = {select: `${p},geom`, where: `within_distance(geom,geom'POINT(${a(lieu.lon)} ${a(lieu.lat)})',${rayon + 1}km) and ${p} is not null and ${carburant}_maj>=date'${ajoute(jour(), {jours: -jours})}'`, order_by: 'id', limit: 100};
+  const j = await demander(q), suite = [];
+  for (let d = 100; d < j.total_count && d < 1000; d += 100) suite.push(demander({...q, offset: d}));
+  return [j, ...await Promise.all(suite)].flatMap(x => x.results).filter(x => x.geom && x[p] > 0 && distance(lieu, {lat: +x.geom.lat, lon: +x.geom.lon}) <= rayon).map(x => x[p]);
+};
+/* moyenne sans les prix à plus de 30 % du prix médian, presque toujours des erreurs de saisie */
+export const moyenneSure = l => {
+  if (!l.length) return null;
+  const t = [...l].sort((a, b) => a - b), m = (t[(t.length - 1) >> 1] + t[t.length >> 1]) / 2, bons = t.filter(x => Math.abs(x - m) <= m * .3), g = bons.length ? bons : t;
+  return {prix: g.reduce((s, x) => s + x, 0) / g.length, n: g.length};
+};
+/* prix moyen à moins de 10 km d'un lieu, puis 30 s'il n'y a pas de station ; relevés de la semaine, ou du mois s'il y en a moins de trois. Ne touche pas à la page des stations */
 export const prixAutour = async (lieu, carburant) => {
-  for (const rayon of [10, 30]) { const {liste} = await autour(lieu, carburant, rayon); if (liste.length) return {prix: liste.reduce((s, x) => s + x.prix, 0) / liste.length, n: liste.length, rayon}; }
+  for (const rayon of [10, 30]) {
+    let l = await relever(lieu, carburant, rayon, 7); if (l.length < 3) l = await relever(lieu, carburant, rayon, 30);
+    const m = moyenneSure(l); if (m) return {...m, rayon};
+  }
   return null;
 };
 export const moyenne = () => R.liste.length ? R.liste.reduce((s, x) => s + x.prix, 0) / R.liste.length : null;

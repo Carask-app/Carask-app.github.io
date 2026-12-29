@@ -31,4 +31,4 @@ Services interrogés pendant l'utilisation :
 - Tarifs sans abonnement ni réduction. Les péages qui changent selon l'heure (A14, A355, Duplex A86, A1) sont comptés à un seul prix, signalé dans l'appli quand l'écart est important.
 - Une gare franchie sans tarif connu est chiffrée au prix moyen du kilomètre et marquée « estimé ».
 - Rien n'est compté hors de France.
-- À refaire à chaque hausse des tarifs, en général le 1er février : voir `fabriquer.py`.
+- À refaire à chaque hausse : 1er février en général, mais aussi 1er janvier (Duplex A86), 1er mai (ponts) ou 1er juin (ASF). `surveiller.py` compare les grilles en ligne à celles de `grilles.json` ; `fabriquer.py` refait `peages.json`.
