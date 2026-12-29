@@ -28,7 +28,7 @@ Suivi des entretiens du parc automobile familial : véhicules, entretiens, pièc
 `photos.js` montre la photo choisie par la personne, sinon une photo libre du modèle trouvée sur Wikimedia Commons (auteur et licence affichés sur la fiche), sinon le dessin de `dessin.js`. La recherche envoie seulement la marque, le modèle et l'année à Wikimedia.
 
 ## Fiches
-- `vehicules` : `papiers` (carte grise, assurance), rangés comme les factures ; `trajets` (favoris) ; `hiver` (rappel des pneus hiver : `fait`, `non`).
+- `vehicules` : `papiers` (carte grise, assurance ; le permis de conduire, rangé dans un véhicule, est montré dans tous), rangés comme les factures ; `trajets` (favoris) ; `hiver` (rappel des pneus hiver : `fait`, `non`).
 - `releves` : un relevé avec `qte` est un plein ou une recharge.
 - `planifies` : `ech` marque une échéance (assurance, crédit), `auto` une alerte cachée créée par l'appli pour un rappel ou un contrôle technique. Le serveur envoie toutes celles dont l'heure `quand` est venue.
 

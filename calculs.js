@@ -58,7 +58,7 @@ export const controle = v => {
 
 /* ---------- Pneus hiver ----------
    Équipement obligatoire en montagne du 1er novembre au 31 mars, pour les véhicules à quatre roues et plus (service-public.gouv.fr, A14389).
-   Un seul rappel pour toutes les voitures, visible trois semaines avant chaque date. `hiver` d'un véhicule : {fait: date cochée, non: sans rappel}. */
+   Un seul rappel pour toutes les voitures, visible trois semaines avant chaque date. S'il n'est pas coché, celui du 1er novembre reste jusqu'au 9 mars, puis celui du 31 mars prend le relais. `hiver` d'un véhicule : {fait: date cochée, non: sans rappel}. */
 const AVANT_HIVER = 21;
 export const pneusHiver = l => {
   const x = l.filter(v => !v.archive && v.forme !== 'moto' && !v.hiver?.non).map(v => {
@@ -70,14 +70,23 @@ export const pneusHiver = l => {
   return {id: 'hiver', hiver: true, vs, vehiculeId: vs[0].id, type: 'Pneus', titre: monter ? 'Monter les pneus hiver' : 'Enlever les pneus hiver', dit: monter ? 'obligatoires en montagne dès le 1er novembre' : 'plus obligatoires après le 31 mars', prochainDate: date};
 };
 
+const pneusEnCours = l => {
+  const j = jour(), an = +j.slice(0, 4), debut = `${j >= `${an}-11-01` ? an : an - 1}-11-01`;
+  if (ecart(j, `${+debut.slice(0, 4) + 1}-03-31`) <= AVANT_HIVER) return null;
+  const vs = l.filter(v => !v.archive && v.forme !== 'moto' && !v.hiver?.non && (v.hiver?.fait || '') < debut);
+  return vs.length ? {id: 'hiver', hiver: true, enCours: true, vs, vehiculeId: vs[0].id, type: 'Pneus', titre: 'Monter les pneus hiver', dit: 'obligatoires en montagne jusqu’au 31 mars', prochainDate: debut} : null;
+};
+
 /* ---------- Rappels ---------- */
 export const rappels = id => {
   const actifs = D.vehicules.filter(v => !v.archive && (!id || v.id === id)), ids = new Set(actifs.map(v => v.id));
   const plans = D.planifies.filter(p => !p.fait && !(p.ech && p.tacite && !p.quand));
   const cts = actifs.map(v => ({v, c: controle(v)})).filter(({v, c}) => c.date && !c.note && !plans.some(p => p.vehiculeId === v.id && p.type === CT && p.date <= c.date))
     .map(({v, c}) => ({id: 'ct-' + v.id, ct: true, vehiculeId: v.id, type: CT, titre: c.cv ? 'Contre-visite' : CT, prochainDate: c.date}));
-  const h = pneusHiver(actifs), pneus = h && ecart(jour(), h.prochainDate) <= AVANT_HIVER ? [h] : [];
+  const h = pneusHiver(actifs), mtn = pneusEnCours(actifs), pneus = mtn ? [mtn] : h && ecart(jour(), h.prochainDate) <= AVANT_HIVER ? [h] : [];
   return [...D.entretiens.filter(e => !remplace(e)), ...pneus, ...plans.map(p => ({...p, plan: true, prochainDate: p.date})), ...cts].filter(e => (e.prochainDate || e.prochainKm != null) && !e.rappelFait && ids.has(e.vehiculeId)).map(e => {
+    /* pas un retard : l'obligation ne vaut qu'en montagne ; les rappels datés passent devant */
+    if (e.enCours) return {e, jours: Infinity, reste: Infinity, etat: 1};
     const jours = e.prochainDate ? ecart(jour(), e.prochainDate) : Infinity;
     const reste = e.prochainKm != null ? e.prochainKm - (kmDe(e.vehiculeId)?.km ?? 0) : Infinity;
     return {e, jours, reste, etat: jours < 0 || reste <= 0 ? 0 : jours <= (e.type === CT ? 60 : 30) || reste <= 1500 ? 1 : 2};
